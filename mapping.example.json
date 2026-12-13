@@ -1,0 +1,5 @@
+{
+  "RiskTypes": [{"LegacyId":1,"PositionGuid":"00000000-0000-0000-0000-000000000000","UnitGuid":"00000000-0000-0000-0000-000000000000"}],
+  "Probabilities": [{"LegacyId":1,"PositionGuid":"00000000-0000-0000-0000-000000000000"}],
+  "Consequences": [{"LegacyId":1,"PositionGuid":"00000000-0000-0000-0000-000000000000"}]
+}

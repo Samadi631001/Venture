@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/Application/">
+    <Project Path="RiskManagement.Application.Contracts/RiskManagement.Application.Contracts.csproj" />
+    <Project Path="RiskManagement.Application/RiskManagement.Application.csproj" />
+  </Folder>
+  <Folder Name="/Common/">
+    <Project Path="RiskManagement.Common/RiskManagement.Common.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="RiskManagement.Domain/RiskManagement.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Front/">
+    <Project Path="Front/Front.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="RiskManagement.Infrastructure.Acl/RiskManagement.Infrastructure.Acl.csproj" />
+    <Project Path="RiskManagement.Infrastructure.Configuration/RiskManagement.Infrastructure.Configuration.csproj" />
+    <Project Path="RiskManagement.Infrastructure.Persistence/RiskManagement.Infrastructure.Persistence.csproj" />
+    <Project Path="RiskManagement.Infrastructure.Query.Contracts/RiskManagement.Infrastructure.Query.Contracts.csproj" />
+    <Project Path="RiskManagement.Infrastructure.Query/RiskManagement.Infrastructure.Query.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="RiskManagement.Presentation.Api/RiskManagement.Presentation.Api.csproj" />
+    <Project Path="RiskManagement.Presentation.Facade.Contracts/RiskManagement.Presentation.Facade.Contracts.csproj" />
+    <Project Path="RiskManagement.Presentation.Facade.Query/RiskManagement.Presentation.Facade.Query.csproj" />
+    <Project Path="RiskManagement.Presentation.Facade/RiskManagement.Presentation.Facade.Command.csproj" />
+  </Folder>
+</Solution>

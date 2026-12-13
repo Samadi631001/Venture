@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+<ItemGroup>
+<ProjectReference Include="../RiskManagement.Infrastructure.Acl/RiskManagement.Infrastructure.Acl.csproj" />
+<ProjectReference Include="../RiskManagement.Infrastructure.Persistence/RiskManagement.Infrastructure.Persistence.csproj" />
+<ProjectReference Include="../RiskManagement.Presentation.Facade/RiskManagement.Presentation.Facade.Command.csproj" />
+<ProjectReference Include="../RiskManagement.Presentation.Facade.Query/RiskManagement.Presentation.Facade.Query.csproj" />
+<FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
+</Project>
