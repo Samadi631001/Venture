@@ -1,35 +1,43 @@
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Application.Contracts.RiskType;
+using RiskManagement.Infrastructure.Query.Contracts.RiskType;
+using RiskManagement.Presentation.Facade.Contracts.RiskType;
 using Microsoft.AspNetCore.Mvc;
-namespace RiskManagement;
-[ApiController, Route("api/[controller]")]
-public class RiskTypeController(IUserManagement directory, ActingIdentityResolver resolver,
-    IRiskTypeQueryFacade query, IRiskTypeCommandFacade command) : PositionControllerBase(resolver)
+using RiskManagement.Presentation.Api.Filters;
+namespace RiskManagement.Presentation.Api.Controllers;
+[Route("api/[controller]")]
+[ApiController]
+public class RiskTypeController(IRiskTypeCommandFacade commandFacade, IRiskTypeQueryFacade queryFacade) : ControllerBase
 {
-    [HttpGet("positions")]
-    public async Task<IActionResult> Positions(CancellationToken ct) =>
-        Subject == Guid.Empty || Active == Guid.Empty ? Forbid() : Ok(await directory.Positions(Subject, Active, ct));
+    [RequirePermission(Permissions.RiskTypeWrite)]
+    [HttpPost("Create")]
+    public Task<Result<Guid>> Create(CreateRiskTypeDto command) =>
+        commandFacade.Create(command);
 
-    [HttpGet("units")]
-    public async Task<IActionResult> Units(CancellationToken ct) =>
-        await Check(Permissions.Read, ct) is Guid ? Ok(await directory.Units(ct)) : Forbid();
+    [RequirePermission(Permissions.RiskTypeWrite)]
+    [HttpPost("Edit")]
+    public Task<Result<bool>> Edit(EditRiskTypeDto command) =>
+        commandFacade.Edit(command);
 
-    [HttpGet]
-    public async Task<IActionResult> List(CancellationToken ct) =>
-        await Check(Permissions.Read, ct) is Guid p ? Ok(await query.List(p,ct)) : Forbid();
+    [RequirePermission(Permissions.RiskTypeDelete)]
+    [HttpPost("Delete/{guid:guid}")]
+    public Task<Result<bool>> Delete(Guid guid, long revision) =>
+        commandFacade.Delete(guid, revision);
 
-    [HttpPost]
-    public async Task<IActionResult> Save(RiskType item,CancellationToken ct)
-    {
-        if (await Check(Permissions.Write,ct) is not Guid p) return Forbid();
-        if (!(await directory.Units(ct)).Any(u => u.Guid == item.UnitGuid)) return BadRequest();
-        try { return await command.Save(p,item,ct) is int id ? Ok(id) : Conflict(); }
-        catch (ArgumentException) { return BadRequest(); }
-    }
+    [RequirePermission(Permissions.RiskTypeRead)]
+    [HttpGet("GetList")]
+    public Task<Result<List<RiskTypeListDto>>> List() =>
+        queryFacade.List();
 
-    [HttpDelete("{id:int:min(1)}")]
-    public async Task<IActionResult> Delete(int id,[FromQuery] long revision,CancellationToken ct)
-    {
-        if (await Check(Permissions.Delete,ct) is not Guid p) return Forbid();
-        if (revision < 1) return BadRequest();
-        return await command.Delete(p,id,revision,ct) ? NoContent() : Conflict();
-    }
+    [RequirePermission(Permissions.RiskTypeRead)]
+    [HttpGet("GetForEdit/{guid:guid}")]
+    public Task<Result<RiskTypeDetailDto>> GetDetails(Guid guid) =>
+        queryFacade.GetDetails(guid);
+
+    [RequirePermission(Permissions.RiskTypeRead)]
+    [HttpGet("GetForCombo")]
+    public Task<Result<List<RiskTypeComboDto>>> GetForCombo() =>
+        queryFacade.GetForCombo();
+
 }

@@ -1,26 +1,43 @@
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Application.Contracts.Consequence;
+using RiskManagement.Infrastructure.Query.Contracts.Consequence;
+using RiskManagement.Presentation.Facade.Contracts.Consequence;
 using Microsoft.AspNetCore.Mvc;
-namespace RiskManagement;
-[ApiController, Route("api/[controller]")]
-public class ConsequenceController(ActingIdentityResolver resolver,
-    IConsequenceQueryFacade query, IConsequenceCommandFacade command) : PositionControllerBase(resolver)
+using RiskManagement.Presentation.Api.Filters;
+namespace RiskManagement.Presentation.Api.Controllers;
+[Route("api/[controller]")]
+[ApiController]
+public class ConsequenceController(IConsequenceCommandFacade commandFacade, IConsequenceQueryFacade queryFacade) : ControllerBase
 {
-    [HttpGet]
-    public async Task<IActionResult> List(CancellationToken ct) =>
-        await Check(ConsequencePermissions.Read, ct) is Guid p ? Ok(await query.List(p,ct)) : Forbid();
+    [RequirePermission(Permissions.ConsequenceWrite)]
+    [HttpPost("Create")]
+    public Task<Result<Guid>> Create(CreateConsequenceDto command) =>
+        commandFacade.Create(command);
 
-    [HttpPost]
-    public async Task<IActionResult> Save(Consequence item,CancellationToken ct)
-    {
-        if (await Check(ConsequencePermissions.Write,ct) is not Guid p) return Forbid();
-        try { return await command.Save(p,item,ct) is int id ? Ok(id) : Conflict(); }
-        catch (ArgumentException) { return BadRequest(); }
-    }
+    [RequirePermission(Permissions.ConsequenceWrite)]
+    [HttpPost("Edit")]
+    public Task<Result<bool>> Edit(EditConsequenceDto command) =>
+        commandFacade.Edit(command);
 
-    [HttpDelete("{id:int:min(1)}")]
-    public async Task<IActionResult> Delete(int id,[FromQuery] long revision,CancellationToken ct)
-    {
-        if (await Check(ConsequencePermissions.Delete,ct) is not Guid p) return Forbid();
-        if (revision < 1) return BadRequest();
-        return await command.Delete(p,id,revision,ct) ? NoContent() : Conflict();
-    }
+    [RequirePermission(Permissions.ConsequenceDelete)]
+    [HttpPost("Delete/{guid:guid}")]
+    public Task<Result<bool>> Delete(Guid guid, long revision) =>
+        commandFacade.Delete(guid, revision);
+
+    [RequirePermission(Permissions.ConsequenceRead)]
+    [HttpGet("GetList")]
+    public Task<Result<List<ConsequenceListDto>>> List() =>
+        queryFacade.List();
+
+    [RequirePermission(Permissions.ConsequenceRead)]
+    [HttpGet("GetForEdit/{guid:guid}")]
+    public Task<Result<ConsequenceDetailDto>> GetDetails(Guid guid) =>
+        queryFacade.GetDetails(guid);
+
+    [RequirePermission(Permissions.ConsequenceRead)]
+    [HttpGet("GetForCombo")]
+    public Task<Result<List<ConsequenceComboDto>>> GetForCombo() =>
+        queryFacade.GetForCombo();
+
 }

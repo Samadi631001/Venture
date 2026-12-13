@@ -1,0 +1,8 @@
+<header class="top-bar"><div class="top-bar-main">
+@if(sidebar.mode() !== 'desktop'){
+<button class="icon-btn menu-btn" aria-label="منو" (click)="sidebar.toggleSidebar()">☰</button>}
+<div class="top-bar-center"><div class="chip">{{today}}</div></div>
+<div class="top-bar-right"><select class="form-select" aria-label="سمت فعال" [ngModel]="session.active()" (ngModelChange)="changePosition.emit($event)">
+<option [ngValue]="null" disabled>انتخاب سمت</option>
+@for(p of positions();track $index){<option [ngValue]="p">{{p.position}} · {{p.userName}} {{p.isDelegate?'(تفویض)':''}}</option>}</select>
+</div></div></header>

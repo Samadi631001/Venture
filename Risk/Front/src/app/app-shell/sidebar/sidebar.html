@@ -1,0 +1,45 @@
+<!-- جای منو در چیدمان (در حالت compact منو روی محتوا باز می‌شود و صفحه جابه‌جا نمی‌شود) -->
+<div class="layout-menu-spacer" [class.rail]="sidebar.mode() === 'compact'" aria-hidden="true"></div>
+
+@if (sidebar.showBackdrop()) {
+<div class="sidebar-backdrop" (click)="sidebar.closeOverlay()"></div>
+}
+
+<aside id="layout-menu"
+  class="layout-menu menu-vertical menu bg-menu-theme d-flex flex-column shadow rounded-end h-100"
+  [class.collapsed]="isMenuCollapsed()"
+  [class.mm-compact]="sidebar.mode() === 'compact'"
+  [class.mm-mobile]="sidebar.mode() === 'mobile'"
+  [class.mm-open]="sidebar.overlayOpen()"
+  [attr.aria-hidden]="sidebar.mode() === 'mobile' && !sidebar.overlayOpen() ? 'true' : null">
+
+  <button type="button" class="mm-menu-toggle" [title]="toggleTitle()" [attr.aria-label]="toggleTitle()"
+    (click)="toggleSidebar()">
+    @if (sidebar.mode() === 'mobile') {
+    <i class="fa fa-times"></i>
+    } @else {
+    <i class="fa fa-sm" [class.fa-chevron-left]="!isMenuCollapsed()" [class.fa-chevron-right]="isMenuCollapsed()"></i>
+    }
+  </button>
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <a class="brand-link" routerLink="/risk-type">
+
+      @if (!isMenuCollapsed()) {
+      <div class="brand-text">
+        <div class="brand-title">سامانه مدیریت ریسک</div>
+      </div>
+      }
+    </a>
+  </div>
+
+  <div class="menu-inner-shadow"></div>
+
+<ul class="menu-inner py-1 px-2 list-unstyled">
+@for(link of menu;track link.path){
+@if(session.hasAnyPermission(link.name+'.Read')){
+<li class="menu-item" routerLinkActive="active"><a class="menu-link text-decoration-none" [routerLink]="link.path" [title]="link.title">
+<i class="menu-icon">{{ $index+1 }}</i><div class="text-truncate"><b>{{link.title}}</b></div>
+</a></li>}}
+</ul></aside>

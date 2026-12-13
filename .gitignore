@@ -1,0 +1,9 @@
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+.feed/
+*.user
+appsettings.Local.json
+node_modules

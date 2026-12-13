@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
 <ItemGroup>
+<ProjectReference Include="../RiskManagement.Infrastructure.Query.Contracts/RiskManagement.Infrastructure.Query.Contracts.csproj" />
+<ProjectReference Include="../RiskManagement.Application.Contracts/RiskManagement.Application.Contracts.csproj" />
+<PackageReference Include="Epc.Company" Version="1.2.7" />
 <ProjectReference Include="../RiskManagement.Domain/RiskManagement.Domain.csproj" />
 </ItemGroup>
 </Project>

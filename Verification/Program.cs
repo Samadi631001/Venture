@@ -1,99 +1,158 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.TestHost;
+using Autofac.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using System.Net.Http.Json;
+using Autofac;
+using Epc.Autofac;
+using Epc.Core;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using RiskManagement;
-var user=Guid.NewGuid();
-var actor=Guid.NewGuid();
-var pos=Guid.NewGuid();
-var other=Guid.NewGuid();
-var directory=new DirectoryStub();
-var resolver=new ActingIdentityResolver(directory);
-var direct=new IdentityRow(user,pos,"","",false,1);
-var delegated=new IdentityRow(actor,other,"","",true,2);
-directory.Rows=[direct,delegated];
-int checks=0;
-void Check(bool pass){if(!pass) throw new Exception($"Failed {checks+1}");checks++;}
-Task<Guid?> Resolve(Guid a,Guid p,string permission=Permissions.Read) =>
-    resolver.Resolve(user,pos,a,p,permission,default);
-Check(await Resolve(user,pos)==pos);
-Check(await Resolve(actor,other)==other);
-Check(await Resolve(user,other)==null);
-Check(await Resolve(actor,pos)==null);
-Check(await Resolve(user,Guid.Empty)==null);
-Check(await Resolve(user,pos,Permissions.Write)==null);
-Check(await Resolve(actor,other,Permissions.Delete)==null);
-directory.Rows=[direct,direct];
-Check(await Resolve(user,pos)==null);
-directory.Rows=[delegated with {IsDelegate=false}];
-Check(await Resolve(actor,other)==null);
-directory.Rows=[];
-Check(await Resolve(user,pos)==null);
-var handler=new RiskTypeHandler(new Store());
-foreach(var item in new RiskType[]{new(0," ",0,pos),new(1,"x",0,pos),new(0,"x",1,pos),new(0,"x",0,Guid.Empty),new(0,new string('x',301),0,pos)}){
-    try{await handler.Handle(new SaveRiskType(pos,item),default);Check(false);}
-    catch(ArgumentException){Check(true);}
-}
-Check(await handler.Handle(new SaveRiskType(pos,new(0," x ",0,pos)),default)==1);
+using RiskManagement.Infrastructure.Configuration;
+using RiskManagement.Presentation.Facade.Contracts.Security;
+using RiskManagement.Presentation.Facade.Contracts.RiskType;
+using RiskManagement.Presentation.Facade.Contracts.Probability;
+using RiskManagement.Presentation.Facade.Contracts.Consequence;
+using RiskManagement.Application.Contracts.RiskType;
+using RiskManagement.Application.Contracts.Probability;
+using RiskManagement.Application.Contracts.Consequence;
 
-var scaleStore = new ScaleStore();
-var probability = new ProbabilityHandler(scaleStore);
-var consequence = new ConsequenceHandler(scaleStore);
-var a = new Probability(0," کم ",0,"A",null,null);
-var b = new Consequence(0," محدود ",0,0,null,null);
-Check(await probability.Handle(new SaveProbability(pos,a),default)==2);
-Check(await consequence.Handle(new SaveConsequence(pos,b),default)==3);
-async Task Reject(Func<Task> act){
-    try { await act(); Check(false); }
-    catch(ArgumentException) { Check(true); }
+var actor=Guid.NewGuid();
+var own=Guid.NewGuid();
+var other=Guid.NewGuid();
+var unit=Guid.NewGuid();
+var directory=new DirectoryStub(actor,own,other,unit);
+var http=new HttpContextAccessor();
+var b=new ContainerBuilder();
+b.RegisterModule<EpcModule>();
+b.RegisterModule(new RiskManagementModule("unused"));
+b.RegisterInstance(http).As<IHttpContextAccessor>();
+b.RegisterInstance(directory).As<IUserManagement>();
+b.RegisterInstance(new ConfigurationBuilder().Build()).As<IConfiguration>();
+await using var connection=new SqliteConnection("Data Source=:memory:");
+await connection.OpenAsync();
+b.Register(_=>new RiskManagementCommandContext(new DbContextOptionsBuilder<RiskManagementCommandContext>()
+    .UseSqlite(connection).Options)).AsSelf().As<DbContext>().InstancePerLifetimeScope();
+b.Register(_=>new RiskManagementQueryContext(new DbContextOptionsBuilder<RiskManagementQueryContext>()
+    .UseSqlite(connection).Options)).AsSelf().InstancePerLifetimeScope();
+await using var root=b.Build();
+ServiceLocator.SetCurrent(new RequestScopedServiceLocator(root,http));
+await using(var init=root.BeginLifetimeScope()) await init.Resolve<DbContext>().Database.EnsureCreatedAsync();
+int count=0;
+void Check(bool ok){if(!ok)throw new Exception($"Failure {count+1}");count++;}
+async Task Request(Guid position,Func<ILifetimeScope,Task> action)
+{
+    await using var scope=root.BeginLifetimeScope();
+    var h=new DefaultHttpContext {RequestServices=new Provider(scope)};
+    h.User=new(new System.Security.Claims.ClaimsIdentity([new("id",actor.ToString()),new("activatedPosition",own.ToString())],"test"));
+    h.Request.Headers["X-Position-Guid"]=position.ToString();
+    h.Request.Headers["X-Acting-User"]=actor.ToString();
+    http.HttpContext=h;
+    try {await action(scope);} finally {http.HttpContext=null;}
 }
-foreach(var item in new[]{a with {Abbreviation=" "}, a with {Abbreviation="AB"}, a with {Title=""},a with {Comment=new string('x',201)}})
-    await Reject(()=>probability.Handle(new SaveProbability(pos,item),default));
-foreach(var item in new[]{b with {Number=null},b with {Title=" "},b with {LatinDesc=new string('x',51)},b with {Id=2}})
-    await Reject(()=>consequence.Handle(new SaveConsequence(pos,item),default));
-await Reject(()=>probability.Handle(new DeleteProbability(Guid.Empty,1,1),default));
-await Reject(()=>consequence.Handle(new DeleteConsequence(pos,1,0),default));
-await using var sqlite = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
-await sqlite.OpenAsync();
-var writeOptions = new DbContextOptionsBuilder<RiskManagementCommandContext>().UseSqlite(sqlite).Options;
-var readOptions = new DbContextOptionsBuilder<RiskManagementQueryContext>().UseSqlite(sqlite).Options;
-await using var db = new RiskManagementCommandContext(writeOptions);
-await using var read = new RiskManagementQueryContext(readOptions);
-await db.Database.EnsureCreatedAsync();
-var types = new RiskTypeRepository(db);
-var probs = new ProbabilityRepository(db);
-var cons = new ConsequenceRepository(db);
-var type = new RiskType(0,"نوع",0,Guid.NewGuid());
-var typeId = (await types.Save(pos,type,default))!.Value;
-Check(typeId>0);
-Check(await probs.Save(pos,a,default)>0);
-Check(await cons.Save(pos,b,default)>0);
-var typesQuery = new RiskTypeQuery(read);
-var probsQuery = new ProbabilityQuery(read);
-var consQuery = new ConsequenceQuery(read);
-Check((await typesQuery.Handle(new(pos),default)).Single().Title==type.Title);
-Check((await probsQuery.Handle(new(pos),default)).Single().Abbreviation=="A");
-Check((await consQuery.Handle(new(pos),default)).Single().Number==0);
-Check((await typesQuery.Handle(new(other),default)).Count==0);
-Check((await probsQuery.Handle(new(other),default)).Count==0);
-Check((await consQuery.Handle(new(other),default)).Count==0);
-Check(!read.ChangeTracker.Entries().Any());
-var changed = type with {Id=typeId,Revision=1,Title="جدید"};
-Check(await types.Save(other,changed,default)==null);
-Check(!await types.Remove(other,typeId,1,default));
-Check(await types.Save(pos,changed,default)==typeId);
-Check(await types.Save(pos,changed,default)==null);
-Check(!await types.Remove(pos,typeId,1,default));
-Check((await typesQuery.Handle(new(pos),default)).Single().Revision==2);
-Check(await types.Remove(pos,typeId,2,default));
-Check((await typesQuery.Handle(new(pos),default)).Count==0);
-var used = new RiskTypeEntity{PositionGuid=pos,Title="سابقه",UnitGuid=Guid.NewGuid(),LegacyId=9,HasLegacyReferences=true};
-db.Add(used);
-await db.SaveChangesAsync();
-Check(!await types.Remove(pos,used.Id,1,default));
-Check(await types.Save(other,type with {Title=used.Title},default)>0);
-await using var duplicate = new RiskManagementCommandContext(writeOptions);
-duplicate.Add(new RiskTypeEntity{PositionGuid=pos,Title=used.Title,UnitGuid=Guid.NewGuid()});
-try{await duplicate.SaveChangesAsync();Check(false);}
-catch(DbUpdateException ex) when(ex.InnerException is Microsoft.Data.Sqlite.SqliteException {SqliteExtendedErrorCode:2067}){Check(true);}
-try{await read.SaveChangesAsync();Check(false);}catch(NotSupportedException){Check(true);}
+Guid id=default;
+await Request(own,async scope=>{
+    var cmd=scope.Resolve<IRiskTypeCommandFacade>();
+    Check(!(await cmd.Create(new("عنوان",Guid.Empty))).IsSuccess);
+    id=(await cmd.Create(new("عنوان",unit))).Data;
+    Check(id!=Guid.Empty);
+    Check(!(await cmd.Create(new("عنوان",unit))).IsSuccess);
+    Check((await scope.Resolve<IProbabilityCommandFacade>().Create(new("کم","A",null,null))).IsSuccess);
+    Check(!(await scope.Resolve<IProbabilityCommandFacade>().Create(new("زیاد","A",null,null))).IsSuccess);
+    Check((await scope.Resolve<IConsequenceCommandFacade>().Create(new("متوسط",2,null,null))).IsSuccess);
+});
+await Request(other,async scope=>{
+    Check((await scope.Resolve<IRiskTypeQueryFacade>().List()).Data.Count==0);
+    Check(!(await scope.Resolve<IRiskTypeQueryFacade>().GetDetails(id)).IsSuccess);
+    Check(!(await scope.Resolve<IRiskTypeCommandFacade>().Delete(id,1)).IsSuccess);
+    Check((await scope.Resolve<IProbabilityQueryFacade>().List()).Data.Count==0);
+    Check((await scope.Resolve<IConsequenceQueryFacade>().List()).Data.Count==0);
+});
+await Request(Guid.NewGuid(),async scope=>Check(!(await scope.Resolve<IRiskTypeQueryFacade>().List()).IsSuccess));
+await Request(own,async scope=>{
+    var cmd=scope.Resolve<IRiskTypeCommandFacade>();
+    var query=scope.Resolve<IRiskTypeQueryFacade>();
+    Check((await query.GetDetails(id)).Data.UnitGuid==unit);
+    Check((await cmd.Edit(new(id,1,"ویرایش",unit))).IsSuccess);
+    Check(!(await cmd.Edit(new(id,1,"قدیمی",unit))).IsSuccess);
+    Check((await query.GetForCombo()).Data.Single().Title=="ویرایش");
+    Check(!(await cmd.Delete(id,1)).IsSuccess);
+    Check((await cmd.Delete(id,2)).IsSuccess);
+    Check((await query.List()).Data.Count==0);
+});
+var delegated=Guid.NewGuid();
+var delegatePosition=Guid.NewGuid();
+var resolver=new ActingIdentityResolver(new DelegatedDirectory(delegated, delegatePosition));
+Check(await resolver.Resolve(actor,own,delegated,delegatePosition,"RiskType.Read",default)==delegatePosition);
+Check(await resolver.Resolve(actor,own,delegated,delegatePosition,"RiskType.Delete",default)==null);
+Check(await resolver.Resolve(actor,own,actor,delegatePosition,"RiskType.Read",default)==null);
+Check(await resolver.Resolve(actor,own,delegated,own,"RiskType.Read",default)==null);
+Check(await resolver.Resolve(actor,Guid.Empty,delegated,delegatePosition,"RiskType.Read",default)==null);
+Check(await resolver.Resolve(actor,own,delegated,Guid.Empty,"RiskType.Read",default)==null);
+await Request(own,async scope=>{
+    var cmd=scope.Resolve<IProbabilityCommandFacade>();
+    Check(!(await cmd.Create(new("مورد","AB",null,null))).IsSuccess);
+    Check(!(await cmd.Create(new("مورد"," ",null,null))).IsSuccess);
+    Check(!(await cmd.Create(new(" ","Q",null,null))).IsSuccess);
+    Check(!(await cmd.Create(new("مورد","Q",new string('a',51),null))).IsSuccess);
+    var prob=(await scope.Resolve<IProbabilityQueryFacade>().List()).Data.Single();
+    Check((await cmd.Edit(new(prob.Guid,1,"متوسط","B",null,null))).IsSuccess);
+    Check(!(await cmd.Delete(prob.Guid,1)).IsSuccess);
+    Check((await cmd.Delete(prob.Guid,2)).IsSuccess);
+    var consequence=(await scope.Resolve<IConsequenceQueryFacade>().List()).Data.Single();
+    var severity=scope.Resolve<IConsequenceCommandFacade>();
+    Check(!(await severity.Create(new("متوسط",3,null,null))).IsSuccess);
+    Check(!(await severity.Create(new("کم",3,null,new string('x',201)))).IsSuccess);
+    Check((await severity.Edit(new(consequence.Guid,1,"جدید",3,null,null))).IsSuccess);
+    Check((await severity.Delete(consequence.Guid,2)).IsSuccess);
+});
+await using(var seed=root.BeginLifetimeScope()){
+    var db=seed.Resolve<RiskManagementCommandContext>();
+    var legacyRow=new RiskManagement.Domain.RiskTypeAgg.RiskType(actor,own,"دارای سابقه",unit);
+    legacyRow.MarkImported(5,true);
+    db.Add(legacyRow);
+    await db.SaveChangesAsync();
+    await Request(own,async scope=>Check(!(await scope.Resolve<IRiskTypeCommandFacade>().Delete(legacyRow.Guid,1)).IsSuccess));
+}
+var host = WebApplication.CreateBuilder();
+host.WebHost.UseTestServer();
+host.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+host.Services.AddControllers().AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
+host.Services.AddHttpContextAccessor();
+host.Host.ConfigureContainer<ContainerBuilder>(c=>{
+    c.RegisterModule<EpcModule>();
+    c.RegisterModule(new RiskManagementModule("unused"));
+    c.RegisterInstance(directory).As<IUserManagement>();
+    c.Register(_=>new RiskManagementCommandContext(new DbContextOptionsBuilder<RiskManagementCommandContext>()
+        .UseSqlite(connection).Options)).AsSelf().As<DbContext>().InstancePerLifetimeScope();
+    c.Register(_=>new RiskManagementQueryContext(new DbContextOptionsBuilder<RiskManagementQueryContext>()
+        .UseSqlite(connection).Options)).AsSelf().InstancePerLifetimeScope();
+});
+await using var server=host.Build();
+ServiceLocator.SetCurrent(new RequestScopedServiceLocator(server.Services.GetAutofacRoot(),server.Services.GetRequiredService<IHttpContextAccessor>()));
+server.Use(async (ctx,next)=>{
+    ctx.User=new(new System.Security.Claims.ClaimsIdentity([new("id",actor.ToString()),new("activatedPosition",own.ToString())],"test"));
+    await next();
+});
+server.MapControllers();
+await server.StartAsync();
+var client=server.GetTestClient();
+client.DefaultRequestHeaders.Add("X-Position-Guid",own.ToString());
+client.DefaultRequestHeaders.Add("X-Acting-User",actor.ToString());
+var created=await client.PostAsJsonAsync("/api/RiskType/Create",new{title="HTTP",unitGuid=unit});
+Check(created.IsSuccessStatusCode);
+var key=(await created.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("data").GetGuid();
+Check(key!=Guid.Empty);
+Check((await client.GetAsync("/api/RiskType/GetForEdit/"+key)).IsSuccessStatusCode);
+Check((await client.PostAsJsonAsync("/api/RiskType/Edit",new{guid=key,revision=1,title="Changed",unitGuid=unit})).IsSuccessStatusCode);
+Check((await client.PostAsJsonAsync("/api/RiskType/Delete/"+key+"?revision=2",new{})).IsSuccessStatusCode);
+Check((await client.PostAsJsonAsync("/api/Probability/Create",new{title="X",abbreviation="AB"})).StatusCode==System.Net.HttpStatusCode.BadRequest);
+Check((await client.PostAsJsonAsync("/api/Consequence/Create",new{title="X"})).StatusCode==System.Net.HttpStatusCode.BadRequest);
+Check((await client.PostAsJsonAsync("/api/Consequence/Create",new{title="X",number=0})).IsSuccessStatusCode);
 await using var legacy = new LegacyImport.Source(new DbContextOptionsBuilder<LegacyImport.Source>()
     .UseSqlServer("Server=localhost;Database=Offline;Integrated Security=true").Options);
 foreach (var table in new[]{"RiskType","Probability","Consequence","RiskMain","RiskDtl","GradeRisk","RiskAnalize","RiskAnalizeLog"})
@@ -101,21 +160,23 @@ foreach (var table in new[]{"RiskType","Probability","Consequence","RiskMain","R
 var referenceColumn = "Consequence_AfterFkey";
 Check(legacy.Rows("RiskAnalizeLog").Select(x=>EF.Property<int?>(x,referenceColumn))
     .Distinct().ToQueryString().Contains(referenceColumn));
-Console.WriteLine($"{checks} checks passed");
-class DirectoryStub:IUserManagement{
- public Task<UnitView[]> Units(CancellationToken ct)=>Task.FromResult(Array.Empty<UnitView>());
- public IdentityRow[] Rows=[];
- public Task<IdentityRow[]> Positions(Guid user,Guid active,CancellationToken ct)=>Task.FromResult(Rows);
- public Task<bool> Allows(IdentityRow row,string permission,CancellationToken ct)=>Task.FromResult(permission==Permissions.Read);
-}
-class Store:IRiskTypeRepository{
- public Task<int?> Save(Guid position,RiskType item,CancellationToken ct)=>Task.FromResult<int?>(item.Title=="x"?1:null);
- public Task<bool> Remove(Guid position,int id,long revision,CancellationToken ct)=>throw new NotImplementedException();
-}
-
-class ScaleStore:IProbabilityRepository,IConsequenceRepository
+Console.WriteLine($"{count} EPC integration checks passed");
+class Provider(ILifetimeScope scope):IServiceProvider
 {
-    public Task<int?> Save(Guid p,Probability item,CancellationToken ct)=>Task.FromResult<int?>(item.Title=="کم"?2:null);
-    public Task<int?> Save(Guid p,Consequence item,CancellationToken ct)=>Task.FromResult<int?>(item.Title=="محدود"?3:null);
-    public Task<bool> Remove(Guid p,int id,long revision,CancellationToken ct)=>throw new NotImplementedException();
+    public object? GetService(Type t)=>scope.ResolveOptional(t);
+}
+class DirectoryStub(Guid user,Guid first,Guid second,Guid unit):IUserManagement
+{
+    public Task<UnitView[]> Units(CancellationToken ct)=>Task.FromResult<UnitView[]>([new(unit,"اداره")]);
+    public Task<IdentityRow[]> Positions(Guid u,Guid active,CancellationToken ct)=>Task.FromResult<IdentityRow[]>(
+        [new(user,first,"اول","کاربر",false,1),new(user,second,"دوم","کاربر",false,2)]);
+    public Task<bool> Allows(IdentityRow row,string permission,CancellationToken ct)=>Task.FromResult(true);
+}
+class DelegatedDirectory(Guid actor, Guid position) : IUserManagement
+{
+    public Task<UnitView[]> Units(CancellationToken ct)=>Task.FromResult(Array.Empty<UnitView>());
+    public Task<IdentityRow[]> Positions(Guid u,Guid active,CancellationToken ct)=>
+        Task.FromResult<IdentityRow[]>([new(actor,position,"مدیر","نماینده",true,7)]);
+    public Task<bool> Allows(IdentityRow row,string permission,CancellationToken ct)=>
+        Task.FromResult(row.IsDelegate && row.Id==7 && permission=="RiskType.Read");
 }

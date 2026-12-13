@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
 <ItemGroup>
+<ProjectReference Include="../RiskManagement.Infrastructure.Query/RiskManagement.Infrastructure.Query.csproj" />
+<ProjectReference Include="../RiskManagement.Application/RiskManagement.Application.csproj" />
+<PackageReference Include="Epc.Autofac" Version="1.2.7" />
 <ProjectReference Include="../RiskManagement.Infrastructure.Acl/RiskManagement.Infrastructure.Acl.csproj" />
 <ProjectReference Include="../RiskManagement.Infrastructure.Persistence/RiskManagement.Infrastructure.Persistence.csproj" />
 <ProjectReference Include="../RiskManagement.Presentation.Facade/RiskManagement.Presentation.Facade.Command.csproj" />

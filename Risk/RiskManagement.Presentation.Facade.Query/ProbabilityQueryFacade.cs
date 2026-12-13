@@ -1,5 +1,22 @@
-namespace RiskManagement;
-public class ProbabilityQueryFacade(ProbabilityQuery query) : IProbabilityQueryFacade
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Infrastructure.Query.Contracts.Probability;
+using RiskManagement.Presentation.Facade.Contracts.Security;
+using RiskManagement.Presentation.Facade.Contracts.Probability;
+using Epc.Application.Query;
+namespace RiskManagement.Presentation.Facade.Query;
+public class ProbabilityQueryFacade(IQueryBusAsync queryBusAsync) : IProbabilityQueryFacade
 {
-    public Task<List<Probability>> List(Guid p,CancellationToken ct) => query.Handle(new(p),ct);
+    [RequirePermission(Permissions.ProbabilityRead)]
+    public Task<Result<List<ProbabilityListDto>>> List() =>
+        queryBusAsync.Dispatch<Result<List<ProbabilityListDto>>>();
+
+    [RequirePermission(Permissions.ProbabilityRead)]
+    public Task<Result<ProbabilityDetailDto>> GetDetails(Guid guid) =>
+        queryBusAsync.Dispatch<Result<ProbabilityDetailDto>, Guid>(guid);
+
+    [RequirePermission(Permissions.ProbabilityRead)]
+    public Task<Result<List<ProbabilityComboDto>>> GetForCombo() =>
+        queryBusAsync.Dispatch<Result<List<ProbabilityComboDto>>>();
+
 }

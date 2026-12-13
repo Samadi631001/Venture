@@ -1,6 +1,22 @@
-namespace RiskManagement;
-public class ProbabilityCommandFacade(ProbabilityHandler handler) : IProbabilityCommandFacade
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Application.Contracts.Probability;
+using RiskManagement.Presentation.Facade.Contracts.Security;
+using RiskManagement.Presentation.Facade.Contracts.Probability;
+using Epc.Application.Command;
+namespace RiskManagement.Presentation.Facade.Command;
+public class ProbabilityCommandFacade(IResponsiveCommandBusAsync responsiveCommandBusAsync) : IProbabilityCommandFacade
 {
-    public Task<int?> Save(Guid p, Probability item, CancellationToken ct) => handler.Handle(new SaveProbability(p,item),ct);
-    public Task<bool> Delete(Guid p,int id,long revision,CancellationToken ct) => handler.Handle(new DeleteProbability(p,id,revision),ct);
+    [RequirePermission(Permissions.ProbabilityWrite)]
+    public Task<Result<Guid>> Create(CreateProbabilityDto command) =>
+        responsiveCommandBusAsync.Dispatch<CreateProbabilityDto, Result<Guid>>(command);
+
+    [RequirePermission(Permissions.ProbabilityWrite)]
+    public Task<Result<bool>> Edit(EditProbabilityDto command) =>
+        responsiveCommandBusAsync.Dispatch<EditProbabilityDto, Result<bool>>(command);
+
+    [RequirePermission(Permissions.ProbabilityDelete)]
+    public Task<Result<bool>> Delete(Guid guid, long revision) =>
+        responsiveCommandBusAsync.Dispatch<DeleteProbabilityDto, Result<bool>>(new DeleteProbabilityDto(guid, revision));
+
 }

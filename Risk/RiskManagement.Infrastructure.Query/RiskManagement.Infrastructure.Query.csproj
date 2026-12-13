@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
 <ItemGroup>
+<PackageReference Include="Epc.Company" Version="1.2.7" />
+<PackageReference Include="Epc.Application" Version="1.2.7" />
+<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.15" />
 <ProjectReference Include="../RiskManagement.Infrastructure.Persistence/RiskManagement.Infrastructure.Persistence.csproj" />
 <ProjectReference Include="../RiskManagement.Infrastructure.Query.Contracts/RiskManagement.Infrastructure.Query.Contracts.csproj" />
 </ItemGroup>

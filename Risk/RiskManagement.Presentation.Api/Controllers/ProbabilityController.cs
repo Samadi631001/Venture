@@ -1,26 +1,43 @@
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Application.Contracts.Probability;
+using RiskManagement.Infrastructure.Query.Contracts.Probability;
+using RiskManagement.Presentation.Facade.Contracts.Probability;
 using Microsoft.AspNetCore.Mvc;
-namespace RiskManagement;
-[ApiController, Route("api/[controller]")]
-public class ProbabilityController(ActingIdentityResolver resolver,
-    IProbabilityQueryFacade query, IProbabilityCommandFacade command) : PositionControllerBase(resolver)
+using RiskManagement.Presentation.Api.Filters;
+namespace RiskManagement.Presentation.Api.Controllers;
+[Route("api/[controller]")]
+[ApiController]
+public class ProbabilityController(IProbabilityCommandFacade commandFacade, IProbabilityQueryFacade queryFacade) : ControllerBase
 {
-    [HttpGet]
-    public async Task<IActionResult> List(CancellationToken ct) =>
-        await Check(ProbabilityPermissions.Read, ct) is Guid p ? Ok(await query.List(p,ct)) : Forbid();
+    [RequirePermission(Permissions.ProbabilityWrite)]
+    [HttpPost("Create")]
+    public Task<Result<Guid>> Create(CreateProbabilityDto command) =>
+        commandFacade.Create(command);
 
-    [HttpPost]
-    public async Task<IActionResult> Save(Probability item,CancellationToken ct)
-    {
-        if (await Check(ProbabilityPermissions.Write,ct) is not Guid p) return Forbid();
-        try { return await command.Save(p,item,ct) is int id ? Ok(id) : Conflict(); }
-        catch (ArgumentException) { return BadRequest(); }
-    }
+    [RequirePermission(Permissions.ProbabilityWrite)]
+    [HttpPost("Edit")]
+    public Task<Result<bool>> Edit(EditProbabilityDto command) =>
+        commandFacade.Edit(command);
 
-    [HttpDelete("{id:int:min(1)}")]
-    public async Task<IActionResult> Delete(int id,[FromQuery] long revision,CancellationToken ct)
-    {
-        if (await Check(ProbabilityPermissions.Delete,ct) is not Guid p) return Forbid();
-        if (revision < 1) return BadRequest();
-        return await command.Delete(p,id,revision,ct) ? NoContent() : Conflict();
-    }
+    [RequirePermission(Permissions.ProbabilityDelete)]
+    [HttpPost("Delete/{guid:guid}")]
+    public Task<Result<bool>> Delete(Guid guid, long revision) =>
+        commandFacade.Delete(guid, revision);
+
+    [RequirePermission(Permissions.ProbabilityRead)]
+    [HttpGet("GetList")]
+    public Task<Result<List<ProbabilityListDto>>> List() =>
+        queryFacade.List();
+
+    [RequirePermission(Permissions.ProbabilityRead)]
+    [HttpGet("GetForEdit/{guid:guid}")]
+    public Task<Result<ProbabilityDetailDto>> GetDetails(Guid guid) =>
+        queryFacade.GetDetails(guid);
+
+    [RequirePermission(Permissions.ProbabilityRead)]
+    [HttpGet("GetForCombo")]
+    public Task<Result<List<ProbabilityComboDto>>> GetForCombo() =>
+        queryFacade.GetForCombo();
+
 }

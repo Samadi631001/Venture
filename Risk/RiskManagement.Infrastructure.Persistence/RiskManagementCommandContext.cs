@@ -1,10 +1,13 @@
+using RiskManagement.Domain.ConsequenceAgg;
+using RiskManagement.Domain.ProbabilityAgg;
+using RiskManagement.Domain.RiskTypeAgg;
 using Microsoft.EntityFrameworkCore;
 namespace RiskManagement;
 public sealed class RiskManagementCommandContext(DbContextOptions<RiskManagementCommandContext> options) : DbContext(options)
 {
-    public DbSet<RiskTypeEntity> RiskTypes => Set<RiskTypeEntity>();
-    public DbSet<ProbabilityEntity> Probabilities => Set<ProbabilityEntity>();
-    public DbSet<ConsequenceEntity> Consequences => Set<ConsequenceEntity>();
+    public DbSet<RiskType> RiskTypes => Set<RiskType>();
+    public DbSet<Probability> Probabilities => Set<Probability>();
+    public DbSet<Consequence> Consequences => Set<Consequence>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

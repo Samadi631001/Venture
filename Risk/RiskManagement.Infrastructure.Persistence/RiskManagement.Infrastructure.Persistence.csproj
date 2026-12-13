@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
 <ItemGroup>
+<PackageReference Include="Epc.Logging" Version="1.2.7" />
+<PackageReference Include="Epc.EntityFramework" Version="1.2.7" />
+<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.15" />
 <ProjectReference Include="../RiskManagement.Domain/RiskManagement.Domain.csproj" />
 <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
 <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />

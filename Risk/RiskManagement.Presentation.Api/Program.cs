@@ -1,3 +1,9 @@
+using RiskManagement.Infrastructure.Acl;
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
+using Epc.Autofac;
+using Epc.Core;
+using RiskManagement.Infrastructure.Configuration;
 using Microsoft.EntityFrameworkCore;
 using RiskManagement;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -34,26 +40,27 @@ services.AddScoped<IUserManagement>(sp => {
         sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request.Headers.Authorization.ToString());
     return new UserManagementAclService(client, clientId);
 });
-services.AddScoped<ActingIdentityResolver>();
-services.AddDbContext<RiskManagementCommandContext>(o => o.UseSqlServer(connection));
-services.AddDbContext<RiskManagementQueryContext>(o => o.UseSqlServer(connection));
-services.AddScoped<IRiskTypeRepository, RiskTypeRepository>();
-services.AddScoped<RiskTypeQuery>();
-services.AddScoped<RiskTypeHandler>();
-services.AddScoped<IRiskTypeCommandFacade,RiskTypeCommandFacade>();
-services.AddScoped<IRiskTypeQueryFacade,RiskTypeQueryFacade>();
-services.AddScoped<IProbabilityRepository, ProbabilityRepository>();
-services.AddScoped<ProbabilityQuery>();
-services.AddScoped<ProbabilityHandler>();
-services.AddScoped<IProbabilityCommandFacade,ProbabilityCommandFacade>();
-services.AddScoped<IProbabilityQueryFacade,ProbabilityQueryFacade>();
-services.AddScoped<IConsequenceRepository, ConsequenceRepository>();
-services.AddScoped<ConsequenceQuery>();
-services.AddScoped<ConsequenceHandler>();
-services.AddScoped<IConsequenceCommandFacade,ConsequenceCommandFacade>();
-services.AddScoped<IConsequenceQueryFacade,ConsequenceQueryFacade>();
+builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+builder.Host.ConfigureContainer<ContainerBuilder>(container =>
+{
+    container.RegisterModule<EpcModule>();
+    container.RegisterModule(new RiskManagementModule(connection));
+});
 var app = builder.Build();
+ServiceLocator.SetCurrent(new RequestScopedServiceLocator(
+    app.Services.GetAutofacRoot(), app.Services.GetRequiredService<IHttpContextAccessor>()));
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.Use(async (http,next) =>
+{
+    try { await next(); }
+    catch (DbUpdateException ex) when (!http.Response.HasStarted &&
+        (ex is DbUpdateConcurrencyException || ex.InnerException is Microsoft.Data.SqlClient.SqlException {Number:2601 or 2627 or 547}))
+    {
+        http.Response.StatusCode = 409;
+        await http.Response.WriteAsJsonAsync(Epc.Company.Query.Result<bool>.Failure(false,"رکورد تغییر کرده، تکراری است یا سابقه دارد."));
+    }
+});
 app.MapControllers().RequireAuthorization("Risk");
+app.MapFallbackToFile("index.html");
 app.Run();

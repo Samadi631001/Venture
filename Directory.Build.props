@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="Exists('$(MSBuildThisFileDirectory).feed')">
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory).feed;$(RestoreAdditionalProjectSources)</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+</Project>

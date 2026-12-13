@@ -1,0 +1,471 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   سامانه مدیریت جلسات — سیستم طراحی «سند فنی»
+   ───────────────────────────────────────────────────────────────────────────
+   ایده: زبان بصری اسناد مهندسی پتروشیمی (نقشه‌های P&ID و «جدول مشخصات» نقشه).
+   • رنگ جوهر آبی-سرمه‌ای برای ساختار، کاغذ خاکستری-آبی سرد برای زمینه،
+     و «سبز-آبی فرایندی» تنها رنگ تأکیدی برای اقدام‌ها و حالت فعال.
+   • خطوط نازک (hairline) به‌جای سایه؛ سایه فقط برای لایه‌های شناور (مودال/منو).
+   • عنصر شاخص: «خط فرایند» چرخه عمر جلسه (.mm-pipeline) و سرصفحه‌ی «جدول مشخصات».
+   • تایپ: «استعداد» برای عنوان‌ها، «وزیرمتن» برای متن، جدول و فرم.
+   این فایل بعد از CSS قالب Sneat بارگذاری می‌شود و آن را بازنویسی می‌کند.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── رنگ‌های پایه ─────────────────────────────────────── */
+  --mm-ink: #13233b;            /* جوهر: سایدبار، عنوان‌ها */
+  --mm-ink-2: #1d3150;
+  --mm-ink-3: #2a4366;
+  --mm-paper: #eef1f5;          /* زمینه برنامه */
+  --mm-surface: #ffffff;        /* کارت/فرم */
+  --mm-surface-2: #f6f8fb;      /* سرستون جدول، ناحیه ثانویه */
+  --mm-surface-3: #e9edf3;
+  --mm-line: #d6dde7;           /* خطوط نازک */
+  --mm-line-soft: #e6ebf1;
+
+  --mm-primary: #0e7c7b;        /* سبز-آبی فرایندی (تنها رنگ تأکید) */
+  --mm-primary-strong: #0a6362;
+  --mm-primary-soft: #e3f2f1;
+  --mm-primary-rgb: 14 124 123;
+
+  --mm-accent: #c98a00;         /* کهربایی: در انتظار / سررسید */
+  --mm-accent-soft: #fbf1d9;
+  --mm-success: #2e7d4f;
+  --mm-success-soft: #e4f2e9;
+  --mm-danger: #b83a32;
+  --mm-danger-soft: #f8e5e3;
+  --mm-warning: #c98a00;
+  --mm-warning-soft: #fbf1d9;
+  --mm-info: #2d6a9f;
+  --mm-info-soft: #e3eef8;
+
+  --mm-text: #1c2533;
+  --mm-text-2: #46546a;
+  --mm-text-muted: #6b7889;
+  --mm-text-on-ink: #e8eef6;
+  --mm-text-on-ink-muted: #9fb0c6;
+
+  /* ── تایپوگرافی ──────────────────────────────────────── */
+  --mm-font-body: 'Vazirmatn Variable', 'Vazirmatn', 'Sahel', Tahoma, sans-serif;
+  --mm-font-display: 'Estedad', 'Vazirmatn Variable', Tahoma, sans-serif;
+  --mm-fs-xs: .75rem;
+  --mm-fs-sm: .8125rem;
+  --mm-fs-md: .875rem;     /* متن پایه رابط */
+  --mm-fs-lg: 1rem;
+  --mm-fs-xl: 1.25rem;
+  --mm-fs-2xl: 1.6rem;
+
+  /* ── شکل ─────────────────────────────────────────────── */
+  --mm-radius-xs: 6px;      /* چیپ کوچک، input داخل جدول */
+  --mm-radius-sm: 8px;      /* دکمه، فیلد */
+  --mm-radius-md: 12px;     /* کارت */
+  --mm-radius-lg: 16px;     /* مودال، پنل */
+  --mm-shadow-float: 0 18px 48px -12px rgb(19 35 59 / .28), 0 2px 6px rgb(19 35 59 / .08);
+  --mm-shadow-raise: 0 1px 2px rgb(19 35 59 / .06);
+  --mm-ring: 0 0 0 3px rgb(var(--mm-primary-rgb) / .22);
+
+  --mm-sidebar-w: 268px;
+  --mm-sidebar-w-collapsed: 76px;
+  --mm-header-h: 64px;
+  --mm-ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* ── نگاشت به Bootstrap/Sneat ───────────────────────── */
+  --bs-primary: var(--mm-primary);
+  --bs-primary-rgb: 14, 124, 123;
+  --bs-success: var(--mm-success);
+  --bs-success-rgb: 46, 125, 79;
+  --bs-danger: var(--mm-danger);
+  --bs-danger-rgb: 184, 58, 50;
+  --bs-warning: var(--mm-warning);
+  --bs-warning-rgb: 201, 138, 0;
+  --bs-info: var(--mm-info);
+  --bs-info-rgb: 45, 106, 159;
+  --bs-body-font-family: var(--mm-font-body);
+  --bs-body-font-size: var(--mm-fs-md);
+  --bs-body-color: var(--mm-text);
+  --bs-body-bg: var(--mm-surface);
+  --bs-border-color: var(--mm-line);
+  --bs-secondary-color: var(--mm-text-muted);
+  --bs-tertiary-bg: var(--mm-surface-2);
+  --bs-link-color: var(--mm-primary);
+  --bs-link-hover-color: var(--mm-primary-strong);
+
+  /* ── ag-grid (Theming API v33+: پارامترها با متغیر CSS) ─ */
+  --ag-font-family: var(--mm-font-body);
+  --ag-header-font-family: var(--mm-font-body);
+  --ag-cell-font-family: var(--mm-font-body);
+  --ag-font-size: 13px;
+  --ag-header-font-weight: 600;
+  --ag-foreground-color: var(--mm-text);
+  --ag-header-text-color: var(--mm-text-2);
+  --ag-header-background-color: var(--mm-surface-2);
+  --ag-background-color: var(--mm-surface);
+  --ag-odd-row-background-color: #fafbfd;
+  --ag-row-hover-color: rgb(var(--mm-primary-rgb) / .06);
+  --ag-selected-row-background-color: rgb(var(--mm-primary-rgb) / .10);
+  --ag-accent-color: var(--mm-primary);
+  --ag-border-color: var(--mm-line);
+  --ag-row-border-color: var(--mm-line-soft);
+  --ag-wrapper-border-radius: var(--mm-radius-md);
+  --ag-range-selection-border-color: var(--mm-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   پایه
+   ═══════════════════════════════════════════════════════════════════════════ */
+html, body {
+  font-family: var(--mm-font-body) !important;
+  font-size: 16px;
+  color: var(--mm-text);
+  background: var(--mm-paper) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { font-size: var(--mm-fs-md); line-height: 1.75; }
+
+/* همه کنترل‌ها و کتابخانه‌ها از همان قلم استفاده کنند (قبلاً Sahel در جاهای مختلف ثابت شده بود) */
+button, input, select, textarea, .font-sahel, .swal2-popup, .toast, #toast-container,
+.ng-select, .ng-dropdown-panel, .jdp-container, .tooltip, .popover, .dropdown-menu {
+  font-family: var(--mm-font-body) !important;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .card-title, .modal-title {
+  font-family: var(--mm-font-display);
+  color: var(--mm-ink);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.45;
+}
+h4, .h4 { font-size: var(--mm-fs-xl); }
+h5, .h5, .card-title { font-size: 1.05rem; }
+h6, .h6 { font-size: .95rem; }
+
+a { color: var(--mm-primary); text-decoration: none; }
+a:hover { color: var(--mm-primary-strong); }
+
+.text-muted { color: var(--mm-text-muted) !important; }
+.text-primary { color: var(--mm-primary) !important; }
+.bg-primary { background-color: var(--mm-primary) !important; }
+.text-success { color: var(--mm-success) !important; }
+.text-danger { color: var(--mm-danger) !important; }
+.text-warning { color: var(--mm-warning) !important; }
+.text-info { color: var(--mm-info) !important; }
+
+::selection { background: rgb(var(--mm-primary-rgb) / .2); }
+
+:focus-visible { outline: 2px solid var(--mm-primary); outline-offset: 2px; }
+
+/* اسکرول‌بار آرام */
+* { scrollbar-width: thin; scrollbar-color: #b9c4d2 transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #c3ccd8; border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: #9eabbc; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   کارت
+   ═══════════════════════════════════════════════════════════════════════════ */
+.card {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-md);
+  box-shadow: none !important;
+}
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--mm-line-soft);
+  padding: 1rem 1.25rem;
+}
+.card-header:first-child { border-radius: var(--mm-radius-md) var(--mm-radius-md) 0 0; }
+.card-body { padding: 1.25rem; }
+.card-footer { background: var(--mm-surface-2); border-top: 1px solid var(--mm-line-soft); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   دکمه
+   ═══════════════════════════════════════════════════════════════════════════ */
+.btn {
+  --bs-btn-font-weight: 500;
+  border-radius: var(--mm-radius-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none !important;
+  transition: background-color .15s var(--mm-ease), border-color .15s var(--mm-ease), color .15s var(--mm-ease), transform .1s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible { box-shadow: var(--mm-ring) !important; outline: none; }
+.btn-sm { border-radius: var(--mm-radius-xs); }
+
+.btn-primary, .btn-info {
+  background: var(--mm-primary) !important; border-color: var(--mm-primary) !important; color: #fff !important;
+}
+.btn-primary:hover, .btn-info:hover { background: var(--mm-primary-strong) !important; border-color: var(--mm-primary-strong) !important; }
+
+.btn-success { background: var(--mm-success) !important; border-color: var(--mm-success) !important; color: #fff !important; }
+.btn-success:hover { filter: brightness(.92); }
+.btn-danger { background: var(--mm-danger) !important; border-color: var(--mm-danger) !important; color: #fff !important; }
+.btn-danger:hover { filter: brightness(.92); }
+.btn-warning { background: var(--mm-accent) !important; border-color: var(--mm-accent) !important; color: #fff !important; }
+.btn-secondary { background: var(--mm-ink-3) !important; border-color: var(--mm-ink-3) !important; color: #fff !important; }
+
+.btn-outline-primary { color: var(--mm-primary) !important; border-color: rgb(var(--mm-primary-rgb) / .45) !important; background: transparent !important; }
+.btn-outline-primary:hover { background: var(--mm-primary-soft) !important; border-color: var(--mm-primary) !important; }
+.btn-outline-secondary { color: var(--mm-text-2) !important; border-color: var(--mm-line) !important; background: var(--mm-surface) !important; }
+.btn-outline-secondary:hover { background: var(--mm-surface-2) !important; color: var(--mm-ink) !important; }
+.btn-outline-danger { color: var(--mm-danger) !important; border-color: rgb(184 58 50 / .4) !important; background: transparent !important; }
+.btn-outline-danger:hover { background: var(--mm-danger-soft) !important; }
+.btn-outline-success { color: var(--mm-success) !important; border-color: rgb(46 125 79 / .4) !important; background: transparent !important; }
+.btn-outline-success:hover { background: var(--mm-success-soft) !important; }
+.btn-link { color: var(--mm-primary); text-decoration: none; }
+
+/* دکمه‌های label قالب Sneat */
+.btn-label-primary { background: var(--mm-primary-soft) !important; color: var(--mm-primary) !important; border: 0 !important; }
+.btn-label-secondary { background: var(--mm-surface-3) !important; color: var(--mm-text-2) !important; border: 0 !important; }
+.btn-label-danger { background: var(--mm-danger-soft) !important; color: var(--mm-danger) !important; border: 0 !important; }
+.btn-label-success { background: var(--mm-success-soft) !important; color: var(--mm-success) !important; border: 0 !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   فرم
+   ═══════════════════════════════════════════════════════════════════════════ */
+.form-label, label { color: var(--mm-text-2); font-weight: 500; font-size: var(--mm-fs-sm); }
+.form-control, .form-select {
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-sm);
+  background-color: var(--mm-surface);
+  color: var(--mm-text);
+  font-size: var(--mm-fs-md);
+  min-height: 40px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.form-control-sm, .form-select-sm { min-height: 32px; border-radius: var(--mm-radius-xs); font-size: var(--mm-fs-sm); }
+.form-control:hover, .form-select:hover { border-color: #b8c3d1; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--mm-primary) !important;
+  box-shadow: var(--mm-ring) !important;
+}
+.form-control::placeholder { color: #9aa6b5; }
+.form-control:disabled, .form-control[readonly], .form-select:disabled { background-color: var(--mm-surface-2); color: var(--mm-text-2); }
+textarea.form-control { line-height: 1.9; }
+
+.form-check-input { border-color: #aab6c5; }
+.form-check-input:checked { background-color: var(--mm-primary); border-color: var(--mm-primary); }
+.form-check-input:focus { box-shadow: var(--mm-ring); border-color: var(--mm-primary); }
+.form-switch .form-check-input { width: 2.4em; height: 1.3em; cursor: pointer; }
+
+.was-validated .form-control:invalid, .form-control.is-invalid,
+.ng-touched.ng-invalid:not(form):not(.ng-select) .form-control,
+.form-control.ng-touched.ng-invalid { border-color: var(--mm-danger) !important; }
+.invalid-feedback { color: var(--mm-danger); }
+
+.input-group-text { background: var(--mm-surface-2); border-color: var(--mm-line); color: var(--mm-text-2); }
+
+/* ng-select */
+.ng-select .ng-select-container {
+  border: 1px solid var(--mm-line) !important;
+  border-radius: var(--mm-radius-sm) !important;
+  min-height: 40px !important;
+  background: var(--mm-surface);
+}
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container,
+.ng-select.ng-select-opened > .ng-select-container { border-color: var(--mm-primary) !important; box-shadow: var(--mm-ring) !important; }
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value {
+  background: var(--mm-primary-soft) !important; color: var(--mm-primary-strong) !important;
+  border-radius: 999px !important; border: 0 !important; padding: 0 .35rem;
+}
+.ng-dropdown-panel { border: 1px solid var(--mm-line) !important; border-radius: var(--mm-radius-sm) !important; box-shadow: var(--mm-shadow-float) !important; overflow: hidden; }
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked { background: var(--mm-surface-2) !important; }
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected { background: var(--mm-primary-soft) !important; color: var(--mm-primary-strong) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   جدول
+   ═══════════════════════════════════════════════════════════════════════════ */
+.table { --bs-table-bg: transparent; color: var(--mm-text); border-color: var(--mm-line-soft); }
+.table > thead th, .table thead.table-light th, .table-light {
+  background: var(--mm-surface-2) !important;
+  color: var(--mm-text-2) !important;
+  font-weight: 600;
+  font-size: var(--mm-fs-sm);
+  border-bottom: 1px solid var(--mm-line) !important;
+  white-space: nowrap;
+}
+.table > :not(caption) > * > * { padding: .65rem .75rem; border-bottom-color: var(--mm-line-soft); }
+.table-hover > tbody > tr:hover > * { background: rgb(var(--mm-primary-rgb) / .045); }
+
+/* ag-grid: قاب با خط نازک و گوشه‌های هماهنگ */
+.ag-root-wrapper { border: 1px solid var(--mm-line) !important; border-radius: var(--mm-radius-md) !important; }
+.ag-header-cell-text { font-weight: 600; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   نشان (Badge) و چیپ — نرم و رنگی، بدون رنگ اشباع
+   ═══════════════════════════════════════════════════════════════════════════ */
+.badge { font-weight: 600; border-radius: 999px; padding: .32em .7em; font-size: .72rem; letter-spacing: 0; }
+.badge.bg-primary, .badge.bg-label-primary { background: var(--mm-primary-soft) !important; color: var(--mm-primary-strong) !important; }
+.badge.bg-success, .badge.bg-label-success { background: var(--mm-success-soft) !important; color: var(--mm-success) !important; }
+.badge.bg-danger, .badge.bg-label-danger { background: var(--mm-danger-soft) !important; color: var(--mm-danger) !important; }
+.badge.bg-warning, .badge.bg-label-warning { background: var(--mm-accent-soft) !important; color: #8a5f00 !important; }
+.badge.bg-info, .badge.bg-label-info { background: var(--mm-info-soft) !important; color: var(--mm-info) !important; }
+.badge.bg-secondary, .badge.bg-label-secondary { background: var(--mm-surface-3) !important; color: var(--mm-text-2) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   تب‌ها — زبانه‌های زیرخط‌دار (نه قرص‌های رنگی)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.nav-pills, .nav-tabs {
+  gap: .25rem;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-md);
+  padding: .35rem !important;
+}
+.nav-pills .nav-link, .nav-tabs .nav-link {
+  border: 0 !important;
+  border-radius: var(--mm-radius-sm) !important;
+  color: var(--mm-text-2) !important;
+  font-weight: 500;
+  padding: .5rem 1rem;
+  white-space: nowrap;
+  background: transparent !important;
+  position: relative;
+  box-shadow: none !important;
+}
+.nav-pills .nav-link:hover, .nav-tabs .nav-link:hover { background: var(--mm-surface-2) !important; color: var(--mm-ink) !important; }
+.nav-pills .nav-link.active, .nav-tabs .nav-link.active {
+  color: var(--mm-primary-strong) !important;
+  background: var(--mm-primary-soft) !important;
+  font-weight: 700;
+}
+.tab-content { background: transparent; box-shadow: none !important; padding: 1rem 0 0 !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   مودال، منوی کشویی، هشدار
+   ═══════════════════════════════════════════════════════════════════════════ */
+.modal-backdrop.show { opacity: 1; background: rgb(19 35 59 / .42); backdrop-filter: blur(2px); }
+.modal-content { border: 0; border-radius: var(--mm-radius-lg); box-shadow: var(--mm-shadow-float); overflow: hidden; }
+.modal-header { border-bottom: 1px solid var(--mm-line-soft); padding: 1rem 1.25rem; background: var(--mm-surface); }
+.modal-header .modal-title { font-size: 1.05rem; }
+.modal-footer { border-top: 1px solid var(--mm-line-soft); background: var(--mm-surface-2); }
+.btn-close:focus { box-shadow: var(--mm-ring); }
+
+.dropdown-menu { border: 1px solid var(--mm-line); border-radius: var(--mm-radius-sm); box-shadow: var(--mm-shadow-float); padding: .35rem; }
+.dropdown-item { border-radius: var(--mm-radius-xs); padding: .45rem .75rem; font-size: var(--mm-fs-md); }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--mm-surface-2); color: var(--mm-ink); }
+.dropdown-item.active, .dropdown-item:active { background: var(--mm-primary-soft); color: var(--mm-primary-strong); }
+
+.alert {
+  border: 1px solid transparent;
+  border-inline-start-width: 4px;
+  border-radius: var(--mm-radius-sm);
+  font-size: var(--mm-fs-md);
+}
+.alert-info { background: var(--mm-info-soft); border-color: rgb(45 106 159 / .25); border-inline-start-color: var(--mm-info); color: #1f4c74; }
+.alert-success { background: var(--mm-success-soft); border-color: rgb(46 125 79 / .25); border-inline-start-color: var(--mm-success); color: #1f5737; }
+.alert-warning { background: var(--mm-accent-soft); border-color: rgb(201 138 0 / .3); border-inline-start-color: var(--mm-accent); color: #6e4b00; }
+.alert-danger { background: var(--mm-danger-soft); border-color: rgb(184 58 50 / .25); border-inline-start-color: var(--mm-danger); color: #7e2721; }
+.alert-light { background: var(--mm-surface-2); border-color: var(--mm-line); border-inline-start-color: var(--mm-ink-3); }
+
+.progress { background: var(--mm-surface-3); border-radius: 999px; height: .55rem; }
+.progress-bar { background: var(--mm-primary); }
+
+.spinner-border.text-primary { color: var(--mm-primary) !important; }
+
+.tooltip-inner { background: var(--mm-ink); border-radius: var(--mm-radius-xs); font-size: var(--mm-fs-sm); padding: .4rem .65rem; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   خط فرایند — عنصر شاخص: چرخه عمر جلسه مثل خط لوله با شیرها
+   (روی نوار وضعیت صفحه جزئیات جلسه اعمال می‌شود)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mm-pipeline {
+  --node: 14px;
+  display: flex; align-items: center; gap: 0;
+  margin: 0; padding: .55rem 1rem !important;
+  list-style: none;
+  background: var(--mm-surface) !important;
+  border: 1px solid var(--mm-line);
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.mm-pipeline .breadcrumb-item {
+  position: relative;
+  display: flex; align-items: center; gap: .45rem;
+  padding: 0 !important;
+  color: var(--mm-text-muted);
+  font-size: var(--mm-fs-sm);
+  font-weight: 500;
+}
+.mm-pipeline .breadcrumb-item + .breadcrumb-item { padding-inline-start: 2.6rem !important; }
+.mm-pipeline .breadcrumb-item + .breadcrumb-item::before {
+  /* لوله بین دو مرحله */
+  content: '' !important;
+  position: absolute; inset-inline-start: .45rem; top: 50%;
+  width: 1.7rem; height: 3px; padding: 0 !important; margin: 0 !important;
+  border-radius: 3px; transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, var(--mm-line) 0 6px, transparent 6px 9px);
+  float: none !important;
+}
+.mm-pipeline .breadcrumb-item i { font-size: .8rem; }
+.mm-pipeline .breadcrumb-item.active { color: var(--mm-primary-strong) !important; font-weight: 700; }
+.mm-pipeline .breadcrumb-item.active::after {
+  /* «شیر» فعال */
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--mm-primary); box-shadow: 0 0 0 4px rgb(var(--mm-primary-rgb) / .18);
+  order: -1;
+}
+.mm-pipeline .breadcrumb-item.mm-done { color: var(--mm-text-2); }
+.mm-pipeline .breadcrumb-item.mm-done + .breadcrumb-item::before { background: var(--mm-primary); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   کتابخانه‌های جانبی: toastr، sweetalert2، تقویم جلالی
+   ═══════════════════════════════════════════════════════════════════════════ */
+#toast-container > div {
+  font-family: var(--mm-font-body);
+  border-radius: var(--mm-radius-sm) !important;
+  box-shadow: var(--mm-shadow-float) !important;
+  opacity: 1 !important;
+  padding: 14px 52px 14px 16px !important;
+  background-position: right 16px center !important;
+  border-inline-start: 4px solid transparent;
+  font-size: var(--mm-fs-md);
+  line-height: 1.8;
+}
+#toast-container > .toast-success { background-color: var(--mm-ink) !important; border-inline-start-color: #5fc08a; }
+#toast-container > .toast-error { background-color: #3a1715 !important; border-inline-start-color: #f08a80; }
+#toast-container > .toast-warning { background-color: #3a2b07 !important; border-inline-start-color: #f2c14e; }
+#toast-container > .toast-info { background-color: var(--mm-ink-2) !important; border-inline-start-color: #7fb3e0; }
+#toast-container .toast-title { font-family: var(--mm-font-display); font-weight: 700; }
+
+.swal2-popup { border-radius: var(--mm-radius-lg) !important; padding: 1.75rem 1.5rem 1.25rem !important; }
+.swal2-title { font-family: var(--mm-font-display) !important; color: var(--mm-ink) !important; font-size: 1.2rem !important; }
+.swal2-html-container { color: var(--mm-text-2) !important; font-size: var(--mm-fs-md) !important; line-height: 1.9 !important; }
+.swal2-styled.swal2-confirm { background: var(--mm-primary) !important; border-radius: var(--mm-radius-sm) !important; }
+.swal2-styled.swal2-cancel { background: var(--mm-surface-3) !important; color: var(--mm-text) !important; border-radius: var(--mm-radius-sm) !important; }
+.swal2-styled.swal2-deny { background: var(--mm-danger) !important; border-radius: var(--mm-radius-sm) !important; }
+.swal2-input, .swal2-textarea { border-radius: var(--mm-radius-sm) !important; border-color: var(--mm-line) !important; font-family: var(--mm-font-body) !important; }
+
+.jdp-container { border-radius: var(--mm-radius-md) !important; box-shadow: var(--mm-shadow-float) !important; border: 1px solid var(--mm-line) !important; }
+.jdp-day.selected, .jdp-day:hover:not(.disabled-day) { background: var(--mm-primary) !important; color: #fff !important; }
+.jdp-day.today { border-color: var(--mm-primary) !important; }
+.jdp-btn-today { background: var(--mm-primary) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   کمکی‌ها
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mm-hairline { border: 1px solid var(--mm-line); border-radius: var(--mm-radius-md); background: var(--mm-surface); }
+.mm-kbd {
+  font-family: var(--mm-font-body); font-size: .72rem; font-weight: 600;
+  padding: .1rem .4rem; border-radius: 5px; border: 1px solid var(--mm-line);
+  border-bottom-width: 2px; background: var(--mm-surface); color: var(--mm-text-2);
+}
+.mm-empty {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center;
+  padding: 3rem 1rem; color: var(--mm-text-muted);
+}
+.mm-empty i { font-size: 2rem; color: #b5c0ce; }
+
+/* دکمه‌های غیرفعال (قالب Sneat رنگ بنفش خودش را تحمیل می‌کرد) */
+.btn:disabled, .btn.disabled { opacity: .45 !important; pointer-events: none; }
+.btn-primary:disabled, .btn-primary.disabled { background: var(--mm-primary) !important; border-color: var(--mm-primary) !important; }
+/* دکمه‌های قرصی قدیمی هم‌شکل بقیه دکمه‌ها */
+.btn.rounded-pill { border-radius: var(--mm-radius-sm) !important; }
+.btn-outline-primary:disabled, .btn-outline-primary.disabled { color: var(--mm-primary) !important; background: transparent !important; }
+.btn-outline-secondary:disabled { color: var(--mm-text-muted) !important; }

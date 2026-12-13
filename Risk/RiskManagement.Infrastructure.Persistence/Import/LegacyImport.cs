@@ -1,3 +1,6 @@
+using RiskManagement.Domain.ConsequenceAgg;
+using RiskManagement.Domain.ProbabilityAgg;
+using RiskManagement.Domain.RiskTypeAgg;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Checks")]
@@ -88,19 +91,22 @@ public static class LegacyImport
                 {
                     case "RiskType":
                         if(a.UnitGuid is not Guid unit || unit==Guid.Empty) throw new InvalidDataException("Missing unit");
-                        db.RiskTypes.Add(new(){LegacyId=a.LegacyId,PositionGuid=a.PositionGuid,UnitGuid=unit,
-                            Title=title,HasLegacyReferences=used});
+                        var riskType = new RiskType(Guid.Empty, a.PositionGuid, title, unit);
+                        riskType.MarkImported(a.LegacyId, used);
+                        db.RiskTypes.Add(riskType);
                         break;
                     case "Probability":
                         var code = Field("Abbreviation");
                         if(string.IsNullOrWhiteSpace(code) || code.Length!=1) throw new InvalidDataException("Invalid abbreviation");
-                        db.Probabilities.Add(new(){LegacyId=a.LegacyId,PositionGuid=a.PositionGuid,Title=title,
-                            HasLegacyReferences=used, Abbreviation=code, LatinDesc=Field("LatinDesc"), Comment=Field("Comment")});
+                        var probability = new Probability(Guid.Empty, a.PositionGuid, title, code, Field("LatinDesc"), Field("Comment"));
+                        probability.MarkImported(a.LegacyId, used);
+                        db.Probabilities.Add(probability);
                         break;
                     case "Consequence":
                         if(record["Consequence_Number"] is not int number) throw new InvalidDataException("Missing number");
-                        db.Consequences.Add(new(){LegacyId=a.LegacyId,PositionGuid=a.PositionGuid,Title=title,
-                            HasLegacyReferences=used, Number=number, LatinDesc=Field("LatinDesc"), Comment=Field("Comment")});
+                        var consequence = new Consequence(Guid.Empty, a.PositionGuid, title, number, Field("LatinDesc"), Field("Comment"));
+                        consequence.MarkImported(a.LegacyId, used);
+                        db.Consequences.Add(consequence);
                         break;
                 }
             }
