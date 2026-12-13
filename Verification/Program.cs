@@ -160,6 +160,7 @@ foreach (var table in new[]{"RiskType","Probability","Consequence","RiskMain","R
 var referenceColumn = "Consequence_AfterFkey";
 Check(legacy.Rows("RiskAnalizeLog").Select(x=>EF.Property<int?>(x,referenceColumn))
     .Distinct().ToQueryString().Contains(referenceColumn));
+await SchemaChecks.Run();
 Console.WriteLine($"{count} EPC integration checks passed");
 class Provider(ILifetimeScope scope):IServiceProvider
 {

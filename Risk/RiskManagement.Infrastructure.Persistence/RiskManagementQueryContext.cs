@@ -3,7 +3,7 @@ using RiskManagement.Domain.ProbabilityAgg;
 using RiskManagement.Domain.RiskTypeAgg;
 using Microsoft.EntityFrameworkCore;
 namespace RiskManagement;
-public sealed class RiskManagementQueryContext(DbContextOptions<RiskManagementQueryContext> options) : DbContext(options)
+public sealed partial class RiskManagementQueryContext(DbContextOptions<RiskManagementQueryContext> options, IPositionContext? position = null) : DbContext(options)
 {
     public DbSet<RiskType> RiskTypes => Set<RiskType>();
     public DbSet<Probability> Probabilities => Set<Probability>();
@@ -17,6 +17,7 @@ public sealed class RiskManagementQueryContext(DbContextOptions<RiskManagementQu
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.ApplyConfigurationsFromAssembly(typeof(RiskManagementQueryContext).Assembly);
+        ConfigurePositions(builder);
         base.OnModelCreating(builder);
     }
 }

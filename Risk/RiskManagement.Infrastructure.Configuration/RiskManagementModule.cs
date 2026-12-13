@@ -24,11 +24,11 @@ public sealed class RiskManagementModule(string connectionString) : Module
             .AsImplementedInterfaces().InstancePerLifetimeScope();
         builder.RegisterAssemblyTypes(typeof(RiskTypeCommandHandler).Assembly, typeof(RiskTypeQueryHandler).Assembly)
             .Where(t => t.Name.EndsWith("Handler")).AsImplementedInterfaces().InstancePerLifetimeScope();
-        builder.Register(_ => new RiskManagementCommandContext(
-            new DbContextOptionsBuilder<RiskManagementCommandContext>().UseSqlServer(connectionString).Options))
+        builder.Register(c => new RiskManagementCommandContext(
+            new DbContextOptionsBuilder<RiskManagementCommandContext>().UseSqlServer(connectionString).Options, c.Resolve<IPositionContext>()))
             .AsSelf().As<DbContext>().InstancePerLifetimeScope();
-        builder.Register(_ => new RiskManagementQueryContext(
-            new DbContextOptionsBuilder<RiskManagementQueryContext>().UseSqlServer(connectionString).Options))
+        builder.Register(c => new RiskManagementQueryContext(
+            new DbContextOptionsBuilder<RiskManagementQueryContext>().UseSqlServer(connectionString).Options, c.Resolve<IPositionContext>()))
             .AsSelf().InstancePerLifetimeScope();
         Guard<IRiskTypeCommandFacade, RiskTypeCommandFacade>(builder);
         Guard<IRiskTypeQueryFacade, RiskTypeQueryFacade>(builder);

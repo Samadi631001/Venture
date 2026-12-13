@@ -3,4 +3,5 @@
 <ItemGroup><ProjectReference Include="../Risk/RiskManagement.Presentation.Api/RiskManagement.Presentation.Api.csproj"/></ItemGroup>
 <ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" /></ItemGroup>
 <ItemGroup><PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" /></ItemGroup>
+<ItemGroup><None Include="../Schema*.csv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

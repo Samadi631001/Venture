@@ -15,7 +15,7 @@ public static class LegacyImport
     {
         protected override void OnModelCreating(ModelBuilder b)
         {
-            Table("RiskType", "RiskType_Pkey", "RiskType_Desc");
+            Table("RiskType", "RiskType_Pkey", "RiskType_Desc", "Personeli_Fkey");
             Table("Probability", "Probability_Pkey", "Probability_FarsiDesc", "Probability_Abbreviation",
                 "Probability_LatinDesc","Probability_Comment");
             Table("Consequence", "Consequence_Pkey", "Consequence_FarsiDesc", "Consequence_Number",
@@ -93,6 +93,7 @@ public static class LegacyImport
                         if(a.UnitGuid is not Guid unit || unit==Guid.Empty) throw new InvalidDataException("Missing unit");
                         var riskType = new RiskType(Guid.Empty, a.PositionGuid, title, unit);
                         riskType.MarkImported(a.LegacyId, used);
+                        riskType.PreservePersonnelReference((int?)record["Personeli_Fkey"]);
                         db.RiskTypes.Add(riskType);
                         break;
                     case "Probability":
