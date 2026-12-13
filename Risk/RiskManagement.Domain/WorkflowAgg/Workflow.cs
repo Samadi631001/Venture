@@ -7,8 +7,6 @@ public sealed class Workflow : IPositionRecord
     public int? TblMasterFkey { get; set; }
     public int? TblDetailFkey { get; set; }
     public int? FlwProcessBoxFkey { get; set; }
-    public int? PersoneliGetId { get; set; }
-    public int? PersoneliGiveId { get; set; }
     public string? Date { get; set; }
     public string? Time { get; set; }
     public string? Comment { get; set; }

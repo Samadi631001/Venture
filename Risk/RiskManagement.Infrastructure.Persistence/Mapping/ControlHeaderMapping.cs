@@ -11,7 +11,6 @@ public sealed class ControlHeaderMapping : IEntityTypeConfiguration<ControlHeade
         b.ToTable("ControlHdr");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("ControlHdr_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.Date).HasColumnName("ControlHdr_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.ProjectFkey).HasColumnName("Project_Fkey");
         b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");

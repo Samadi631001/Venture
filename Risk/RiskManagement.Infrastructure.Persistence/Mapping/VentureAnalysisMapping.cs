@@ -19,7 +19,6 @@ public sealed class VentureAnalysisMapping : IEntityTypeConfiguration<VentureAna
         b.Property(x => x.ComplexityFkey).HasColumnName("Complexity_Fkey");
         b.Property(x => x.ImediacyFkey).HasColumnName("Imediacy_Fkey");
         b.Property(x => x.DuranceFkey).HasColumnName("Durance_Fkey");
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.ImpactFkey).HasColumnName("Impact_Fkey");
         b.Property(x => x.VenturePeriodFkey).HasColumnName("VenturePeriod_Fkey");
         b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");

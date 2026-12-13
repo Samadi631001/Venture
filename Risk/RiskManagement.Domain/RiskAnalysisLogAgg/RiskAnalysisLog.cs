@@ -4,7 +4,6 @@ public sealed class RiskAnalysisLog : IPositionRecord
 {
     public int Id { get; set; }
     public string? Date { get; set; }
-    public int? PersoneliFkey { get; set; }
     public int? RiskAnalizeFkey { get; set; }
     public int? RiskMainFkey { get; set; }
     public string? RiskAnalizeBeforeDate { get; set; }
@@ -20,4 +19,5 @@ public sealed class RiskAnalysisLog : IPositionRecord
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }

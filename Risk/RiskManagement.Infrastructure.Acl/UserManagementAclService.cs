@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace RiskManagement.Infrastructure.Acl;
 
-public sealed class UserManagementAclService(HttpClient client, string clientId) : IUserManagement, IDisposable
+public sealed class UserManagementAclService(HttpClient client, string clientId) : IUserManagement, IOrganizationDirectory, IDisposable
 {
     private readonly RestClient rest = new(client, disposeHttpClient: true);
     private readonly Dictionary<(Guid, Guid), Task<IdentityRow[]>> identities = [];
@@ -16,6 +16,21 @@ public sealed class UserManagementAclService(HttpClient client, string clientId)
         if (!response.IsSuccessful || response.Content is null)
             throw new HttpRequestException("UserManagement request failed", response.ErrorException, response.StatusCode);
         return JsonSerializer.Deserialize<T>(response.Content, Json) ?? throw new HttpRequestException("Empty response");
+    }
+
+    public Task<UserViewHelper[]> GetUsersByGuidsAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
+        Lookup<UserViewHelper>("GetUsersBy", ids, x => x.Guid, ct);
+
+    public Task<PositionHelper[]> GetPositionsByGuidsAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
+        Lookup<PositionHelper>("GetPositionsBy", ids, x => x.Guid, ct);
+
+    private async Task<T[]> Lookup<T>(string action, IEnumerable<Guid> ids, Func<T, Guid> key, CancellationToken ct)
+    {
+        var requested = ids.Where(id => id != Guid.Empty).ToHashSet();
+        if (requested.Count == 0) return [];
+        var rows = await ExecuteRequestAsync<T[]>(new RestRequest("api/UserManagementAcl/" + action, Method.Post)
+            .AddJsonBody(requested.ToArray()), ct);
+        return rows.Where(x => requested.Contains(key(x))).ToArray();
     }
 
     public Task<UnitView[]> Units(CancellationToken ct) =>

@@ -14,7 +14,6 @@ public sealed class JobHazardsAgentMapping : IEntityTypeConfiguration<JobHazards
         b.Property(x => x.Title).HasColumnName("Title").HasMaxLength(1000);
         b.Property(x => x.JobHazardsHdrId).HasColumnName("JobHazardsHdrId");
         b.Property(x => x.Model).HasColumnName("Model");
-        b.Property(x => x.Creator).HasColumnName("Creator");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();

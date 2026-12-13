@@ -17,7 +17,6 @@ public sealed class TblConvertRiskMapping : IEntityTypeConfiguration<TblConvertR
         b.Property(x => x.Consequence).HasColumnName("Consequence").IsUnicode(false).HasMaxLength(10);
         b.Property(x => x.RiskActions).HasColumnName("RiskActions").HasMaxLength(1000);
         b.Property(x => x.RiskHdrFkey).HasColumnName("RiskHdr_Fkey");
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.Comment).HasColumnName("Comment");
         b.Property(x => x.RiskActionsPerior).HasColumnName("RiskActionsPerior");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

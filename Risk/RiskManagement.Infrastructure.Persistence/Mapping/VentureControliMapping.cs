@@ -17,10 +17,8 @@ public sealed class VentureControliMapping : IEntityTypeConfiguration<VentureCon
         b.Property(x => x.VentureControliStateFkey).HasColumnName("VentureControliState_Fkey");
         b.Property(x => x.Number).HasColumnName("Number").HasMaxLength(20);
         b.Property(x => x.VentureControliStateDesc).HasColumnName("VentureControliStateDesc").HasMaxLength(300);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.VentureControliTypeFkey).HasColumnName("VentureControliType_Fkey");
-        b.Property(x => x.MainPursuer).HasColumnName("MainPursuer");
         b.Property(x => x.VentureRelationList).HasColumnName("VentureRelationList").IsUnicode(false).HasMaxLength(300);
         b.Property(x => x.DuplicatedFkey).HasColumnName("Duplicated_Fkey");
         b.Property(x => x.DateAction).HasColumnName("DateAction").IsUnicode(false).IsFixedLength().HasMaxLength(10);

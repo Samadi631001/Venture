@@ -11,11 +11,9 @@ public sealed class JobHazardsHeaderMapping : IEntityTypeConfiguration<JobHazard
         b.ToTable("JobHazardsHdr");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("Id").ValueGeneratedOnAdd();
-        b.Property(x => x.Creator).HasColumnName("Creator");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.Title).HasColumnName("Title").HasMaxLength(500);
         b.Property(x => x.HazarsTypeId).HasColumnName("HazarsTypeId");
-        b.Property(x => x.OfficeId).HasColumnName("OfficeId");
         b.Property(x => x.FormNumber).HasColumnName("FormNumber");
         b.Property(x => x.FormDate).HasColumnName("FormDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.ProcessDorehHdrId).HasColumnName("ProcessDorehHdrId");

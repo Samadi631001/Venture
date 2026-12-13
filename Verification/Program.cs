@@ -161,6 +161,7 @@ var referenceColumn = "Consequence_AfterFkey";
 Check(legacy.Rows("RiskAnalizeLog").Select(x=>EF.Property<int?>(x,referenceColumn))
     .Distinct().ToQueryString().Contains(referenceColumn));
 await SchemaChecks.Run();
+await DirectoryChecks.Run();
 Console.WriteLine($"{count} EPC integration checks passed");
 class Provider(ILifetimeScope scope):IServiceProvider
 {

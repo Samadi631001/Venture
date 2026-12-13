@@ -11,7 +11,6 @@ public sealed class RelationPersVentureMapping : IEntityTypeConfiguration<Relati
         b.ToTable("RelationPersVenture");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("RelationPersVenture_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();
         b.HasIndex(x => x.Guid).IsUnique();

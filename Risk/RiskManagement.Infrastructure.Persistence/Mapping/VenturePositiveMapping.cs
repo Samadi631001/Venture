@@ -14,7 +14,6 @@ public sealed class VenturePositiveMapping : IEntityTypeConfiguration<VenturePos
         b.Property(x => x.VentureFkey).HasColumnName("Venture_Fkey");
         b.Property(x => x.Desc).HasColumnName("VenturePositive_Desc").HasMaxLength(1000);
         b.Property(x => x.VenturePtype).HasColumnName("Venture_Ptype");
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.PositiveRiskTypeInsideId).HasColumnName("PositiveRiskTypeInsideId");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

@@ -3,7 +3,6 @@ namespace RiskManagement.Domain.ControlHeaderAgg;
 public sealed class ControlHeader : IPositionRecord
 {
     public int Id { get; set; }
-    public int? PersoneliFkey { get; set; }
     public string? Date { get; set; }
     public int? ProjectFkey { get; set; }
     public int? FlwProcessBoxFkey { get; set; }
@@ -15,4 +14,5 @@ public sealed class ControlHeader : IPositionRecord
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }

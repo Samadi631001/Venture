@@ -11,11 +11,11 @@ public sealed class IdentityHeader : IPositionRecord
     public string? Identity { get; set; }
     public string? Date { get; set; }
     public string? RiskTypeInsideListFkey { get; set; }
-    public int? PersoneliFkey { get; set; }
     public string? RiskTypeInsideListRoykardFkey { get; set; }
     public int? RiskTypeInsideFkey { get; set; }
     public Guid PositionGuid { get; set; }
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }

@@ -13,9 +13,7 @@ public sealed class EnvFeatureAndEffectsHdrMapping : IEntityTypeConfiguration<En
         b.Property(x => x.Id).HasColumnName("EnvFeatureAndEffectsHdr_Pkey").ValueGeneratedOnAdd();
         b.Property(x => x.Date).HasColumnName("EnvFeatureAndEffectsHdr_Date").IsUnicode(false).HasMaxLength(10);
         b.Property(x => x.Year).HasColumnName("EnvFeatureAndEffectsHdr_Year");
-        b.Property(x => x.UserFkey).HasColumnName("User_Fkey");
         b.Property(x => x.ProcessLevelFkey).HasColumnName("ProcessLevel_Fkey");
-        b.Property(x => x.OfficeFkey).HasColumnName("Office_Fkey");
         b.Property(x => x.Ptype).HasColumnName("EnvFeatureAndEffectsHdr_Ptype").HasDefaultValue((short)0);
         b.Property(x => x.TypeSend).HasColumnName("TypeSend");
         b.Property(x => x.FormNumber).HasColumnName("FormNumber").IsUnicode(false).HasMaxLength(10);

@@ -15,8 +15,6 @@ public sealed class WorkflowMapping : IEntityTypeConfiguration<Workflow>
         b.Property(x => x.TblMasterFkey).HasColumnName("TblMaster_Fkey");
         b.Property(x => x.TblDetailFkey).HasColumnName("TblDetail_Fkey");
         b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");
-        b.Property(x => x.PersoneliGetId).HasColumnName("Personeli_GetId");
-        b.Property(x => x.PersoneliGiveId).HasColumnName("Personeli_GiveId");
         b.Property(x => x.Date).HasColumnName("WorkFlow_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.Time).HasColumnName("WorkFlow_Time").IsUnicode(false).IsFixedLength().HasMaxLength(8);
         b.Property(x => x.Comment).HasColumnName("Comment").HasMaxLength(500);

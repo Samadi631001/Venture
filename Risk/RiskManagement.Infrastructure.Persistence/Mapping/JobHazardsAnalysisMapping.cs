@@ -15,7 +15,6 @@ public sealed class JobHazardsAnalysisMapping : IEntityTypeConfiguration<JobHaza
         b.Property(x => x.TblProbabilityId).HasColumnName("TblProbabilityId");
         b.Property(x => x.IntensityId).HasColumnName("IntensityId");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
-        b.Property(x => x.Creator).HasColumnName("Creator");
         b.Property(x => x.JobHazardsPeriodId).HasColumnName("JobHazardsPeriodId");
         b.Property(x => x.TypeSend).HasColumnName("TypeSend");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

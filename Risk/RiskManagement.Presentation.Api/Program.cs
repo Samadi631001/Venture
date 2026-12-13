@@ -34,12 +34,14 @@ services.AddControllers();
 services.AddHttpContextAccessor();
 services.AddHttpClient("UserManagement", c => { c.BaseAddress = url; c.Timeout = TimeSpan.FromSeconds(8); })
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-services.AddScoped<IUserManagement>(sp => {
+services.AddScoped<UserManagementAclService>(sp => {
     var client = sp.GetRequiredService<IHttpClientFactory>().CreateClient("UserManagement");
     client.DefaultRequestHeaders.Authorization = System.Net.Http.Headers.AuthenticationHeaderValue.Parse(
         sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request.Headers.Authorization.ToString());
     return new UserManagementAclService(client, clientId);
 });
+services.AddScoped<IUserManagement>(sp => sp.GetRequiredService<UserManagementAclService>());
+services.AddScoped<IOrganizationDirectory>(sp => sp.GetRequiredService<UserManagementAclService>());
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 {

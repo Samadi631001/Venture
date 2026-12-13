@@ -17,7 +17,6 @@ public sealed class RiskAnalysisMapping : IEntityTypeConfiguration<RiskAnalysis>
         b.Property(x => x.ConsequenceFkey).HasColumnName("Consequence_Fkey");
         b.Property(x => x.ProbabilityFkey).HasColumnName("Probability_Fkey");
         b.Property(x => x.ApproachListFkey).HasColumnName("Approach_ListFkey").IsUnicode(false).HasMaxLength(100);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");
         b.Property(x => x.ProcessDorehHdrFkey).HasColumnName("ProcessDorehHdr_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

@@ -19,7 +19,6 @@ public sealed class IdentityHeaderMapping : IEntityTypeConfiguration<IdentityHea
         b.Property(x => x.Identity).HasColumnName("IdentityHdr_Identity").HasMaxLength(50);
         b.Property(x => x.Date).HasColumnName("IdentityHdr_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.RiskTypeInsideListFkey).HasColumnName("RiskTypeInside_ListFkey").IsUnicode(false).HasMaxLength(100);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.RiskTypeInsideListRoykardFkey).HasColumnName("RiskTypeInside_ListRoykardFkey").IsUnicode(false).HasMaxLength(100);
         b.Property(x => x.RiskTypeInsideFkey).HasColumnName("RiskTypeInside_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

@@ -168,224 +168,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("Approach", (string)null);
                 });
 
-            modelBuilder.Entity("RiskManagement.Domain.BookInfoDtlAgg.BookInfoDtl", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("BookInfoDtl_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("BookInfoHdrFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("BookInfoHdr_Fkey");
-
-                    b.Property<int?>("ChemicalFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Chemical_Fkey");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "BookInfoHdrFkey");
-
-                    b.HasIndex("PositionGuid", "ChemicalFkey");
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("BookInfoDtl", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.BookInfoHdrAgg.BookInfoHdr", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("BookInfoHdr_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("ApprovedFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Approved_Fkey");
-
-                    b.Property<int?>("AuthorizedFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Authorized_Fkey");
-
-                    b.Property<string>("Date")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("BookInfoHdr_Date")
-                        .IsFixedLength();
-
-                    b.Property<string>("DateEdit")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(10)")
-                        .HasColumnName("BookInfoHdr_DateEdit");
-
-                    b.Property<string>("Desc")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("BookInfoHdr_Desc");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Iso")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(10)")
-                        .HasColumnName("BookInfoHdr_Iso");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Number")
-                        .HasMaxLength(15)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(15)")
-                        .HasColumnName("BookInfoHdr_Number");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("PreparatorFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Preparator_Fkey");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("BookInfoHdr", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.BookInfoTextAgg.BookInfoText", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("BookInfoText_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("BookInfoDtlFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("BookInfoDtl_Fkey");
-
-                    b.Property<byte[]>("Desc")
-                        .HasColumnType("varbinary(max)")
-                        .HasColumnName("BookInfoText_Desc");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "BookInfoDtlFkey");
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("BookInfoText", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.ChemicalAgg.Chemical", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("Chemical_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("DisplayDoc")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasColumnName("Chemical_DisplayDoc");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PershianDesc")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("Chemical_PershianDesc");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("Chemical", (string)null);
-                });
-
             modelBuilder.Entity("RiskManagement.Domain.CompatibilityAgg.Compatibility", b =>
                 {
                     b.Property<int>("Id")
@@ -482,58 +264,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasFilter("[LegacyId] IS NOT NULL");
 
                     b.ToTable("Complexity", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.ConfigDisplayAgg.ConfigDisplay", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("ConfigDisplay_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ImagePath")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasColumnName("ImagePath");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.Property<short?>("StyleIndex")
-                        .HasColumnType("smallint")
-                        .HasColumnName("StyleIndex");
-
-                    b.Property<int?>("SystemId")
-                        .HasColumnType("int")
-                        .HasColumnName("SystemId");
-
-                    b.Property<int?>("UserFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("User_Fkey");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("ConfigDisplay", (string)null);
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ConsequenceAgg.Consequence", b =>
@@ -653,10 +383,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasColumnName("ControlDtl_Manabe");
 
-                    b.Property<int?>("PersonelExecuteFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("PersonelExecute_Fkey");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -699,6 +425,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -719,10 +448,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("Number")
                         .HasColumnType("int")
                         .HasColumnName("ControlHdr_Number");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -766,46 +491,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("PositionGuid", "RiskHdrFkey");
 
                     b.ToTable("ControlHdr", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.DocParagraphAgg.DocParagraph", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("DocParagraph_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Desc")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("DocParagraph_Desc");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("DocParagraph", (string)null);
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.DominoAffectAgg.DominoAffect", b =>
@@ -1342,6 +1027,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -1359,10 +1047,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -1388,10 +1072,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("UnitGuid")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("UserFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("User_Fkey");
 
                     b.Property<int?>("Year")
                         .HasColumnType("int")
@@ -1582,10 +1262,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -1613,31 +1289,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasFilter("[LegacyId] IS NOT NULL");
 
                     b.ToTable("EnvTemplateOffice", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.ExcelDominoAgg.ExcelDomino", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<double?>("AffectDomainScore")
-                        .HasColumnType("float")
-                        .HasColumnName("AffectDomainScore");
-
-                    b.Property<double?>("DominoAffectScore")
-                        .HasColumnType("float")
-                        .HasColumnName("DominoAffectScore");
-
-                    b.Property<double?>("VentureAnalizePkey")
-                        .HasColumnType("float")
-                        .HasColumnName("VentureAnalize_Pkey");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ExcelDomino", "archive");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.FlwProcessBoxAgg.FlwProcessBox", b =>
@@ -2031,6 +1682,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasColumnName("IdentityHdr_Comment");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -2052,10 +1706,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<short?>("LocationType")
                         .HasColumnType("smallint")
                         .HasColumnName("IdentityHdr_LocationType");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -2268,16 +1918,15 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
                         .HasColumnType("char(10)")
                         .HasColumnName("CreationDate")
                         .IsFixedLength();
-
-                    b.Property<int?>("Creator")
-                        .HasColumnType("int")
-                        .HasColumnName("Creator");
 
                     b.Property<Guid>("Guid")
                         .HasColumnType("uniqueidentifier");
@@ -2329,16 +1978,15 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
                         .HasColumnType("char(10)")
                         .HasColumnName("CreationDate")
                         .IsFixedLength();
-
-                    b.Property<int?>("Creator")
-                        .HasColumnType("int")
-                        .HasColumnName("Creator");
 
                     b.Property<Guid>("Guid")
                         .HasColumnType("uniqueidentifier");
@@ -2403,16 +2051,15 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
                         .HasColumnType("char(10)")
                         .HasColumnName("CreationDate")
                         .IsFixedLength();
-
-                    b.Property<int?>("Creator")
-                        .HasColumnType("int")
-                        .HasColumnName("Creator");
 
                     b.Property<int?>("FlwProcBoxId")
                         .HasColumnType("int")
@@ -2446,10 +2093,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<short?>("NormalType")
                         .HasColumnType("smallint")
                         .HasColumnName("NormalType");
-
-                    b.Property<int?>("OfficeId")
-                        .HasColumnType("int")
-                        .HasColumnName("OfficeId");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -2561,459 +2204,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("JobHazardsPeriod", (string)null);
                 });
 
-            modelBuilder.Entity("RiskManagement.Domain.JySheetAgg.JySheet", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Comment1")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("Comment1");
-
-                    b.Property<string>("Comment2")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("Comment2");
-
-                    b.Property<string>("TypDesc")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("TypDesc");
-
-                    b.Property<double?>("TypID")
-                        .HasColumnType("float")
-                        .HasColumnName("TypID");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("JY$", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyAccountAgg.LegacyAccount", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PKey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("FkPersoneli")
-                        .HasColumnType("int")
-                        .HasColumnName("Fk_Personeli");
-
-                    b.Property<int>("GPFKey")
-                        .HasColumnType("int")
-                        .HasColumnName("GP_FKey");
-
-                    b.Property<string>("GpAccessForm")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasColumnName("Gp_AccessForm");
-
-                    b.Property<short?>("GroupWorkId")
-                        .HasColumnType("smallint")
-                        .HasColumnName("GroupWorkId");
-
-                    b.Property<string>("StrProcBoxPersen")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasColumnName("StrProcBoxPersen");
-
-                    b.Property<string>("UserName")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasColumnName("UserName");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SYSTEM21", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyGroupAgg.LegacyGroup", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("GP_PKey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("GPAccess")
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(max)")
-                        .HasColumnName("GP_Access");
-
-                    b.Property<short?>("GPTYPE")
-                        .HasColumnType("smallint")
-                        .HasColumnName("GP_TYPE");
-
-                    b.Property<string>("GPTitle")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("GP_Title");
-
-                    b.Property<string>("StrProcBox")
-                        .HasMaxLength(400)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(400)")
-                        .HasColumnName("StrProcBox");
-
-                    b.Property<int?>("SystemId")
-                        .HasColumnType("int")
-                        .HasColumnName("SystemId");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SYSTEM20", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyMenuAgg.LegacyMenu", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("pk_file");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Explore")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasColumnName("explore");
-
-                    b.Property<short?>("Flag")
-                        .HasColumnType("smallint")
-                        .HasColumnName("flag");
-
-                    b.Property<bool?>("IsLastLevel")
-                        .HasColumnType("bit")
-                        .HasColumnName("IsLastLevel");
-
-                    b.Property<int?>("Parent")
-                        .HasColumnType("int")
-                        .HasColumnName("parent");
-
-                    b.Property<int>("PkNo")
-                        .HasColumnType("int")
-                        .HasColumnName("pk_no");
-
-                    b.Property<int?>("ProgKind")
-                        .HasColumnType("int")
-                        .HasColumnName("prog_kind");
-
-                    b.Property<short?>("RADIF")
-                        .HasColumnType("smallint")
-                        .HasColumnName("RADIF");
-
-                    b.Property<string>("Secad")
-                        .HasMaxLength(1)
-                        .IsUnicode(false)
-                        .HasColumnType("char(1)")
-                        .HasColumnName("secad")
-                        .IsFixedLength();
-
-                    b.Property<int?>("SystemId")
-                        .HasColumnType("int")
-                        .HasColumnName("SystemId");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SYSTEM4", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyOfficeAgg.LegacyOffice", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PK_OfficeID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("Level")
-                        .HasColumnType("int")
-                        .HasColumnName("Level");
-
-                    b.Property<string>("OfficeName")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("OfficeName");
-
-                    b.Property<string>("Officenamekol")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasColumnName("officenamekol");
-
-                    b.Property<int?>("ParentID")
-                        .HasColumnType("int")
-                        .HasColumnName("Parent_ID");
-
-                    b.Property<int?>("VahedKol")
-                        .HasColumnType("int")
-                        .HasColumnName("VahedKol");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tbl_Office", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyPersonnelAgg.LegacyPersonnel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PK_ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool?>("Active")
-                        .HasColumnType("bit")
-                        .HasColumnName("Active");
-
-                    b.Property<string>("AdressOther")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("Adress_other");
-
-                    b.Property<string>("BirthDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(10)")
-                        .HasColumnName("BirthDate");
-
-                    b.Property<int?>("FKCompanyID")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_CompanyID");
-
-                    b.Property<int?>("FKGroup")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_Group");
-
-                    b.Property<int?>("FKMadrakType")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_MadrakType");
-
-                    b.Property<int?>("FKOfficeID")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_OfficeID");
-
-                    b.Property<int?>("FKPEmployKind")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_P_EmployKind");
-
-                    b.Property<int?>("FKPostID")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_PostID");
-
-                    b.Property<string>("FatherName")
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)")
-                        .HasColumnName("FatherName");
-
-                    b.Property<string>("Fname")
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)")
-                        .HasColumnName("Fname");
-
-                    b.Property<string>("Lname")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasColumnName("Lname");
-
-                    b.Property<string>("MeliCode")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("MeliCode")
-                        .IsFixedLength();
-
-                    b.Property<int?>("PersonelNo")
-                        .HasColumnType("int")
-                        .HasColumnName("PersonelNo");
-
-                    b.Property<string>("Tel1")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(10)")
-                        .HasColumnName("Tel1");
-
-                    b.Property<string>("Tel2")
-                        .HasMaxLength(15)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(15)")
-                        .HasColumnName("Tel2");
-
-                    b.Property<int?>("Vahed")
-                        .HasColumnType("int")
-                        .HasColumnName("Vahed");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tbl_Personel", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyReportAgg.LegacyReport", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("p_key");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool?>("Allform")
-                        .HasColumnType("bit")
-                        .HasColumnName("allform");
-
-                    b.Property<string>("Bank")
-                        .HasMaxLength(200)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(200)")
-                        .HasColumnName("bank");
-
-                    b.Property<string>("Bankflag")
-                        .HasMaxLength(50)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("bankflag");
-
-                    b.Property<short?>("Banktype")
-                        .HasColumnType("smallint")
-                        .HasColumnName("banktype");
-
-                    b.Property<short?>("Isgroup")
-                        .HasColumnType("smallint")
-                        .HasColumnName("isgroup");
-
-                    b.Property<short?>("Mahdudeh")
-                        .HasColumnType("smallint")
-                        .HasColumnName("mahdudeh");
-
-                    b.Property<string>("PaperSize")
-                        .HasMaxLength(50)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("paper_size");
-
-                    b.Property<short?>("PaperType")
-                        .HasColumnType("smallint")
-                        .HasColumnName("paper_type");
-
-                    b.Property<int?>("Parent")
-                        .HasColumnType("int")
-                        .HasColumnName("parent");
-
-                    b.Property<short?>("RecType")
-                        .HasColumnType("smallint")
-                        .HasColumnName("rec_type");
-
-                    b.Property<int?>("RepKind")
-                        .HasColumnType("int")
-                        .HasColumnName("rep_kind");
-
-                    b.Property<string>("RepUser")
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("rep_user");
-
-                    b.Property<string>("Report")
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("report");
-
-                    b.Property<short>("SystemId")
-                        .HasColumnType("smallint")
-                        .HasColumnName("SystemId");
-
-                    b.Property<bool?>("Tarbank")
-                        .HasColumnType("bit")
-                        .HasColumnName("tarbank");
-
-                    b.Property<string>("Title")
-                        .HasMaxLength(300)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(300)")
-                        .HasColumnName("title");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SYSTEMReport", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacyReportLayoutAgg.LegacyReportLayout", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("System25_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("IdReport")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0)
-                        .HasColumnName("IdReport");
-
-                    b.Property<int?>("RadifReport")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0)
-                        .HasColumnName("RadifReport");
-
-                    b.Property<string>("StrReport")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("StrReport");
-
-                    b.Property<int?>("SystemId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0)
-                        .HasColumnName("SystemId");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("System25", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.LegacySignatureAgg.LegacySignature", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PK_Signature");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("FKPersNov")
-                        .HasColumnType("int")
-                        .HasColumnName("FK_PersNov");
-
-                    b.Property<int?>("FkIDPerson")
-                        .HasColumnType("int")
-                        .HasColumnName("Fk_IDPerson");
-
-                    b.Property<byte[]>("Picture")
-                        .HasColumnType("varbinary(max)")
-                        .HasColumnName("Picture");
-
-                    b.Property<byte[]>("Picture2")
-                        .HasColumnType("varbinary(max)")
-                        .HasColumnName("Picture2");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Signature", "archive");
-                });
-
             modelBuilder.Entity("RiskManagement.Domain.ParameterFeatureEffectsAgg.ParameterFeatureEffects", b =>
                 {
                     b.Property<int>("Id")
@@ -3097,49 +2287,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("ParameterFeatureEffects", (string)null);
                 });
 
-            modelBuilder.Entity("RiskManagement.Domain.PersConvertAgg.PersConvert", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("PersNewNo")
-                        .HasColumnType("int")
-                        .HasColumnName("PersNew_No");
-
-                    b.Property<int?>("PersOldNo")
-                        .HasColumnType("int")
-                        .HasColumnName("PersOld_No");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("PersConvert", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.PersonelJobAgg.PersonelJob", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PersonelJob_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("JobsFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Jobs_Fkey");
-
-                    b.Property<int?>("PersonelFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personel_Fkey");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("PersonelJob", "archive");
-                });
-
             modelBuilder.Entity("RiskManagement.Domain.ProbabilityAgg.Probability", b =>
                 {
                     b.Property<int>("Id")
@@ -3218,57 +2365,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasFilter("[LegacyId] IS NOT NULL");
 
                     b.ToTable("Probability", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.ProcessDorehDtlAgg.ProcessDorehDtl", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("ProcessDorehDtl_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("FlwProcessBoxFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("FlwProcessBox_Fkey");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("ProcessDorehHdrFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("ProcessDorehHdr_Fkey");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.Property<int?>("Step")
-                        .HasColumnType("int")
-                        .HasColumnName("ProcessDorehDtl_Step");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "FlwProcessBoxFkey");
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.HasIndex("PositionGuid", "ProcessDorehHdrFkey");
-
-                    b.ToTable("ProcessDorehDtl", (string)null);
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ProcessDorehHdrAgg.ProcessDorehHdr", b =>
@@ -3392,10 +2488,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -3439,10 +2531,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -3533,6 +2621,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Consequence_Fkey");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -3555,10 +2646,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)")
                         .HasColumnName("RiskAnalize_No");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -3631,6 +2718,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Consequence_BeforeFkey");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -3647,10 +2737,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -3714,46 +2800,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("PositionGuid", "RiskMainFkey");
 
                     b.ToTable("RiskAnalizeLog", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.RiskConfigAgg.RiskConfig", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("Id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AdminParam")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasColumnName("AdminParam");
-
-                    b.Property<Guid>("Guid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PositionGuid")
-                        .IsConcurrencyToken()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<long>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Guid")
-                        .IsUnique();
-
-                    b.HasIndex("PositionGuid", "LegacyId")
-                        .IsUnique()
-                        .HasFilter("[LegacyId] IS NOT NULL");
-
-                    b.ToTable("Config", (string)null);
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskControlAgg.RiskControl", b =>
@@ -3908,10 +2954,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -3989,6 +3031,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -4014,10 +3059,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("RiskHdr_No");
 
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -4033,10 +3074,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("RiskFormsFkey")
                         .HasColumnType("int")
                         .HasColumnName("RiskForms_Fkey");
-
-                    b.Property<int?>("TblOfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblOffice_Fkey");
 
                     b.Property<Guid?>("UnitGuid")
                         .HasColumnType("uniqueidentifier");
@@ -4072,6 +3109,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("RiskMain_Comment");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Date")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -4103,10 +3143,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("RiskMain_LocationType");
 
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
-
                     b.Property<short?>("PType")
                         .HasColumnType("smallint")
                         .HasColumnName("RiskMain_pType");
@@ -4125,10 +3161,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("RiskMain_Payamad3");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -4212,9 +3244,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int?>("LegacyId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("LegacyPersonnelId")
                         .HasColumnType("int");
 
                     b.Property<Guid>("PositionGuid")
@@ -4402,29 +3431,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("Strategies", (string)null);
                 });
 
-            modelBuilder.Entity("RiskManagement.Domain.TblCompanyAgg.TblCompany", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("PK_CompanyID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool?>("Active")
-                        .HasColumnType("bit")
-                        .HasColumnName("Active");
-
-                    b.Property<string>("CompanyName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasColumnName("CompanyName");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tbl_Company", "archive");
-                });
-
             modelBuilder.Entity("RiskManagement.Domain.TblConvertRiskAgg.TblConvertRisk", b =>
                 {
                     b.Property<int>("Id")
@@ -4444,6 +3450,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(10)")
                         .HasColumnName("Consequence");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("Description");
@@ -4453,10 +3462,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -4502,163 +3507,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("PositionGuid", "RiskHdrFkey");
 
                     b.ToTable("TblConvertRisk", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.TblDelegatePersonAgg.TblDelegatePerson", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("TblDelegatePerson_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CurrentPersonelID")
-                        .HasColumnType("int")
-                        .HasColumnName("CurrentPersonelID");
-
-                    b.Property<int?>("DelegatePersonelID")
-                        .HasColumnType("int")
-                        .HasColumnName("DelegatePersonelID");
-
-                    b.Property<string>("EndDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("TblDelegatePerson_EndDate")
-                        .IsFixedLength();
-
-                    b.Property<short?>("PType")
-                        .HasColumnType("smallint")
-                        .HasColumnName("TblDelegatePerson_pType");
-
-                    b.Property<string>("StartDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("TblDelegatePerson_StartDate")
-                        .IsFixedLength();
-
-                    b.HasKey("Id");
-
-                    b.ToTable("TblDelegatePerson", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.TblDelegatePersonLogAgg.TblDelegatePersonLog", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("TblDelegatePersonLog_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<byte?>("ActionChange")
-                        .HasColumnType("tinyint")
-                        .HasColumnName("ActionChange");
-
-                    b.Property<string>("ChangeDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("ChangeDate")
-                        .IsFixedLength();
-
-                    b.Property<int?>("CurrentPersonelID")
-                        .HasColumnType("int")
-                        .HasColumnName("CurrentPersonelID");
-
-                    b.Property<int?>("DelegatePersonelID")
-                        .HasColumnType("int")
-                        .HasColumnName("DelegatePersonelID");
-
-                    b.Property<int?>("PersoneliNo")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_No");
-
-                    b.Property<string>("TblDelegatePersonEndDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("TblDelegatePerson_EndDate")
-                        .IsFixedLength();
-
-                    b.Property<int?>("TblDelegatePersonFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblDelegatePerson_Fkey");
-
-                    b.Property<string>("TblDelegatePersonStartDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("TblDelegatePerson_StartDate")
-                        .IsFixedLength();
-
-                    b.HasKey("Id");
-
-                    b.ToTable("TblDelegatePersonLog", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.TemporaryRowAgg.TemporaryRow", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("ArchiveRowId");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<decimal?>("Effort")
-                        .HasPrecision(10, 5)
-                        .HasColumnType("decimal(10,5)")
-                        .HasColumnName("effort");
-
-                    b.Property<int?>("Elementid")
-                        .HasColumnType("int")
-                        .HasColumnName("elementid");
-
-                    b.Property<int?>("Phaseid")
-                        .HasColumnType("int")
-                        .HasColumnName("phaseid");
-
-                    b.Property<int?>("SourceId")
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    b.Property<int?>("Teamid")
-                        .HasColumnType("int")
-                        .HasColumnName("teamid");
-
-                    b.Property<int?>("Userid")
-                        .HasColumnType("int")
-                        .HasColumnName("userid");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("temp", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.UserGroupTypeAgg.UserGroupType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("UserGroupType_Pkey");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Desc")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("UserGroupType_Desc");
-
-                    b.Property<byte?>("SystemId")
-                        .HasColumnType("tinyint")
-                        .HasColumnName("SystemId");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("UserGroupType", "archive");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureAgentAgg.VentureAgent", b =>
@@ -4722,6 +3570,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -4766,17 +3617,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(11)")
                         .HasColumnName("ManageChangeNo");
 
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
-
                     b.Property<int?>("PeriodFkey")
                         .HasColumnType("int")
                         .HasColumnName("Period_Fkey");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -4804,10 +3647,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("UnitGuid")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("UserGroupFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("UserGroup_Fkey");
 
                     b.Property<int?>("VentureIdentity")
                         .HasColumnType("int")
@@ -4866,6 +3705,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Complexity_Fkey");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -4902,10 +3744,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -4973,62 +3811,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.ToTable("VentureAnalize", (string)null);
                 });
 
-            modelBuilder.Entity("RiskManagement.Domain.VentureAnalysisBackupAgg.VentureAnalysisBackup", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CompatibilityFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Compatibility_Fkey");
-
-                    b.Property<int?>("ComplexityFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Complexity_Fkey");
-
-                    b.Property<string>("CreationDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("CreationDate")
-                        .IsFixedLength();
-
-                    b.Property<int?>("DuranceFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Durance_Fkey");
-
-                    b.Property<int?>("ImediacyFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Imediacy_Fkey");
-
-                    b.Property<int?>("IntensityFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Intensity_Fkey");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
-
-                    b.Property<int?>("TblProbabilityFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblProbability_Fkey");
-
-                    b.Property<int>("VentureAnalizePkey")
-                        .HasColumnType("int")
-                        .HasColumnName("VentureAnalize_Pkey");
-
-                    b.Property<int?>("VentureFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Venture_Fkey");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("VentureAnalize_1", "archive");
-                });
-
             modelBuilder.Entity("RiskManagement.Domain.VentureColumnNameAgg.VentureColumnName", b =>
                 {
                     b.Property<int>("Id")
@@ -5089,6 +3871,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(2000)")
                         .HasColumnName("Comment");
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -5115,21 +3900,16 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Guid")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("LeadUnitGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("MainPursuer")
-                        .HasColumnType("int")
-                        .HasColumnName("MainPursuer");
 
                     b.Property<string>("Number")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
                         .HasColumnName("Number");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -5275,6 +4055,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -5295,10 +4078,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -5405,6 +4184,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid?>("CreatedByUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreationDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -5422,10 +4204,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("PersoneliFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -5531,10 +4309,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
-
-                    b.Property<int?>("OfficeFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("Office_Fkey");
 
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
@@ -5709,14 +4483,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LegacyId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("PersoneliGetId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GetId");
-
-                    b.Property<int?>("PersoneliGiveId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GiveId");
-
                     b.Property<Guid>("PositionGuid")
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
@@ -5768,179 +4534,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("PositionGuid", "TblFormsFkey");
 
                     b.ToTable("WorkFlow", (string)null);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.WorkflowBackupAgg.WorkflowBackup", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Comment")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasColumnName("Comment");
-
-                    b.Property<int?>("FlwProcessBoxFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("FlwProcessBox_Fkey");
-
-                    b.Property<int?>("PersoneliGetId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GetId");
-
-                    b.Property<int?>("PersoneliGiveId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GiveId");
-
-                    b.Property<int?>("TblDetailFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblDetail_Fkey");
-
-                    b.Property<int?>("TblFormsFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblForms_Fkey");
-
-                    b.Property<int?>("TblMasterFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblMaster_Fkey");
-
-                    b.Property<string>("WorkFlowDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("WorkFlow_Date")
-                        .IsFixedLength();
-
-                    b.Property<bool?>("WorkFlowIsRead")
-                        .HasColumnType("bit")
-                        .HasColumnName("WorkFlow_IsRead");
-
-                    b.Property<int>("WorkFlowPkey")
-                        .HasColumnType("int")
-                        .HasColumnName("WorkFlow_Pkey");
-
-                    b.Property<string>("WorkFlowTime")
-                        .HasMaxLength(8)
-                        .IsUnicode(false)
-                        .HasColumnType("char(8)")
-                        .HasColumnName("WorkFlow_Time")
-                        .IsFixedLength();
-
-                    b.Property<short?>("WorkFlowTypeSend")
-                        .HasColumnType("smallint")
-                        .HasColumnName("WorkFlow_TypeSend");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("WorkFlow1", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.WorkflowCopyAgg.WorkflowCopy", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Comment")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasColumnName("Comment");
-
-                    b.Property<int?>("FlwProcessBoxFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("FlwProcessBox_Fkey");
-
-                    b.Property<int?>("PersoneliGetId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GetId");
-
-                    b.Property<int?>("PersoneliGiveId")
-                        .HasColumnType("int")
-                        .HasColumnName("Personeli_GiveId");
-
-                    b.Property<int?>("TblDetailFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblDetail_Fkey");
-
-                    b.Property<int?>("TblFormsFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblForms_Fkey");
-
-                    b.Property<int?>("TblMasterFkey")
-                        .HasColumnType("int")
-                        .HasColumnName("TblMaster_Fkey");
-
-                    b.Property<string>("WorkFlowDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("WorkFlow_Date")
-                        .IsFixedLength();
-
-                    b.Property<string>("WorkFlowGetDate")
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("char(10)")
-                        .HasColumnName("WorkFlow_GetDate")
-                        .IsFixedLength();
-
-                    b.Property<string>("WorkFlowGetTime")
-                        .HasMaxLength(8)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(8)")
-                        .HasColumnName("WorkFlow_GetTime");
-
-                    b.Property<bool?>("WorkFlowIsRead")
-                        .HasColumnType("bit")
-                        .HasColumnName("WorkFlow_IsRead");
-
-                    b.Property<int>("WorkFlowPkey")
-                        .HasColumnType("int")
-                        .HasColumnName("WorkFlow_Pkey");
-
-                    b.Property<string>("WorkFlowTime")
-                        .HasMaxLength(8)
-                        .IsUnicode(false)
-                        .HasColumnType("char(8)")
-                        .HasColumnName("WorkFlow_Time")
-                        .IsFixedLength();
-
-                    b.Property<short?>("WorkFlowTypeSend")
-                        .HasColumnType("smallint")
-                        .HasColumnName("WorkFlow_TypeSend");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("WorkFlowCopy", "archive");
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.BookInfoDtlAgg.BookInfoDtl", b =>
-                {
-                    b.HasOne("RiskManagement.Domain.BookInfoHdrAgg.BookInfoHdr", null)
-                        .WithMany()
-                        .HasForeignKey("PositionGuid", "BookInfoHdrFkey")
-                        .HasPrincipalKey("PositionGuid", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("RiskManagement.Domain.ChemicalAgg.Chemical", null)
-                        .WithMany()
-                        .HasForeignKey("PositionGuid", "ChemicalFkey")
-                        .HasPrincipalKey("PositionGuid", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.BookInfoTextAgg.BookInfoText", b =>
-                {
-                    b.HasOne("RiskManagement.Domain.BookInfoDtlAgg.BookInfoDtl", null)
-                        .WithMany()
-                        .HasForeignKey("PositionGuid", "BookInfoDtlFkey")
-                        .HasPrincipalKey("PositionGuid", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.CompatibilityAgg.Compatibility", b =>
@@ -6182,21 +4775,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasOne("RiskManagement.Domain.ProcessDorehHdrAgg.ProcessDorehHdr", null)
                         .WithMany()
                         .HasForeignKey("PositionGuid", "ProcessDorehHdrId")
-                        .HasPrincipalKey("PositionGuid", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("RiskManagement.Domain.ProcessDorehDtlAgg.ProcessDorehDtl", b =>
-                {
-                    b.HasOne("RiskManagement.Domain.FlwProcessBoxAgg.FlwProcessBox", null)
-                        .WithMany()
-                        .HasForeignKey("PositionGuid", "FlwProcessBoxFkey")
-                        .HasPrincipalKey("PositionGuid", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("RiskManagement.Domain.ProcessDorehHdrAgg.ProcessDorehHdr", null)
-                        .WithMany()
-                        .HasForeignKey("PositionGuid", "ProcessDorehHdrFkey")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
                 });

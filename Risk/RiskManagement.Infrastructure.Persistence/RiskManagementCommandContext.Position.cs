@@ -21,8 +21,6 @@ public sealed partial class RiskManagementCommandContext
         foreach (var entry in ChangeTracker.Entries().Where(e =>
             e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
-            if (entry.Entity is IArchiveRecord)
-                throw new InvalidOperationException("Archive tables are not an application write target.");
             if (entry.Entity is not IPositionRecord record) continue;
             if (CurrentPosition == Guid.Empty) throw new UnauthorizedAccessException();
             if (entry.State == EntityState.Added)

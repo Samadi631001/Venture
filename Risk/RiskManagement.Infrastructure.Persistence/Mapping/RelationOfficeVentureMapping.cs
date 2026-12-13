@@ -11,7 +11,6 @@ public sealed class RelationOfficeVentureMapping : IEntityTypeConfiguration<Rela
         b.ToTable("RelationOfficeVenture");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("RelationOfficeVenture_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.OfficeFkey).HasColumnName("Office_Fkey");
         b.Property(x => x.RelationPersVentureFkey).HasColumnName("RelationPersVenture_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();

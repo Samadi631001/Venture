@@ -1,0 +1,100 @@
+﻿Source,ScriptLine,Decision,Evidence,FileLine
+TblForms,8,Risk,SQL reference,Main.pas:674
+ProcessDorehHdr,22,Risk,Manager or field,Risk_U_RiskForm.pas:1003
+FlwProcessBox,37,Risk,SQL reference,Risk_U_DesignReport.pas:109
+ProcessDorehDtl,52,No verified use,No direct match,
+Tbl_Personel,94,UserManagement,SQL reference,Risk_U_DelegatePerson.pas:188
+SYSTEM20,124,UserManagement,SQL reference,Risk_U_RelationVenture.pas:214
+SYSTEM21,142,UserManagement,SQL reference,Main.pas:528
+EnvFeatureAndEffectsDtl,184,Risk,Procedure name,Hse_U_FeatureAndEffects.pas:384
+ParameterFeatureEffects,229,Risk,SQL reference,Frame_U_QFeatureEffects.pas:200
+EnvActivity,252,Risk,SQL reference,Hse_U_EnvTemplateFeature.pas:169
+QFeatureEffects,333,Risk,SQL reference,Frame_U_QFeatureEffects.pas:217
+Impact,414,Risk,SQL reference,Risk_U_DesignReport.pas:118
+VentureAnalize,428,Risk,SQL reference,Risk_U_ConfirmDabir.pas:77
+Tbl_Probability,457,Risk,SQL reference,Risk_U_SelectColumnName.pas:72
+Imediacy,474,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:129
+Durance,490,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:117
+Intensity,506,Risk,SQL reference,Risk_U_SelectColumnName.pas:79
+Compatibility,524,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:85
+Complexity,541,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:93
+DominoAffect,556,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:105
+VenturePeriod,572,Risk,SQL reference,Risk_U_CopyPeriod.pas:46
+VentureColumnName,591,Risk,SQL reference,Risk_U_SelectColumnName.pas:107
+AffectDomain,606,Risk,SQL reference,Frame_U_VentureAnalizeInput.pas:74
+Venture,622,Risk,SQL reference,Risk_U_DesignReport.pas:133
+VentureRelation,750,Risk,SQL reference,Frame_U_ControlMeasures.pas:206
+VentureControli,765,Risk,SQL reference,Frame_U_ControlMeasures.pas:184
+Tbl_Office,792,UserManagement,SQL reference,CpaUnit.pas:891
+VentureControliState,810,Risk,SQL reference,Frame_U_ControlMeasures.dfm:1305
+VentureControliType,824,Risk,SQL reference,Frame_U_ControlMeasures.dfm:1292
+RelationPersVenture,1070,Risk,SQL reference,Risk_U_DesignReport.pas:131
+RelationOfficeVenture,1084,Risk,SQL reference,Risk_U_DesignReport.pas:129
+RiskTypeInside,1099,Risk,SQL reference,Risk_U_SelectedByCheckBox.pas:71
+VentureResponse,1117,Risk,SQL reference,Risk_U_DesignReport.pas:144
+VentureMerge,1132,Risk,SQL reference,Main.pas:707
+Strategies,1150,Risk,SQL reference,Risk_U_RiskInformation.pas:328
+StraImpactItem,1166,Risk,SQL reference,Risk_U_RiskInformation.dfm:10654
+VentureStrategyImpact,1181,Risk,SQL reference,Risk_U_RiskInformation.pas:329
+RiskType,1370,Risk,SQL reference,Risk_U_RiskForm.pas:465
+RiskMain,1386,Risk,Procedure name,Risk.RiskMainManager.pas:37
+EnvFeatureAndEffectsHdr,1463,Risk,SQL reference,Main.pas:712
+Probability,1512,Risk,SQL reference,Risk_U_RiskForm.pas:898
+Consequence,1529,Risk,SQL reference,Risk_U_RiskForm.pas:905
+IdentityHdr,1546,Risk,Procedure name,Risk.IdentityHdrManager.pas:35
+Approach,1570,Risk,SQL reference,Risk_U_ForceRisk.pas:66
+ForceRisk,1585,Risk,SQL reference,Risk_U_GradeRisk.pas:69
+GradeRisk,1602,Risk,SQL reference,Risk_U_GradeRisk.dfm:1048
+RiskDtl,1649,Risk,SQL reference,Risk_U_RiskForm.pas:503
+RiskAnalize,1759,Risk,SQL reference,CpaUnit.pas:938
+WorkFlow,1845,Risk,SQL reference,Risk_U_DesignReport.pas:318
+HazarsType,1899,Risk,SQL reference,Risk_U_JobHazard.dfm:6345
+JobHazardsHdr,1913,Risk,SQL reference,Main.pas:717
+RiskHdr,1972,Risk,SQL reference,Risk_U_ControlRisk.dfm:3217
+TblConvertRisk,2084,Risk,SQL reference,Risk_U_ConvertFileExcel.pas:247
+JobHazardsAnalize,2143,Risk,SQL reference,Risk_U_ConfirmSafity.pas:80
+JobHazardsPeriod,2163,Risk,SQL reference,Risk_U_ConfirmSafity.pas:77
+JY$,2212,Legacy or temporary,No direct match,
+AccessRiskForms,2360,Risk,SQL reference,Risk_U_KardexRiskFormKol.dfm:4946
+BookInfoDtl,2375,No verified use,No direct match,
+BookInfoHdr,2390,No verified use,No direct match,
+BookInfoText,2412,No verified use,No direct match,
+Chemical,2427,No verified use,No direct match,
+Config,2442,SSO or shared UI,SQL reference,Petro.System.ConfigManager.pas:33
+ConfigDisplay,2456,SSO or shared UI,Procedure name,Petro.Hse.ConfigDisplayManager.pas:37
+ControlDtl,2473,Risk,Procedure name,Risk.ControlDtlManager.pas:36
+ControlHdr,2493,Risk,SQL reference,Risk_U_ControlRisk.dfm:3219
+DocParagraph,2514,No verified use,No direct match,
+DtlStructure,2528,Risk,SQL reference,Risk_U_ConvertFileExcel.pas:322
+EnvEffects,2549,Risk,SQL reference,Hse_U_EnvTemplateFeature.pas:197
+EnvEffectsList,2564,Risk,SQL reference,Hse_U_FeatureAndEffects.dfm:7579
+EnvFeature,2580,Risk,SQL reference,Hse_U_EnvTemplateFeature.pas:185
+EnvFeatureDefault,2595,Risk,SQL reference,Hse_U_ArzyabiEnvDefault.dfm:759
+EnvTemplateActivity,2612,Risk,SQL reference,Hse_U_EnvTemplateFeature.dfm:1031
+EnvTemplateFeature,2627,Risk,SQL reference,Hse_U_EnvTemplateFeature.pas:187
+EnvTemplateOffice,2643,Risk,SQL reference,Hse_U_EnvTemplateFeature.pas:159
+ExcelDomino,2658,Legacy or temporary,No direct match,
+HdrStructure,2669,Risk,Manager or field,Risk_U_ConvertFileExcel.pas:323
+IdentityComControl,2685,Risk,SQL reference,Risk_U_IdentityRisk.pas:199
+IdentityComManage,2700,Risk,SQL reference,Risk_U_IdentityRisk.pas:202
+JobHazardsAgent,2715,Risk,SQL reference,Risk_U_JobHazard.dfm:6423
+PersConvert,2733,Legacy or temporary,No direct match,
+PersonelJob,2743,UserManagement,No direct match,
+RiskActions,2758,Risk,SQL reference,Risk_U_KardexRiskFormKol.dfm:4772
+RiskAnalizeLog,2774,Risk,Manager or field,Risk.RiskAnalizeLogManager.pas:45
+RiskControl,2800,Risk,Procedure name,Risk.RiskControlManager.pas:34
+RiskForms,2818,Risk,SQL reference,Risk_U_KardexRiskFormKol.dfm:4949
+Signature,2832,UserManagement,SQL reference,Risk_U_SendKartable.dfm:639
+System25,2849,SSO or shared UI,No direct match,
+SYSTEM4,2866,SSO or shared UI,No direct match,
+SYSTEMReport,2888,SSO or shared UI,No direct match,
+Tbl_Company,2917,UserManagement,No direct match,
+TblDelegatePerson,2932,UserManagement,SQL reference,Risk_U_DelegatePerson.pas:97
+TblDelegatePersonLog,2950,UserManagement,Manager or field,Risk_U_DelegatePerson.pas:87
+temp,2971,Legacy or temporary,No direct match,
+UserGroupType,2985,UserManagement,No direct match,
+VentureAgent,3000,Risk,Procedure name,Petro.Riosk.VentureAgentManager.pas:37
+VentureAnalize_1,3016,Legacy or temporary,No direct match,
+VenturePositive,3034,Risk,SQL reference,Risk_U_RiskInformation.dfm:10494
+WorkFlow1,3053,Legacy or temporary,No direct match,
+WorkFlowCopy,3073,Legacy or temporary,No direct match,

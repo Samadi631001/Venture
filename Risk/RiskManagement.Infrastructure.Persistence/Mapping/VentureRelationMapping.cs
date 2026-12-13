@@ -12,7 +12,6 @@ public sealed class VentureRelationMapping : IEntityTypeConfiguration<VentureRel
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("VentureRelation_Pkey").ValueGeneratedOnAdd();
         b.Property(x => x.VRName).HasColumnName("VRName").HasMaxLength(50);
-        b.Property(x => x.OfficeFkey).HasColumnName("Office_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();
         b.HasIndex(x => x.Guid).IsUnique();

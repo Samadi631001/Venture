@@ -6,20 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace RiskManagement.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class CompleteRiskTables : Migration
+    public partial class RiskDomainTables : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.EnsureSchema(
-                name: "archive");
-
-            migrationBuilder.AddColumn<int>(
-                name: "LegacyPersonnelId",
-                table: "RiskType",
-                type: "int",
-                nullable: true);
-
             migrationBuilder.AddUniqueConstraint(
                 name: "AK_RiskType_PositionGuid_Id",
                 table: "RiskType",
@@ -75,51 +66,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "BookInfoHdr",
-                columns: table => new
-                {
-                    BookInfoHdr_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BookInfoHdr_DateEdit = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
-                    BookInfoHdr_Desc = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Preparator_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Approved_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Authorized_Fkey = table.Column<int>(type: "int", nullable: true),
-                    BookInfoHdr_Number = table.Column<string>(type: "varchar(15)", unicode: false, maxLength: 15, nullable: true),
-                    BookInfoHdr_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    BookInfoHdr_Iso = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BookInfoHdr", x => x.BookInfoHdr_Pkey);
-                    table.UniqueConstraint("AK_BookInfoHdr_PositionGuid_BookInfoHdr_Pkey", x => new { x.PositionGuid, x.BookInfoHdr_Pkey });
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Chemical",
-                columns: table => new
-                {
-                    Chemical_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Chemical_PershianDesc = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Chemical_DisplayDoc = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Chemical", x => x.Chemical_Pkey);
-                    table.UniqueConstraint("AK_Chemical_PositionGuid_Chemical_Pkey", x => new { x.PositionGuid, x.Chemical_Pkey });
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Complexity",
                 columns: table => new
                 {
@@ -136,60 +82,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_Complexity", x => x.Complexity_Pkey);
                     table.UniqueConstraint("AK_Complexity_PositionGuid_Complexity_Pkey", x => new { x.PositionGuid, x.Complexity_Pkey });
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Config",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    AdminParam = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Config", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ConfigDisplay",
-                columns: table => new
-                {
-                    ConfigDisplay_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    User_Fkey = table.Column<int>(type: "int", nullable: true),
-                    ImagePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    StyleIndex = table.Column<short>(type: "smallint", nullable: true),
-                    SystemId = table.Column<int>(type: "int", nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ConfigDisplay", x => x.ConfigDisplay_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DocParagraph",
-                columns: table => new
-                {
-                    DocParagraph_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DocParagraph_Desc = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DocParagraph", x => x.DocParagraph_Pkey);
                 });
 
             migrationBuilder.CreateTable(
@@ -296,9 +188,7 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     EnvFeatureAndEffectsHdr_Date = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
                     EnvFeatureAndEffectsHdr_Year = table.Column<int>(type: "int", nullable: true),
-                    User_Fkey = table.Column<int>(type: "int", nullable: true),
                     ProcessLevel_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     EnvFeatureAndEffectsHdr_Ptype = table.Column<short>(type: "smallint", nullable: false, defaultValue: (short)0),
                     TypeSend = table.Column<short>(type: "smallint", nullable: true),
                     FormNumber = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
@@ -306,7 +196,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
                     LegacyId = table.Column<int>(type: "int", nullable: true),
-                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -340,7 +231,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     EnvTemplateOffice_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     EnvTemplateOffice_Ptype = table.Column<short>(type: "smallint", nullable: false, defaultValue: (short)0),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -352,22 +242,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_EnvTemplateOffice", x => x.EnvTemplateOffice_Pkey);
                     table.UniqueConstraint("AK_EnvTemplateOffice_PositionGuid_EnvTemplateOffice_Pkey", x => new { x.PositionGuid, x.EnvTemplateOffice_Pkey });
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ExcelDomino",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    VentureAnalize_Pkey = table.Column<double>(type: "float", nullable: true),
-                    AffectDomainScore = table.Column<double>(type: "float", nullable: true),
-                    DominoAffectScore = table.Column<double>(type: "float", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ExcelDomino", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -489,23 +363,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "JY$",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TypID = table.Column<double>(type: "float", nullable: true),
-                    TypDesc = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    Comment1 = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    Comment2 = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_JY$", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ParameterFeatureEffects",
                 columns: table => new
                 {
@@ -533,42 +390,11 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PersConvert",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PersOld_No = table.Column<int>(type: "int", nullable: true),
-                    PersNew_No = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PersConvert", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PersonelJob",
-                schema: "archive",
-                columns: table => new
-                {
-                    PersonelJob_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Personel_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Jobs_Fkey = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PersonelJob", x => x.PersonelJob_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "RelationPersVenture",
                 columns: table => new
                 {
                     RelationPersVenture_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
@@ -621,23 +447,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Signature",
-                schema: "archive",
-                columns: table => new
-                {
-                    PK_Signature = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FK_PersNov = table.Column<int>(type: "int", nullable: true),
-                    Picture = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    Picture2 = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    Fk_IDPerson = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Signature", x => x.PK_Signature);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "StraImpactItem",
                 columns: table => new
                 {
@@ -677,213 +486,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SYSTEM20",
-                schema: "archive",
-                columns: table => new
-                {
-                    GP_PKey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    GP_Title = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    GP_Access = table.Column<string>(type: "varchar(max)", unicode: false, nullable: true),
-                    GP_TYPE = table.Column<short>(type: "smallint", nullable: true),
-                    SystemId = table.Column<int>(type: "int", nullable: true),
-                    StrProcBox = table.Column<string>(type: "varchar(400)", unicode: false, maxLength: 400, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SYSTEM20", x => x.GP_PKey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SYSTEM21",
-                schema: "archive",
-                columns: table => new
-                {
-                    PKey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    GP_FKey = table.Column<int>(type: "int", nullable: false),
-                    Fk_Personeli = table.Column<int>(type: "int", nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    GroupWorkId = table.Column<short>(type: "smallint", nullable: true),
-                    Gp_AccessForm = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    StrProcBoxPersen = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SYSTEM21", x => x.PKey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "System25",
-                schema: "archive",
-                columns: table => new
-                {
-                    System25_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SystemId = table.Column<int>(type: "int", nullable: true, defaultValue: 0),
-                    IdReport = table.Column<int>(type: "int", nullable: true, defaultValue: 0),
-                    StrReport = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RadifReport = table.Column<int>(type: "int", nullable: true, defaultValue: 0)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_System25", x => x.System25_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SYSTEM4",
-                schema: "archive",
-                columns: table => new
-                {
-                    pk_file = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    pk_no = table.Column<int>(type: "int", nullable: false),
-                    RADIF = table.Column<short>(type: "smallint", nullable: true),
-                    parent = table.Column<int>(type: "int", nullable: true),
-                    explore = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    prog_kind = table.Column<int>(type: "int", nullable: true),
-                    secad = table.Column<string>(type: "char(1)", unicode: false, fixedLength: true, maxLength: 1, nullable: true),
-                    flag = table.Column<short>(type: "smallint", nullable: true),
-                    IsLastLevel = table.Column<bool>(type: "bit", nullable: true),
-                    SystemId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SYSTEM4", x => x.pk_file);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SYSTEMReport",
-                schema: "archive",
-                columns: table => new
-                {
-                    p_key = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    rec_type = table.Column<short>(type: "smallint", nullable: true),
-                    parent = table.Column<int>(type: "int", nullable: true),
-                    title = table.Column<string>(type: "varchar(300)", unicode: false, maxLength: 300, nullable: true),
-                    bank = table.Column<string>(type: "varchar(200)", unicode: false, maxLength: 200, nullable: true),
-                    banktype = table.Column<short>(type: "smallint", nullable: true),
-                    bankflag = table.Column<string>(type: "varchar(50)", unicode: false, maxLength: 50, nullable: true),
-                    paper_size = table.Column<string>(type: "varchar(50)", unicode: false, maxLength: 50, nullable: true),
-                    paper_type = table.Column<short>(type: "smallint", nullable: true),
-                    rep_kind = table.Column<int>(type: "int", nullable: true),
-                    mahdudeh = table.Column<short>(type: "smallint", nullable: true),
-                    allform = table.Column<bool>(type: "bit", nullable: true),
-                    isgroup = table.Column<short>(type: "smallint", nullable: true),
-                    tarbank = table.Column<bool>(type: "bit", nullable: true),
-                    report = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    rep_user = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: true),
-                    SystemId = table.Column<short>(type: "smallint", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SYSTEMReport", x => x.p_key);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Tbl_Company",
-                schema: "archive",
-                columns: table => new
-                {
-                    PK_CompanyID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CompanyName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Active = table.Column<bool>(type: "bit", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Tbl_Company", x => x.PK_CompanyID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Tbl_Office",
-                schema: "archive",
-                columns: table => new
-                {
-                    PK_OfficeID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OfficeName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    Parent_ID = table.Column<int>(type: "int", nullable: true),
-                    Level = table.Column<int>(type: "int", nullable: true),
-                    VahedKol = table.Column<int>(type: "int", nullable: true),
-                    officenamekol = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Tbl_Office", x => x.PK_OfficeID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Tbl_Personel",
-                schema: "archive",
-                columns: table => new
-                {
-                    PK_ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PersonelNo = table.Column<int>(type: "int", nullable: true),
-                    Fname = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    Lname = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    FatherName = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    BirthDate = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
-                    MeliCode = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    FK_P_EmployKind = table.Column<int>(type: "int", nullable: true),
-                    FK_CompanyID = table.Column<int>(type: "int", nullable: true),
-                    FK_OfficeID = table.Column<int>(type: "int", nullable: true),
-                    FK_MadrakType = table.Column<int>(type: "int", nullable: true),
-                    Active = table.Column<bool>(type: "bit", nullable: true),
-                    Vahed = table.Column<int>(type: "int", nullable: true),
-                    FK_PostID = table.Column<int>(type: "int", nullable: true),
-                    Tel1 = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
-                    Tel2 = table.Column<string>(type: "varchar(15)", unicode: false, maxLength: 15, nullable: true),
-                    Adress_other = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    FK_Group = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Tbl_Personel", x => x.PK_ID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TblDelegatePerson",
-                schema: "archive",
-                columns: table => new
-                {
-                    TblDelegatePerson_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TblDelegatePerson_pType = table.Column<short>(type: "smallint", nullable: true),
-                    TblDelegatePerson_StartDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    TblDelegatePerson_EndDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    DelegatePersonelID = table.Column<int>(type: "int", nullable: true),
-                    CurrentPersonelID = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TblDelegatePerson", x => x.TblDelegatePerson_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TblDelegatePersonLog",
-                schema: "archive",
-                columns: table => new
-                {
-                    TblDelegatePersonLog_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TblDelegatePerson_Fkey = table.Column<int>(type: "int", nullable: true),
-                    TblDelegatePerson_StartDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    TblDelegatePerson_EndDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    DelegatePersonelID = table.Column<int>(type: "int", nullable: true),
-                    CurrentPersonelID = table.Column<int>(type: "int", nullable: true),
-                    ChangeDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    ActionChange = table.Column<byte>(type: "tinyint", nullable: true),
-                    Personeli_No = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TblDelegatePersonLog", x => x.TblDelegatePersonLog_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "TblForms",
                 columns: table => new
                 {
@@ -899,63 +501,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("PK_TblForms", x => x.TblForms_Pkey);
                     table.UniqueConstraint("AK_TblForms_PositionGuid_TblForms_Pkey", x => new { x.PositionGuid, x.TblForms_Pkey });
-                });
-
-            migrationBuilder.CreateTable(
-                name: "temp",
-                schema: "archive",
-                columns: table => new
-                {
-                    ArchiveRowId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    id = table.Column<int>(type: "int", nullable: true),
-                    teamid = table.Column<int>(type: "int", nullable: true),
-                    userid = table.Column<int>(type: "int", nullable: true),
-                    elementid = table.Column<int>(type: "int", nullable: true),
-                    phaseid = table.Column<int>(type: "int", nullable: true),
-                    effort = table.Column<decimal>(type: "decimal(10,5)", precision: 10, scale: 5, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_temp", x => x.ArchiveRowId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "UserGroupType",
-                schema: "archive",
-                columns: table => new
-                {
-                    UserGroupType_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserGroupType_Desc = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    SystemId = table.Column<byte>(type: "tinyint", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserGroupType", x => x.UserGroupType_Pkey);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "VentureAnalize_1",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    VentureAnalize_Pkey = table.Column<int>(type: "int", nullable: false),
-                    Venture_Fkey = table.Column<int>(type: "int", nullable: true),
-                    CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    TblProbability_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Intensity_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Compatibility_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Complexity_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Imediacy_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Durance_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VentureAnalize_1", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -1024,7 +569,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     VentureRelation_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     VRName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
@@ -1056,58 +600,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "WorkFlow1",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    WorkFlow_Pkey = table.Column<int>(type: "int", nullable: false),
-                    TblForms_Fkey = table.Column<int>(type: "int", nullable: true),
-                    TblMaster_Fkey = table.Column<int>(type: "int", nullable: true),
-                    TblDetail_Fkey = table.Column<int>(type: "int", nullable: true),
-                    FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GetId = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GiveId = table.Column<int>(type: "int", nullable: true),
-                    WorkFlow_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    WorkFlow_Time = table.Column<string>(type: "char(8)", unicode: false, fixedLength: true, maxLength: 8, nullable: true),
-                    Comment = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    WorkFlow_IsRead = table.Column<bool>(type: "bit", nullable: true),
-                    WorkFlow_TypeSend = table.Column<short>(type: "smallint", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_WorkFlow1", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "WorkFlowCopy",
-                schema: "archive",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    WorkFlow_Pkey = table.Column<int>(type: "int", nullable: false),
-                    TblForms_Fkey = table.Column<int>(type: "int", nullable: true),
-                    TblMaster_Fkey = table.Column<int>(type: "int", nullable: true),
-                    TblDetail_Fkey = table.Column<int>(type: "int", nullable: true),
-                    FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GetId = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GiveId = table.Column<int>(type: "int", nullable: true),
-                    WorkFlow_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    WorkFlow_Time = table.Column<string>(type: "char(8)", unicode: false, fixedLength: true, maxLength: 8, nullable: true),
-                    Comment = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    WorkFlow_IsRead = table.Column<bool>(type: "bit", nullable: true),
-                    WorkFlow_TypeSend = table.Column<short>(type: "smallint", nullable: true),
-                    WorkFlow_GetDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    WorkFlow_GetTime = table.Column<string>(type: "varchar(8)", unicode: false, maxLength: 8, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_WorkFlowCopy", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ForceRisk",
                 columns: table => new
                 {
@@ -1131,37 +623,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         columns: x => new { x.PositionGuid, x.Approach_Fkey },
                         principalTable: "Approach",
                         principalColumns: new[] { "PositionGuid", "Approach_Pkey" },
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BookInfoDtl",
-                columns: table => new
-                {
-                    BookInfoDtl_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BookInfoHdr_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Chemical_Fkey = table.Column<int>(type: "int", nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BookInfoDtl", x => x.BookInfoDtl_Pkey);
-                    table.UniqueConstraint("AK_BookInfoDtl_PositionGuid_BookInfoDtl_Pkey", x => new { x.PositionGuid, x.BookInfoDtl_Pkey });
-                    table.ForeignKey(
-                        name: "FK_BookInfoDtl_BookInfoHdr_PositionGuid_BookInfoHdr_Fkey",
-                        columns: x => new { x.PositionGuid, x.BookInfoHdr_Fkey },
-                        principalTable: "BookInfoHdr",
-                        principalColumns: new[] { "PositionGuid", "BookInfoHdr_Pkey" },
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_BookInfoDtl_Chemical_PositionGuid_Chemical_Fkey",
-                        columns: x => new { x.PositionGuid, x.Chemical_Fkey },
-                        principalTable: "Chemical",
-                        principalColumns: new[] { "PositionGuid", "Chemical_Pkey" },
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -1294,7 +755,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     RelationOfficeVenture_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     RelationPersVenture_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -1320,7 +780,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     AccessRiskForms_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RiskForms_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
@@ -1345,7 +804,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RiskForms_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskMain_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskMain_pType = table.Column<short>(type: "smallint", nullable: true),
                     RiskMain_GroupDesc = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     RiskMain_Desc = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
@@ -1357,13 +815,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     RiskMain_LocationType = table.Column<short>(type: "smallint", nullable: true),
                     RiskMain_Identity = table.Column<short>(type: "smallint", nullable: true),
                     RiskTypeInside_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskType_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
                     LegacyId = table.Column<int>(type: "int", nullable: true),
-                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1449,8 +907,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     TblMaster_Fkey = table.Column<int>(type: "int", nullable: true),
                     TblDetail_Fkey = table.Column<int>(type: "int", nullable: true),
                     FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GetId = table.Column<int>(type: "int", nullable: true),
-                    Personeli_GiveId = table.Column<int>(type: "int", nullable: true),
                     WorkFlow_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     WorkFlow_Time = table.Column<string>(type: "char(8)", unicode: false, fixedLength: true, maxLength: 8, nullable: true),
                     Comment = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
@@ -1516,30 +972,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         columns: x => new { x.PositionGuid, x.Probability_Fkey },
                         principalTable: "Probability",
                         principalColumns: new[] { "PositionGuid", "Id" },
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BookInfoText",
-                columns: table => new
-                {
-                    BookInfoText_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BookInfoDtl_Fkey = table.Column<int>(type: "int", nullable: true),
-                    BookInfoText_Desc = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BookInfoText", x => x.BookInfoText_Pkey);
-                    table.ForeignKey(
-                        name: "FK_BookInfoText_BookInfoDtl_PositionGuid_BookInfoDtl_Fkey",
-                        columns: x => new { x.PositionGuid, x.BookInfoDtl_Fkey },
-                        principalTable: "BookInfoDtl",
-                        principalColumns: new[] { "PositionGuid", "BookInfoDtl_Pkey" },
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -1632,11 +1064,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Creator = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     Title = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     HazarsTypeId = table.Column<int>(type: "int", nullable: true),
-                    OfficeId = table.Column<int>(type: "int", nullable: true),
                     FormNumber = table.Column<int>(type: "int", nullable: true),
                     FormDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     ProcessDorehHdrId = table.Column<int>(type: "int", nullable: true),
@@ -1648,7 +1078,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
                     LegacyId = table.Column<int>(type: "int", nullable: true),
-                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1681,37 +1112,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ProcessDorehDtl",
-                columns: table => new
-                {
-                    ProcessDorehDtl_Pkey = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ProcessDorehHdr_Fkey = table.Column<int>(type: "int", nullable: true),
-                    FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
-                    ProcessDorehDtl_Step = table.Column<int>(type: "int", nullable: true),
-                    PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProcessDorehDtl", x => x.ProcessDorehDtl_Pkey);
-                    table.ForeignKey(
-                        name: "FK_ProcessDorehDtl_FlwProcessBox_PositionGuid_FlwProcessBox_Fkey",
-                        columns: x => new { x.PositionGuid, x.FlwProcessBox_Fkey },
-                        principalTable: "FlwProcessBox",
-                        principalColumns: new[] { "PositionGuid", "FlwProcessBox_Pkey" },
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_ProcessDorehDtl_ProcessDorehHdr_PositionGuid_ProcessDorehHdr_Fkey",
-                        columns: x => new { x.PositionGuid, x.ProcessDorehHdr_Fkey },
-                        principalTable: "ProcessDorehHdr",
-                        principalColumns: new[] { "PositionGuid", "ProcessDorehHdr_Pkey" },
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "RiskAnalize",
                 columns: table => new
                 {
@@ -1723,13 +1123,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Consequence_Fkey = table.Column<int>(type: "int", nullable: true),
                     Probability_Fkey = table.Column<int>(type: "int", nullable: true),
                     Approach_ListFkey = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
                     ProcessDorehHdr_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1773,10 +1173,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     RiskHdr_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskHdr_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     RiskHdr_No = table.Column<int>(type: "int", nullable: true),
-                    TblOffice_Fkey = table.Column<int>(type: "int", nullable: true),
                     FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
                     ProcessDorehHdr_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskForms_Fkey = table.Column<int>(type: "int", nullable: true),
@@ -1785,7 +1183,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
                     LegacyId = table.Column<int>(type: "int", nullable: true),
-                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1817,10 +1216,7 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     Venture_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
-                    UserGroup_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskTypeInside_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Office_Fkey = table.Column<int>(type: "int", nullable: true),
                     FormNumber = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
                     Vtype = table.Column<short>(type: "smallint", nullable: true),
                     Descript = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
@@ -1839,7 +1235,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
                     LegacyId = table.Column<int>(type: "int", nullable: true),
-                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    UnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1974,12 +1371,12 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Title = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     JobHazardsHdrId = table.Column<int>(type: "int", nullable: true),
                     Model = table.Column<short>(type: "smallint", nullable: true),
-                    Creator = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1999,7 +1396,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     RiskAnalizeLog_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RiskAnalizeLog_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskAnalize_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskMain_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskAnalize_BeforeDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
@@ -2014,7 +1410,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2157,13 +1554,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Consequence = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: true),
                     RiskActions = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     RiskHdr_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     Comment = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RiskActionsPerior = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2219,10 +1616,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     VentureControliState_Fkey = table.Column<int>(type: "int", nullable: true),
                     Number = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     VentureControliStateDesc = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     VentureControliType_Fkey = table.Column<int>(type: "int", nullable: true),
-                    MainPursuer = table.Column<int>(type: "int", nullable: true),
                     VentureRelationList = table.Column<string>(type: "varchar(300)", unicode: false, maxLength: 300, nullable: true),
                     Duplicated_Fkey = table.Column<int>(type: "int", nullable: true),
                     DateAction = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
@@ -2230,7 +1625,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    LeadUnitGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2269,13 +1666,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Venture_Fkey = table.Column<int>(type: "int", nullable: true),
                     VentureMerge_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     lastFlwProcBox_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2309,13 +1706,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Venture_Fkey = table.Column<int>(type: "int", nullable: true),
                     VenturePositive_Desc = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     Venture_Ptype = table.Column<short>(type: "smallint", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     PositiveRiskTypeInsideId = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2381,13 +1778,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     TblProbabilityId = table.Column<int>(type: "int", nullable: true),
                     IntensityId = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
-                    Creator = table.Column<int>(type: "int", nullable: true),
                     JobHazardsPeriodId = table.Column<int>(type: "int", nullable: true),
                     TypeSend = table.Column<short>(type: "smallint", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2432,7 +1829,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     Complexity_Fkey = table.Column<int>(type: "int", nullable: true),
                     Imediacy_Fkey = table.Column<int>(type: "int", nullable: true),
                     Durance_Fkey = table.Column<int>(type: "int", nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     Impact_Fkey = table.Column<int>(type: "int", nullable: true),
                     VenturePeriod_Fkey = table.Column<int>(type: "int", nullable: true),
                     FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
@@ -2443,7 +1839,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2534,7 +1931,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 {
                     ControlHdr_Pkey = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     ControlHdr_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     Project_Fkey = table.Column<int>(type: "int", nullable: true),
                     FlwProcessBox_Fkey = table.Column<int>(type: "int", nullable: true),
@@ -2545,7 +1941,8 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2591,13 +1988,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     IdentityHdr_Identity = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     IdentityHdr_Date = table.Column<string>(type: "char(10)", unicode: false, fixedLength: true, maxLength: 10, nullable: true),
                     RiskTypeInside_ListFkey = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: true),
-                    Personeli_Fkey = table.Column<int>(type: "int", nullable: true),
                     RiskTypeInside_ListRoykardFkey = table.Column<string>(type: "varchar(100)", unicode: false, maxLength: 100, nullable: true),
                     RiskTypeInside_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
-                    LegacyId = table.Column<int>(type: "int", nullable: true)
+                    LegacyId = table.Column<int>(type: "int", nullable: true),
+                    CreatedByUserGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -2660,7 +2057,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     ProjectDtl_Fkey = table.Column<int>(type: "int", nullable: true),
                     ControlDtl_Desc = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
                     ControlDtl_Manabe = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    PersonelExecute_Fkey = table.Column<int>(type: "int", nullable: true),
                     PositionGuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Guid = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Revision = table.Column<long>(type: "bigint", nullable: false),
@@ -2773,73 +2169,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 filter: "[LegacyId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_BookInfoDtl_Guid",
-                table: "BookInfoDtl",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoDtl_PositionGuid_BookInfoHdr_Fkey",
-                table: "BookInfoDtl",
-                columns: new[] { "PositionGuid", "BookInfoHdr_Fkey" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoDtl_PositionGuid_Chemical_Fkey",
-                table: "BookInfoDtl",
-                columns: new[] { "PositionGuid", "Chemical_Fkey" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoDtl_PositionGuid_LegacyId",
-                table: "BookInfoDtl",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoHdr_Guid",
-                table: "BookInfoHdr",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoHdr_PositionGuid_LegacyId",
-                table: "BookInfoHdr",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoText_Guid",
-                table: "BookInfoText",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoText_PositionGuid_BookInfoDtl_Fkey",
-                table: "BookInfoText",
-                columns: new[] { "PositionGuid", "BookInfoDtl_Fkey" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookInfoText_PositionGuid_LegacyId",
-                table: "BookInfoText",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Chemical_Guid",
-                table: "Chemical",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Chemical_PositionGuid_LegacyId",
-                table: "Chemical",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Compatibility_Guid",
                 table: "Compatibility",
                 column: "Guid",
@@ -2866,32 +2195,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Complexity_PositionGuid_LegacyId",
                 table: "Complexity",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Config_Guid",
-                table: "Config",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Config_PositionGuid_LegacyId",
-                table: "Config",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ConfigDisplay_Guid",
-                table: "ConfigDisplay",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ConfigDisplay_PositionGuid_LegacyId",
-                table: "ConfigDisplay",
                 columns: new[] { "PositionGuid", "LegacyId" },
                 unique: true,
                 filter: "[LegacyId] IS NOT NULL");
@@ -2946,19 +2249,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 name: "IX_ControlHdr_PositionGuid_RiskHdr_Fkey",
                 table: "ControlHdr",
                 columns: new[] { "PositionGuid", "RiskHdr_Fkey" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_DocParagraph_Guid",
-                table: "DocParagraph",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_DocParagraph_PositionGuid_LegacyId",
-                table: "DocParagraph",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_DominoAffect_Guid",
@@ -3468,29 +2758,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 columns: new[] { "PositionGuid", "LegacyId" },
                 unique: true,
                 filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProcessDorehDtl_Guid",
-                table: "ProcessDorehDtl",
-                column: "Guid",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProcessDorehDtl_PositionGuid_FlwProcessBox_Fkey",
-                table: "ProcessDorehDtl",
-                columns: new[] { "PositionGuid", "FlwProcessBox_Fkey" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProcessDorehDtl_PositionGuid_LegacyId",
-                table: "ProcessDorehDtl",
-                columns: new[] { "PositionGuid", "LegacyId" },
-                unique: true,
-                filter: "[LegacyId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProcessDorehDtl_PositionGuid_ProcessDorehHdr_Fkey",
-                table: "ProcessDorehDtl",
-                columns: new[] { "PositionGuid", "ProcessDorehHdr_Fkey" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProcessDorehHdr_Guid",
@@ -4251,19 +3518,7 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 name: "AccessRiskForms");
 
             migrationBuilder.DropTable(
-                name: "BookInfoText");
-
-            migrationBuilder.DropTable(
-                name: "Config");
-
-            migrationBuilder.DropTable(
-                name: "ConfigDisplay");
-
-            migrationBuilder.DropTable(
                 name: "ControlDtl");
-
-            migrationBuilder.DropTable(
-                name: "DocParagraph");
 
             migrationBuilder.DropTable(
                 name: "DtlStructure");
@@ -4284,10 +3539,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 name: "EnvTemplateFeature");
 
             migrationBuilder.DropTable(
-                name: "ExcelDomino",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
                 name: "GradeRisk");
 
             migrationBuilder.DropTable(
@@ -4301,21 +3552,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "JobHazardsAnalize");
-
-            migrationBuilder.DropTable(
-                name: "JY$",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "PersConvert",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "PersonelJob",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "ProcessDorehDtl");
 
             migrationBuilder.DropTable(
                 name: "QFeatureEffects");
@@ -4333,69 +3569,13 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 name: "RiskControl");
 
             migrationBuilder.DropTable(
-                name: "Signature",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "SYSTEM20",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "SYSTEM21",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "System25",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "SYSTEM4",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "SYSTEMReport",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "Tbl_Company",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "Tbl_Office",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "Tbl_Personel",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
                 name: "TblConvertRisk");
-
-            migrationBuilder.DropTable(
-                name: "TblDelegatePerson",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "TblDelegatePersonLog",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "temp",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "UserGroupType",
-                schema: "archive");
 
             migrationBuilder.DropTable(
                 name: "VentureAgent");
 
             migrationBuilder.DropTable(
                 name: "VentureAnalize");
-
-            migrationBuilder.DropTable(
-                name: "VentureAnalize_1",
-                schema: "archive");
 
             migrationBuilder.DropTable(
                 name: "VentureControli");
@@ -4414,17 +3594,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "WorkFlow");
-
-            migrationBuilder.DropTable(
-                name: "WorkFlow1",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "WorkFlowCopy",
-                schema: "archive");
-
-            migrationBuilder.DropTable(
-                name: "BookInfoDtl");
 
             migrationBuilder.DropTable(
                 name: "ControlHdr");
@@ -4496,12 +3665,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                 name: "Venture");
 
             migrationBuilder.DropTable(
-                name: "BookInfoHdr");
-
-            migrationBuilder.DropTable(
-                name: "Chemical");
-
-            migrationBuilder.DropTable(
                 name: "EnvTemplateOffice");
 
             migrationBuilder.DropTable(
@@ -4566,10 +3729,6 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
             migrationBuilder.DropUniqueConstraint(
                 name: "AK_Consequence_PositionGuid_Id",
                 table: "Consequence");
-
-            migrationBuilder.DropColumn(
-                name: "LegacyPersonnelId",
-                table: "RiskType");
         }
     }
 }

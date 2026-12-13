@@ -12,7 +12,6 @@ public sealed class RiskFormAccessMapping : IEntityTypeConfiguration<RiskFormAcc
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("AccessRiskForms_Pkey").ValueGeneratedOnAdd();
         b.Property(x => x.RiskFormsFkey).HasColumnName("RiskForms_Fkey");
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();
         b.HasIndex(x => x.Guid).IsUnique();

@@ -3,10 +3,7 @@ namespace RiskManagement.Domain.VentureAgg;
 public sealed class Venture : IPositionRecord
 {
     public int Id { get; set; }
-    public int? PersoneliFkey { get; set; }
-    public int? UserGroupFkey { get; set; }
     public int? RiskTypeInsideFkey { get; set; }
-    public int? OfficeFkey { get; set; }
     public string? FormNumber { get; set; }
     public short? Vtype { get; set; }
     public string? Descript { get; set; }
@@ -26,4 +23,5 @@ public sealed class Venture : IPositionRecord
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
     public Guid? UnitGuid { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }

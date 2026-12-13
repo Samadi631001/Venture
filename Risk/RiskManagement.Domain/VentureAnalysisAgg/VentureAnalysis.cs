@@ -11,7 +11,6 @@ public sealed class VentureAnalysis : IPositionRecord
     public int? ComplexityFkey { get; set; }
     public int? ImediacyFkey { get; set; }
     public int? DuranceFkey { get; set; }
-    public int? PersoneliFkey { get; set; }
     public int? ImpactFkey { get; set; }
     public int? VenturePeriodFkey { get; set; }
     public int? FlwProcessBoxFkey { get; set; }
@@ -23,4 +22,5 @@ public sealed class VentureAnalysis : IPositionRecord
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }

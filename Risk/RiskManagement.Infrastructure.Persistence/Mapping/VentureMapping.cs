@@ -11,10 +11,7 @@ public sealed class VentureMapping : IEntityTypeConfiguration<Venture>
         b.ToTable("Venture");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("Venture_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
-        b.Property(x => x.UserGroupFkey).HasColumnName("UserGroup_Fkey");
         b.Property(x => x.RiskTypeInsideFkey).HasColumnName("RiskTypeInside_Fkey");
-        b.Property(x => x.OfficeFkey).HasColumnName("Office_Fkey");
         b.Property(x => x.FormNumber).HasColumnName("FormNumber").IsUnicode(false).HasMaxLength(10);
         b.Property(x => x.Vtype).HasColumnName("Vtype");
         b.Property(x => x.Descript).HasColumnName("Descript").HasMaxLength(2000);

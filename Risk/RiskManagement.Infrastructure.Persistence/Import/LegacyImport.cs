@@ -9,13 +9,13 @@ namespace RiskManagement;
 // Only used by the offline import command, never registered with the web host.
 public static class LegacyImport
 {
-    public record Assignment(int LegacyId, Guid PositionGuid, Guid? UnitGuid);
+    public record Assignment(int LegacyId, Guid PositionGuid, Guid? UnitGuid, Guid? CreatedByUserGuid = null);
     public record Map(Assignment[] RiskTypes, Assignment[] Probabilities, Assignment[] Consequences);
     internal sealed class Source(DbContextOptions<Source> options) : DbContext(options)
     {
         protected override void OnModelCreating(ModelBuilder b)
         {
-            Table("RiskType", "RiskType_Pkey", "RiskType_Desc", "Personeli_Fkey");
+            Table("RiskType", "RiskType_Pkey", "RiskType_Desc");
             Table("Probability", "Probability_Pkey", "Probability_FarsiDesc", "Probability_Abbreviation",
                 "Probability_LatinDesc","Probability_Comment");
             Table("Consequence", "Consequence_Pkey", "Consequence_FarsiDesc", "Consequence_Number",
@@ -91,21 +91,20 @@ public static class LegacyImport
                 {
                     case "RiskType":
                         if(a.UnitGuid is not Guid unit || unit==Guid.Empty) throw new InvalidDataException("Missing unit");
-                        var riskType = new RiskType(Guid.Empty, a.PositionGuid, title, unit);
+                        var riskType = new RiskType(a.CreatedByUserGuid ?? Guid.Empty, a.PositionGuid, title, unit);
                         riskType.MarkImported(a.LegacyId, used);
-                        riskType.PreservePersonnelReference((int?)record["Personeli_Fkey"]);
                         db.RiskTypes.Add(riskType);
                         break;
                     case "Probability":
                         var code = Field("Abbreviation");
                         if(string.IsNullOrWhiteSpace(code) || code.Length!=1) throw new InvalidDataException("Invalid abbreviation");
-                        var probability = new Probability(Guid.Empty, a.PositionGuid, title, code, Field("LatinDesc"), Field("Comment"));
+                        var probability = new Probability(a.CreatedByUserGuid ?? Guid.Empty, a.PositionGuid, title, code, Field("LatinDesc"), Field("Comment"));
                         probability.MarkImported(a.LegacyId, used);
                         db.Probabilities.Add(probability);
                         break;
                     case "Consequence":
                         if(record["Consequence_Number"] is not int number) throw new InvalidDataException("Missing number");
-                        var consequence = new Consequence(Guid.Empty, a.PositionGuid, title, number, Field("LatinDesc"), Field("Comment"));
+                        var consequence = new Consequence(a.CreatedByUserGuid ?? Guid.Empty, a.PositionGuid, title, number, Field("LatinDesc"), Field("Comment"));
                         consequence.MarkImported(a.LegacyId, used);
                         db.Consequences.Add(consequence);
                         break;

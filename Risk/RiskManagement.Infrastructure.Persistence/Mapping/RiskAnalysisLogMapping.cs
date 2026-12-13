@@ -12,7 +12,6 @@ public sealed class RiskAnalysisLogMapping : IEntityTypeConfiguration<RiskAnalys
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("RiskAnalizeLog_Pkey").ValueGeneratedOnAdd();
         b.Property(x => x.Date).HasColumnName("RiskAnalizeLog_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.RiskAnalizeFkey).HasColumnName("RiskAnalize_Fkey");
         b.Property(x => x.RiskMainFkey).HasColumnName("RiskMain_Fkey");
         b.Property(x => x.RiskAnalizeBeforeDate).HasColumnName("RiskAnalize_BeforeDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);

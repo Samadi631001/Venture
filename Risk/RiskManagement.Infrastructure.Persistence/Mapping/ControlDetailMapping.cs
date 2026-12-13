@@ -17,7 +17,6 @@ public sealed class ControlDetailMapping : IEntityTypeConfiguration<ControlDetai
         b.Property(x => x.ProjectDtlFkey).HasColumnName("ProjectDtl_Fkey");
         b.Property(x => x.Desc).HasColumnName("ControlDtl_Desc").HasMaxLength(300);
         b.Property(x => x.Manabe).HasColumnName("ControlDtl_Manabe").HasMaxLength(1000);
-        b.Property(x => x.PersonelExecuteFkey).HasColumnName("PersonelExecute_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();
         b.HasIndex(x => x.Guid).IsUnique();

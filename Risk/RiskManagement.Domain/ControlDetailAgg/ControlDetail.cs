@@ -9,7 +9,6 @@ public sealed class ControlDetail : IPositionRecord
     public int? ProjectDtlFkey { get; set; }
     public string? Desc { get; set; }
     public string? Manabe { get; set; }
-    public int? PersonelExecuteFkey { get; set; }
     public Guid PositionGuid { get; set; }
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;

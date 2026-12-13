@@ -13,7 +13,6 @@ public sealed class RiskMainMapping : IEntityTypeConfiguration<RiskMain>
         b.Property(x => x.Id).HasColumnName("RiskMain_Pkey").ValueGeneratedOnAdd();
         b.Property(x => x.RiskFormsFkey).HasColumnName("RiskForms_Fkey");
         b.Property(x => x.Date).HasColumnName("RiskMain_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.PType).HasColumnName("RiskMain_pType");
         b.Property(x => x.GroupDesc).HasColumnName("RiskMain_GroupDesc").HasMaxLength(200);
         b.Property(x => x.Desc).HasColumnName("RiskMain_Desc").HasMaxLength(500);
@@ -25,7 +24,6 @@ public sealed class RiskMainMapping : IEntityTypeConfiguration<RiskMain>
         b.Property(x => x.LocationType).HasColumnName("RiskMain_LocationType");
         b.Property(x => x.Identity).HasColumnName("RiskMain_Identity");
         b.Property(x => x.RiskTypeInsideFkey).HasColumnName("RiskTypeInside_Fkey");
-        b.Property(x => x.OfficeFkey).HasColumnName("Office_Fkey");
         b.Property(x => x.RiskTypeFkey).HasColumnName("RiskType_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();
         b.Property(x => x.Revision).IsConcurrencyToken();

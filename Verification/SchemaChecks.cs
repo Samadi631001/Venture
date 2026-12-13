@@ -4,7 +4,6 @@ using Microsoft.Data.Sqlite;
 using RiskManagement;
 using RiskManagement.Domain.RiskHeaderAgg;
 using RiskManagement.Domain.RiskDetailAgg;
-using RiskManagement.Domain.LegacyAccountAgg;
 
 internal static class SchemaChecks
 {
@@ -29,24 +28,27 @@ internal static class SchemaChecks
 
         var list = File.ReadLines(Path.Combine(AppContext.BaseDirectory,"SchemaTables.csv")).Skip(1)
             .Select(x => x.Split(',')).ToDictionary(x => x[0],x => x[1]);
-        if (list.Count != 99) throw new Exception("Table count changed");
+        if (list.Count != 71) throw new Exception("Table count changed");
         foreach (var model in new[] { db.Model, query.Model })
         {
             var entities = model.GetEntityTypes().ToDictionary(e=>e.GetSchemaQualifiedTableName()!);
+            if (entities.Values.Any(e => new[] { "SYSTEM20", "SYSTEM21", "Tbl_Personel", "Tbl_Office" }.Contains(e.GetTableName(), StringComparer.OrdinalIgnoreCase)))
+                throw new Exception("UserManagement tables must stay outside Risk");
+            foreach (var source in File.ReadLines(Path.Combine(AppContext.BaseDirectory,"TableUsage.csv")).Skip(1))
+            {
+                var row = source.Split(',');
+                if (entities.ContainsKey(row[0]) != (row[2] == "Risk") || entities.ContainsKey("archive." + row[0]))
+                    throw new Exception("Incorrect table ownership: " + row[0]);
+            }
             foreach(var table in list.Values)
                 if(!entities.TryGetValue(table,out var entity) || entity.FindPrimaryKey() is null)
                     throw new Exception("Missing table or primary key: "+table);
             var columns = File.ReadLines(Path.Combine(AppContext.BaseDirectory,"SchemaColumns.csv")).Skip(1)
                 .Select(line=>line.Split(',')).ToArray();
-            if (columns.Length != 633) throw new Exception("Column count changed");
+            if (columns.Length != 451) throw new Exception("Column count changed");
             foreach(var c in columns)
             {
                 var entity = entities[list[c[0]]];
-                if (c[0]=="SYSTEM21" && c[1]=="Pass")
-                {
-                    if(entity.FindProperty("Pass")!=null) throw new Exception("Credential mapped");
-                    continue;
-                }
                 var expected = c[^2];
                 var table = StoreObjectIdentifier.Table(entity.GetTableName()!,entity.GetSchema());
                 if (entity.FindProperty(c[^3])?.GetColumnName(table)!=expected)
@@ -74,9 +76,6 @@ internal static class SchemaChecks
         try { await other.SaveChangesAsync(); throw new Exception("Cross-position write accepted"); }
         catch (UnauthorizedAccessException) { }
         other.ChangeTracker.Clear();
-        other.Add(new LegacyAccount {UserName="example"});
-        try { await other.SaveChangesAsync(); throw new Exception("Archive write accepted"); }
-        catch (InvalidOperationException ex) when(ex.Message.StartsWith("Archive tables")) { }
-        Console.WriteLine("99 source tables, 633 column decisions and position constraints verified.");
+        Console.WriteLine("Risk schema, external identity boundary and position constraints verified.");
     }
 }

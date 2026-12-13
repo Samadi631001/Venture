@@ -17,7 +17,6 @@ public sealed class VentureMergeMapping : IEntityTypeConfiguration<VentureMerge>
             .HasForeignKey(x => new { x.PositionGuid, x.Fkey })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
             .OnDelete(DeleteBehavior.Restrict);
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.CreationDate).HasColumnName("CreationDate").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.LastFlwProcBoxFkey).HasColumnName("lastFlwProcBox_Fkey");
         b.Property(x => x.PositionGuid).IsConcurrencyToken();

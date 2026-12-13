@@ -27,8 +27,6 @@ public class RiskType : AuditableAggregateRootBase<int>, IAggregateRoot
     public Guid PositionGuid { get; private set; }
     public long Revision { get; private set; } = 1;
     public int? LegacyId { get; private set; }
-    public int? LegacyPersonnelId { get; private set; }
-    public void PreservePersonnelReference(int? id) => LegacyPersonnelId = id;
     public bool HasLegacyReferences { get; private set; }
     public void MarkImported(int id, bool referenced)
     {

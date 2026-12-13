@@ -11,10 +11,8 @@ public sealed class RiskHeaderMapping : IEntityTypeConfiguration<RiskHeader>
         b.ToTable("RiskHdr");
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).HasColumnName("RiskHdr_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.PersoneliFkey).HasColumnName("Personeli_Fkey");
         b.Property(x => x.Date).HasColumnName("RiskHdr_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
         b.Property(x => x.No).HasColumnName("RiskHdr_No");
-        b.Property(x => x.TblOfficeFkey).HasColumnName("TblOffice_Fkey");
         b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");
         b.Property(x => x.ProcessDorehHdrFkey).HasColumnName("ProcessDorehHdr_Fkey");
         b.Property(x => x.RiskFormsFkey).HasColumnName("RiskForms_Fkey");

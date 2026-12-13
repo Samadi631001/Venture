@@ -9,11 +9,11 @@ public sealed class TblConvertRisk : IPositionRecord
     public string? Consequence { get; set; }
     public string? RiskActions { get; set; }
     public int? RiskHdrFkey { get; set; }
-    public int? PersoneliFkey { get; set; }
     public string? Comment { get; set; }
     public string? RiskActionsPerior { get; set; }
     public Guid PositionGuid { get; set; }
     public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public Guid? CreatedByUserGuid { get; set; }
 }
