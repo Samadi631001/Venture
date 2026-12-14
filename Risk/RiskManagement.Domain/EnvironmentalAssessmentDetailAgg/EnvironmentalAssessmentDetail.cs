@@ -91,4 +91,5 @@ public class EnvironmentalAssessmentDetail : AuditableAggregateRootBase<int>, IA
     public EnvironmentalActivity? EnvironmentalActivity { get; set; }
     public List<EnvironmentalMeasurement> EnvironmentalMeasurements { get; set; } = [];
     public List<EnvironmentalEffectLink> EnvironmentalEffectLinks { get; set; } = [];
+    public List<VentureControlAgg.VentureControl> VentureControls { get; set; } = [];
 }

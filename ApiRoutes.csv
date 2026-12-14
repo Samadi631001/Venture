@@ -425,3 +425,5 @@ Workflow,GET,/api/Workflow/GetForCombo,Workflow.Read,WorkflowQueryFacade
 Workflow,GET,/api/Workflow/GetForEdit/{guid},Workflow.Read,WorkflowQueryFacade
 Workflow,GET,/api/Workflow/GetList,Workflow.Read,WorkflowQueryFacade
 Workflow,POST,/api/Workflow/MarkRead/{guid},Workflow.Read,WorkflowCommandFacade
+Workflow,GET,/api/Workflow/Status/{kind}/{guid},Workflow.Read,WorkflowQueryFacade
+Workflow,POST,/api/Workflow/Process,Workflow.Write,WorkflowCommandFacade

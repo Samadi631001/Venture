@@ -4593,6 +4593,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DuplicatedId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EnvironmentalAssessmentDetailId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("FormDefinitionId")
                         .HasColumnType("int");
 
@@ -4607,6 +4610,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsRemoved")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("JobHazardId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("datetime2");
@@ -4651,7 +4657,11 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("Guid")
                         .IsUnique();
 
+                    b.HasIndex("PositionGuid", "EnvironmentalAssessmentDetailId");
+
                     b.HasIndex("PositionGuid", "FormDefinitionId");
+
+                    b.HasIndex("PositionGuid", "JobHazardId");
 
                     b.HasIndex("PositionGuid", "LegacyId")
                         .IsUnique()
@@ -5424,8 +5434,19 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(10)")
                         .IsFixedLength();
 
+                    b.Property<string>("Decision")
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
                     b.Property<int?>("DetailId")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("DocumentGuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DocumentKind")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<int?>("FormDefinitionId")
                         .HasColumnType("int");
@@ -5464,6 +5485,9 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ProcessStepId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ProcessVersion")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReceivedDate")
                         .HasMaxLength(10)
                         .IsUnicode(false)
@@ -5488,6 +5512,15 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("SenderPositionGuid")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Stage")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TargetPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Time")
                         .HasMaxLength(8)
                         .IsUnicode(false)
@@ -5507,724 +5540,1280 @@ namespace RiskManagement.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PositionGuid", "ProcessStepId");
 
+                    b.HasIndex("DocumentKind", "DocumentGuid", "Sequence")
+                        .IsUnique()
+                        .HasFilter("[DocumentKind] IS NOT NULL AND [DocumentGuid] IS NOT NULL AND [Sequence] IS NOT NULL");
+
                     b.ToTable("Workflows");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.CompatibilityAgg.Compatibility", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", "VentureColumn")
+                        .WithMany("Compatibilities")
                         .HasForeignKey("PositionGuid", "VentureColumnId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("VentureColumn");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ControlDetailAgg.ControlDetail", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ControlHeaderAgg.ControlHeader", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ControlHeaderAgg.ControlHeader", "ControlHeader")
+                        .WithMany("ControlDetails")
                         .HasForeignKey("PositionGuid", "ControlHeaderId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ControlHeader");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ControlHeaderAgg.ControlHeader", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("ControlHeaders")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("ControlHeaders")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", "RiskDetail")
+                        .WithMany("ControlHeaders")
                         .HasForeignKey("PositionGuid", "RiskDetailId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", "RiskHeader")
+                        .WithMany("ControlHeaders")
                         .HasForeignKey("PositionGuid", "RiskHeaderId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("RiskDetail");
+
+                    b.Navigation("RiskHeader");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.EnvironmentalActivityAgg.EnvironmentalActivity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalActivityAgg.EnvironmentalActivity", "EnvironmentalActivity")
+                        .WithMany("EnvironmentalAssessmentDetails")
                         .HasForeignKey("PositionGuid", "EnvironmentalActivityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentAgg.EnvironmentalAssessment", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentAgg.EnvironmentalAssessment", "EnvironmentalAssessment")
+                        .WithMany("EnvironmentalAssessmentDetails")
                         .HasForeignKey("PositionGuid", "EnvironmentalAssessmentId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalActivity");
+
+                    b.Navigation("EnvironmentalAssessment");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.EnvironmentalEffectLinkAgg.EnvironmentalEffectLink", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", "EnvironmentalAssessmentDetail")
+                        .WithMany("EnvironmentalEffectLinks")
                         .HasForeignKey("PositionGuid", "EnvironmentalAssessmentDetailId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalAssessmentDetail");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.EnvironmentalMeasurementAgg.EnvironmentalMeasurement", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", "EnvironmentalAssessmentDetail")
+                        .WithMany("EnvironmentalMeasurements")
                         .HasForeignKey("PositionGuid", "EnvironmentalAssessmentDetailId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.EnvironmentalParameterAgg.EnvironmentalParameter", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalParameterAgg.EnvironmentalParameter", "EnvironmentalParameter")
+                        .WithMany("EnvironmentalMeasurements")
                         .HasForeignKey("PositionGuid", "EnvironmentalParameterId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalAssessmentDetail");
+
+                    b.Navigation("EnvironmentalParameter");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.EnvironmentalTemplateActivityAgg.EnvironmentalTemplateActivity", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.EnvironmentalActivityAgg.EnvironmentalActivity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalActivityAgg.EnvironmentalActivity", "EnvironmentalActivity")
+                        .WithMany("EnvironmentalTemplateActivities")
                         .HasForeignKey("PositionGuid", "EnvironmentalActivityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.EnvironmentalTemplateUnitAgg.EnvironmentalTemplateUnit", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalTemplateUnitAgg.EnvironmentalTemplateUnit", "EnvironmentalTemplateUnit")
+                        .WithMany("EnvironmentalTemplateActivities")
                         .HasForeignKey("PositionGuid", "EnvironmentalTemplateUnitId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalActivity");
+
+                    b.Navigation("EnvironmentalTemplateUnit");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.EnvironmentalTemplateAspectAgg.EnvironmentalTemplateAspect", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.EnvironmentalTemplateActivityAgg.EnvironmentalTemplateActivity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalTemplateActivityAgg.EnvironmentalTemplateActivity", "EnvironmentalTemplateActivity")
+                        .WithMany("EnvironmentalTemplateAspects")
                         .HasForeignKey("PositionGuid", "EnvironmentalTemplateActivityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalTemplateActivity");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.IdentificationControlCommentAgg.IdentificationControlComment", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", "RiskIdentification")
+                        .WithMany("IdentificationControlComments")
                         .HasForeignKey("PositionGuid", "RiskIdentificationId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskIdentification");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.IdentificationManagementCommentAgg.IdentificationManagementComment", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", "RiskIdentification")
+                        .WithMany("IdentificationManagementComments")
                         .HasForeignKey("PositionGuid", "RiskIdentificationId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskIdentification");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ImportFieldAgg.ImportField", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ImportLayoutAgg.ImportLayout", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ImportLayoutAgg.ImportLayout", "ImportLayout")
+                        .WithMany("ImportFields")
                         .HasForeignKey("PositionGuid", "ImportLayoutId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ImportLayout");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.IntensityAgg.Intensity", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", "VentureColumn")
+                        .WithMany("Intensities")
                         .HasForeignKey("PositionGuid", "VentureColumnId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("VentureColumn");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.JobHazardAgg.JobHazard", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.HazardTypeAgg.HazardType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.HazardTypeAgg.HazardType", "HazardType")
+                        .WithMany("JobHazards")
                         .HasForeignKey("PositionGuid", "HazardTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.JobHazardPeriodAgg.JobHazardPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.JobHazardPeriodAgg.JobHazardPeriod", "JobHazardPeriod")
+                        .WithMany("JobHazards")
                         .HasForeignKey("PositionGuid", "JobHazardPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("JobHazards")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("JobHazards")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("HazardType");
+
+                    b.Navigation("JobHazardPeriod");
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.JobHazardAnalysisAgg.JobHazardAnalysis", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.IntensityAgg.Intensity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.IntensityAgg.Intensity", "Intensity")
+                        .WithMany("JobHazardAnalyses")
                         .HasForeignKey("PositionGuid", "IntensityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.JobHazardAgg.JobHazard", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.JobHazardAgg.JobHazard", "JobHazard")
+                        .WithMany("JobHazardAnalyses")
                         .HasForeignKey("PositionGuid", "JobHazardId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.JobHazardPeriodAgg.JobHazardPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.JobHazardPeriodAgg.JobHazardPeriod", "JobHazardPeriod")
+                        .WithMany("JobHazardAnalyses")
                         .HasForeignKey("PositionGuid", "JobHazardPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", "VentureProbability")
+                        .WithMany("JobHazardAnalyses")
                         .HasForeignKey("PositionGuid", "VentureProbabilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Intensity");
+
+                    b.Navigation("JobHazard");
+
+                    b.Navigation("JobHazardPeriod");
+
+                    b.Navigation("VentureProbability");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.JobHazardFactorAgg.JobHazardFactor", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.JobHazardAgg.JobHazard", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.JobHazardAgg.JobHazard", "JobHazard")
+                        .WithMany("JobHazardFactors")
                         .HasForeignKey("PositionGuid", "JobHazardId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("JobHazard");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", "FormDefinition")
+                        .WithMany("ProcessPeriods")
                         .HasForeignKey("PositionGuid", "FormDefinitionId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("FormDefinition");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", "Consequence")
+                        .WithMany("RiskAnalyses")
                         .HasForeignKey("PositionGuid", "ConsequenceId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", "Probability")
+                        .WithMany("RiskAnalyses")
                         .HasForeignKey("PositionGuid", "ProbabilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("RiskAnalyses")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("RiskAnalyses")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", "RiskRecord")
+                        .WithMany("RiskAnalyses")
                         .HasForeignKey("PositionGuid", "RiskRecordId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Consequence");
+
+                    b.Navigation("Probability");
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("RiskRecord");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskAnalysisLogAgg.RiskAnalysisLog", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", "ConsequenceAfter")
+                        .WithMany("RiskAnalysisLogsByConsequenceAfter")
                         .HasForeignKey("PositionGuid", "ConsequenceAfterId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", "ConsequenceBefore")
+                        .WithMany("RiskAnalysisLogsByConsequenceBefore")
                         .HasForeignKey("PositionGuid", "ConsequenceBeforeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", "ProbabilityBefore")
+                        .WithMany("RiskAnalysisLogs")
                         .HasForeignKey("PositionGuid", "ProbabilityBeforeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("RiskAnalysisLogs")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("RiskAnalysisLogs")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", "RiskAnalysis")
+                        .WithMany("RiskAnalysisLogs")
                         .HasForeignKey("PositionGuid", "RiskAnalysisId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", "RiskRecord")
+                        .WithMany("RiskAnalysisLogs")
                         .HasForeignKey("PositionGuid", "RiskRecordId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ConsequenceAfter");
+
+                    b.Navigation("ConsequenceBefore");
+
+                    b.Navigation("ProbabilityBefore");
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("RiskAnalysis");
+
+                    b.Navigation("RiskRecord");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskControlAgg.RiskControl", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", "RiskAnalysis")
+                        .WithMany("RiskControls")
                         .HasForeignKey("PositionGuid", "RiskAnalysisId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskRecordAgg.RiskRecord", "RiskRecord")
+                        .WithMany("RiskControls")
                         .HasForeignKey("PositionGuid", "RiskRecordId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskAnalysis");
+
+                    b.Navigation("RiskRecord");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskConversionAgg.RiskConversion", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", "RiskHeader")
+                        .WithMany("RiskConversions")
                         .HasForeignKey("PositionGuid", "RiskHeaderId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskHeader");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskDetailAgg.RiskDetail", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", "Consequence")
+                        .WithMany("RiskDetails")
                         .HasForeignKey("PositionGuid", "ConsequenceId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", "Probability")
+                        .WithMany("RiskDetails")
                         .HasForeignKey("PositionGuid", "ProbabilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", "RiskHeader")
+                        .WithMany("RiskDetails")
                         .HasForeignKey("PositionGuid", "RiskHeaderId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskTypeAgg.RiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskTypeAgg.RiskType", "RiskType")
+                        .WithMany("RiskDetails")
                         .HasForeignKey("PositionGuid", "RiskTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Consequence");
+
+                    b.Navigation("Probability");
+
+                    b.Navigation("RiskHeader");
+
+                    b.Navigation("RiskType");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskFormPermissionAgg.RiskFormPermission", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", "RiskAssessmentForm")
+                        .WithMany("RiskFormPermissions")
                         .HasForeignKey("PositionGuid", "RiskAssessmentFormId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskAssessmentForm");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskGradeAgg.RiskGrade", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ConsequenceAgg.Consequence", "Consequence")
+                        .WithMany("RiskGrades")
                         .HasForeignKey("PositionGuid", "ConsequenceId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProbabilityAgg.Probability", "Probability")
+                        .WithMany("RiskGrades")
                         .HasForeignKey("PositionGuid", "ProbabilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskSeverityAgg.RiskSeverity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskSeverityAgg.RiskSeverity", "RiskSeverity")
+                        .WithMany("RiskGrades")
                         .HasForeignKey("PositionGuid", "RiskSeverityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Consequence");
+
+                    b.Navigation("Probability");
+
+                    b.Navigation("RiskSeverity");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("RiskHeaders")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("RiskHeaders")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", "RiskAssessmentForm")
+                        .WithMany("RiskHeaders")
                         .HasForeignKey("PositionGuid", "RiskAssessmentFormId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("RiskAssessmentForm");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", "InternalRiskType")
+                        .WithMany("RiskIdentifications")
                         .HasForeignKey("PositionGuid", "InternalRiskTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", "RiskDetail")
+                        .WithMany("RiskIdentifications")
                         .HasForeignKey("PositionGuid", "RiskDetailId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", "RiskHeader")
+                        .WithMany("RiskIdentifications")
                         .HasForeignKey("PositionGuid", "RiskHeaderId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("InternalRiskType");
+
+                    b.Navigation("RiskDetail");
+
+                    b.Navigation("RiskHeader");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskMitigationActionAgg.RiskMitigationAction", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskDetailAgg.RiskDetail", "RiskDetail")
+                        .WithMany("RiskMitigationActions")
                         .HasForeignKey("PositionGuid", "RiskDetailId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskDetail");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskRecordAgg.RiskRecord", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", "InternalRiskType")
+                        .WithMany("RiskRecords")
                         .HasForeignKey("PositionGuid", "InternalRiskTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", "RiskAssessmentForm")
+                        .WithMany("RiskRecords")
                         .HasForeignKey("PositionGuid", "RiskAssessmentFormId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.RiskTypeAgg.RiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskTypeAgg.RiskType", "RiskType")
+                        .WithMany("RiskRecords")
                         .HasForeignKey("PositionGuid", "RiskTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("InternalRiskType");
+
+                    b.Navigation("RiskAssessmentForm");
+
+                    b.Navigation("RiskType");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.RiskSeverityAgg.RiskSeverity", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ApproachAgg.Approach", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ApproachAgg.Approach", "Approach")
+                        .WithMany("RiskSeverities")
                         .HasForeignKey("PositionGuid", "ApproachId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Approach");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureAgentAgg.VentureAgent", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", "AgentRiskTypeInside")
+                        .WithMany("VentureAgents")
                         .HasForeignKey("PositionGuid", "AgentRiskTypeInsideId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VentureAgents")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AgentRiskTypeInside");
+
+                    b.Navigation("Venture");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureAgg.Venture", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ImpactAgg.Impact", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ImpactAgg.Impact", "Impact")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "ImpactId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", "InternalRiskType")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "InternalRiskTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VenturePeriodAgg.VenturePeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VenturePeriodAgg.VenturePeriod", "Period")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "PeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureResponseAgg.VentureResponse", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureResponseAgg.VentureResponse", "VentureResponse")
+                        .WithMany("Ventures")
                         .HasForeignKey("PositionGuid", "VentureResponseId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Impact");
+
+                    b.Navigation("InternalRiskType");
+
+                    b.Navigation("Period");
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("VentureResponse");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureAnalysisAgg.VentureAnalysis", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.CompatibilityAgg.Compatibility", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.CompatibilityAgg.Compatibility", "Compatibility")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "CompatibilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ComplexityAgg.Complexity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ComplexityAgg.Complexity", "Complexity")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "ComplexityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.DominoEffectAgg.DominoEffect", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.DominoEffectAgg.DominoEffect", "DominoEffect")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "DominoEffectId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.DurationAgg.Duration", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.DurationAgg.Duration", "Duration")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "DurationId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ImpactAgg.Impact", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ImpactAgg.Impact", "Impact")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "ImpactId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ImpactScopeAgg.ImpactScope", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ImpactScopeAgg.ImpactScope", "ImpactScope")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "ImpactScopeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.IntensityAgg.Intensity", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.IntensityAgg.Intensity", "Intensity")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "IntensityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", "ProcessPeriod")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "ProcessPeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.UrgencyAgg.Urgency", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.UrgencyAgg.Urgency", "Urgency")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "UrgencyId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VenturePeriodAgg.VenturePeriod", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VenturePeriodAgg.VenturePeriod", "VenturePeriod")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "VenturePeriodId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", "VentureProbability")
+                        .WithMany("VentureAnalyses")
                         .HasForeignKey("PositionGuid", "VentureProbabilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Compatibility");
+
+                    b.Navigation("Complexity");
+
+                    b.Navigation("DominoEffect");
+
+                    b.Navigation("Duration");
+
+                    b.Navigation("Impact");
+
+                    b.Navigation("ImpactScope");
+
+                    b.Navigation("Intensity");
+
+                    b.Navigation("ProcessPeriod");
+
+                    b.Navigation("ProcessStep");
+
+                    b.Navigation("Urgency");
+
+                    b.Navigation("Venture");
+
+                    b.Navigation("VenturePeriod");
+
+                    b.Navigation("VentureProbability");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureColumnAgg.VentureColumn", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", "FormDefinition")
+                        .WithMany("VentureColumns")
                         .HasForeignKey("PositionGuid", "FormDefinitionId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("FormDefinition");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureControlAgg.VentureControl", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", "EnvironmentalAssessmentDetail")
+                        .WithMany("VentureControls")
+                        .HasForeignKey("PositionGuid", "EnvironmentalAssessmentDetailId")
+                        .HasPrincipalKey("PositionGuid", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", "FormDefinition")
+                        .WithMany("VentureControls")
                         .HasForeignKey("PositionGuid", "FormDefinitionId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureControlStatusAgg.VentureControlStatus", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.JobHazardAgg.JobHazard", "JobHazard")
+                        .WithMany("VentureControls")
+                        .HasForeignKey("PositionGuid", "JobHazardId")
+                        .HasPrincipalKey("PositionGuid", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("RiskManagement.Domain.VentureControlStatusAgg.VentureControlStatus", "VentureControlStatus")
+                        .WithMany("VentureControls")
                         .HasForeignKey("PositionGuid", "VentureControlStatusId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureControlTypeAgg.VentureControlType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureControlTypeAgg.VentureControlType", "VentureControlType")
+                        .WithMany("VentureControls")
                         .HasForeignKey("PositionGuid", "VentureControlTypeId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VentureControls")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("EnvironmentalAssessmentDetail");
+
+                    b.Navigation("FormDefinition");
+
+                    b.Navigation("JobHazard");
+
+                    b.Navigation("Venture");
+
+                    b.Navigation("VentureControlStatus");
+
+                    b.Navigation("VentureControlType");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureMergeAgg.VentureMerge", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "LastProcessStep")
+                        .WithMany("VentureMerges")
                         .HasForeignKey("PositionGuid", "LastProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Related")
+                        .WithMany("VentureMergesByRelated")
                         .HasForeignKey("PositionGuid", "RelatedId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VentureMergesByVenture")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("LastProcessStep");
+
+                    b.Navigation("Related");
+
+                    b.Navigation("Venture");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VenturePositiveFactorAgg.VenturePositiveFactor", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", "PositiveRiskTypeInside")
+                        .WithMany("VenturePositiveFactors")
                         .HasForeignKey("PositionGuid", "PositiveRiskTypeInsideId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VenturePositiveFactors")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("PositiveRiskTypeInside");
+
+                    b.Navigation("Venture");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureColumnAgg.VentureColumn", "VentureColumn")
+                        .WithMany("VentureProbabilities")
                         .HasForeignKey("PositionGuid", "VentureColumnId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("VentureColumn");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureResponsibleUnitAgg.VentureResponsibleUnit", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.VentureResponsibilityAgg.VentureResponsibility", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureResponsibilityAgg.VentureResponsibility", "VentureResponsibility")
+                        .WithMany("VentureResponsibleUnits")
                         .HasForeignKey("PositionGuid", "VentureResponsibilityId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("VentureResponsibility");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.VentureStrategyImpactAgg.VentureStrategyImpact", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.RiskStrategyAgg.RiskStrategy", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.RiskStrategyAgg.RiskStrategy", "RiskStrategy")
+                        .WithMany("VentureStrategyImpacts")
                         .HasForeignKey("PositionGuid", "RiskStrategyId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.StrategyImpactItemAgg.StrategyImpactItem", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.StrategyImpactItemAgg.StrategyImpactItem", "StrategyImpactItem")
+                        .WithMany("VentureStrategyImpacts")
                         .HasForeignKey("PositionGuid", "StrategyImpactItemId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.VentureAgg.Venture", "Venture")
+                        .WithMany("VentureStrategyImpacts")
                         .HasForeignKey("PositionGuid", "VentureId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("RiskStrategy");
+
+                    b.Navigation("StrategyImpactItem");
+
+                    b.Navigation("Venture");
                 });
 
             modelBuilder.Entity("RiskManagement.Domain.WorkflowAgg.Workflow", b =>
                 {
-                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", "FormDefinition")
+                        .WithMany("Workflows")
                         .HasForeignKey("PositionGuid", "FormDefinitionId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", null)
-                        .WithMany()
+                    b.HasOne("RiskManagement.Domain.ProcessStepAgg.ProcessStep", "ProcessStep")
+                        .WithMany("Workflows")
                         .HasForeignKey("PositionGuid", "ProcessStepId")
                         .HasPrincipalKey("PositionGuid", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("FormDefinition");
+
+                    b.Navigation("ProcessStep");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ApproachAgg.Approach", b =>
+                {
+                    b.Navigation("RiskSeverities");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.CompatibilityAgg.Compatibility", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ComplexityAgg.Complexity", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ConsequenceAgg.Consequence", b =>
+                {
+                    b.Navigation("RiskAnalyses");
+
+                    b.Navigation("RiskAnalysisLogsByConsequenceAfter");
+
+                    b.Navigation("RiskAnalysisLogsByConsequenceBefore");
+
+                    b.Navigation("RiskDetails");
+
+                    b.Navigation("RiskGrades");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ControlHeaderAgg.ControlHeader", b =>
+                {
+                    b.Navigation("ControlDetails");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.DominoEffectAgg.DominoEffect", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.DurationAgg.Duration", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalActivityAgg.EnvironmentalActivity", b =>
+                {
+                    b.Navigation("EnvironmentalAssessmentDetails");
+
+                    b.Navigation("EnvironmentalTemplateActivities");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalAssessmentAgg.EnvironmentalAssessment", b =>
+                {
+                    b.Navigation("EnvironmentalAssessmentDetails");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail", b =>
+                {
+                    b.Navigation("EnvironmentalEffectLinks");
+
+                    b.Navigation("EnvironmentalMeasurements");
+
+                    b.Navigation("VentureControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalParameterAgg.EnvironmentalParameter", b =>
+                {
+                    b.Navigation("EnvironmentalMeasurements");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalTemplateActivityAgg.EnvironmentalTemplateActivity", b =>
+                {
+                    b.Navigation("EnvironmentalTemplateAspects");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.EnvironmentalTemplateUnitAgg.EnvironmentalTemplateUnit", b =>
+                {
+                    b.Navigation("EnvironmentalTemplateActivities");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.FormDefinitionAgg.FormDefinition", b =>
+                {
+                    b.Navigation("ProcessPeriods");
+
+                    b.Navigation("VentureColumns");
+
+                    b.Navigation("VentureControls");
+
+                    b.Navigation("Workflows");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.HazardTypeAgg.HazardType", b =>
+                {
+                    b.Navigation("JobHazards");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ImpactAgg.Impact", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+
+                    b.Navigation("Ventures");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ImpactScopeAgg.ImpactScope", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ImportLayoutAgg.ImportLayout", b =>
+                {
+                    b.Navigation("ImportFields");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.IntensityAgg.Intensity", b =>
+                {
+                    b.Navigation("JobHazardAnalyses");
+
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.InternalRiskTypeAgg.InternalRiskType", b =>
+                {
+                    b.Navigation("RiskIdentifications");
+
+                    b.Navigation("RiskRecords");
+
+                    b.Navigation("VentureAgents");
+
+                    b.Navigation("VenturePositiveFactors");
+
+                    b.Navigation("Ventures");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.JobHazardAgg.JobHazard", b =>
+                {
+                    b.Navigation("JobHazardAnalyses");
+
+                    b.Navigation("JobHazardFactors");
+
+                    b.Navigation("VentureControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.JobHazardPeriodAgg.JobHazardPeriod", b =>
+                {
+                    b.Navigation("JobHazardAnalyses");
+
+                    b.Navigation("JobHazards");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ProbabilityAgg.Probability", b =>
+                {
+                    b.Navigation("RiskAnalyses");
+
+                    b.Navigation("RiskAnalysisLogs");
+
+                    b.Navigation("RiskDetails");
+
+                    b.Navigation("RiskGrades");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ProcessPeriodAgg.ProcessPeriod", b =>
+                {
+                    b.Navigation("ControlHeaders");
+
+                    b.Navigation("JobHazards");
+
+                    b.Navigation("RiskAnalyses");
+
+                    b.Navigation("RiskAnalysisLogs");
+
+                    b.Navigation("RiskHeaders");
+
+                    b.Navigation("VentureAnalyses");
+
+                    b.Navigation("Ventures");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.ProcessStepAgg.ProcessStep", b =>
+                {
+                    b.Navigation("ControlHeaders");
+
+                    b.Navigation("JobHazards");
+
+                    b.Navigation("RiskAnalyses");
+
+                    b.Navigation("RiskAnalysisLogs");
+
+                    b.Navigation("RiskHeaders");
+
+                    b.Navigation("VentureAnalyses");
+
+                    b.Navigation("VentureMerges");
+
+                    b.Navigation("Ventures");
+
+                    b.Navigation("Workflows");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis", b =>
+                {
+                    b.Navigation("RiskAnalysisLogs");
+
+                    b.Navigation("RiskControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskAssessmentFormAgg.RiskAssessmentForm", b =>
+                {
+                    b.Navigation("RiskFormPermissions");
+
+                    b.Navigation("RiskHeaders");
+
+                    b.Navigation("RiskRecords");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskDetailAgg.RiskDetail", b =>
+                {
+                    b.Navigation("ControlHeaders");
+
+                    b.Navigation("RiskIdentifications");
+
+                    b.Navigation("RiskMitigationActions");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskHeaderAgg.RiskHeader", b =>
+                {
+                    b.Navigation("ControlHeaders");
+
+                    b.Navigation("RiskConversions");
+
+                    b.Navigation("RiskDetails");
+
+                    b.Navigation("RiskIdentifications");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskIdentificationAgg.RiskIdentification", b =>
+                {
+                    b.Navigation("IdentificationControlComments");
+
+                    b.Navigation("IdentificationManagementComments");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskRecordAgg.RiskRecord", b =>
+                {
+                    b.Navigation("RiskAnalyses");
+
+                    b.Navigation("RiskAnalysisLogs");
+
+                    b.Navigation("RiskControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskSeverityAgg.RiskSeverity", b =>
+                {
+                    b.Navigation("RiskGrades");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskStrategyAgg.RiskStrategy", b =>
+                {
+                    b.Navigation("VentureStrategyImpacts");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.RiskTypeAgg.RiskType", b =>
+                {
+                    b.Navigation("RiskDetails");
+
+                    b.Navigation("RiskRecords");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.StrategyImpactItemAgg.StrategyImpactItem", b =>
+                {
+                    b.Navigation("VentureStrategyImpacts");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.UrgencyAgg.Urgency", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureAgg.Venture", b =>
+                {
+                    b.Navigation("VentureAgents");
+
+                    b.Navigation("VentureAnalyses");
+
+                    b.Navigation("VentureControls");
+
+                    b.Navigation("VentureMergesByRelated");
+
+                    b.Navigation("VentureMergesByVenture");
+
+                    b.Navigation("VenturePositiveFactors");
+
+                    b.Navigation("VentureStrategyImpacts");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureColumnAgg.VentureColumn", b =>
+                {
+                    b.Navigation("Compatibilities");
+
+                    b.Navigation("Intensities");
+
+                    b.Navigation("VentureProbabilities");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureControlStatusAgg.VentureControlStatus", b =>
+                {
+                    b.Navigation("VentureControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureControlTypeAgg.VentureControlType", b =>
+                {
+                    b.Navigation("VentureControls");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VenturePeriodAgg.VenturePeriod", b =>
+                {
+                    b.Navigation("VentureAnalyses");
+
+                    b.Navigation("Ventures");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureProbabilityAgg.VentureProbability", b =>
+                {
+                    b.Navigation("JobHazardAnalyses");
+
+                    b.Navigation("VentureAnalyses");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureResponseAgg.VentureResponse", b =>
+                {
+                    b.Navigation("Ventures");
+                });
+
+            modelBuilder.Entity("RiskManagement.Domain.VentureResponsibilityAgg.VentureResponsibility", b =>
+                {
+                    b.Navigation("VentureResponsibleUnits");
                 });
 #pragma warning restore 612, 618
         }

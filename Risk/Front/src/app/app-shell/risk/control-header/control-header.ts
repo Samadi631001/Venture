@@ -16,7 +16,6 @@ export class ControlHeaderComponent extends RiskPage<ControlHeaderService, Contr
     super(inject(ControlHeaderService), 'ControlHeader', [
       {"key": "date", "label": "تاریخ", "kind": "date", "limit": 10},
       {"key": "projectId", "label": "شناسه پروژه", "kind": "number", "min": -2147483648, "max": 2147483647},
-      {"key": "processStepId", "label": "مراحل فرایند", "kind": "choice", "source": "ProcessStep", "min": -2147483648, "max": 2147483647},
       {"key": "processPeriodId", "label": "دوره‌های فرایند", "kind": "choice", "source": "ProcessPeriod", "min": -2147483648, "max": 2147483647},
       {"key": "number", "label": "شماره", "kind": "number", "min": -2147483648, "max": 2147483647},
       {"key": "riskDetailId", "label": "جزئیات ریسک", "kind": "choice", "source": "RiskDetail", "required": true, "min": -2147483648, "max": 2147483647},

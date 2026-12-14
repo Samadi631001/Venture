@@ -5,6 +5,8 @@ public class VentureControlDetailDto
     public int Id { get; set; }
     public Guid Guid { get; set; }
     public long Revision { get; set; }
+    public int? JobHazardId { get; set; }
+    public int? EnvironmentalAssessmentDetailId { get; set; }
     public int? VentureId { get; set; }
     public string? Description { get; set; }
     public string? Comment { get; set; }

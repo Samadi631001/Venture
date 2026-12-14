@@ -1,0 +1,60 @@
+<dialog #dialog dir="rtl" aria-label="گردش سند" (cancel)="busy() && $event.preventDefault()">
+  <header><strong><i class="fa fa-route ms-2"></i>گردش سند</strong>
+    <button type="button" aria-label="بستن گردش" class="btn-close btn-close-white" [disabled]="busy()" (click)="dialog.close()"></button>
+  </header>
+  <main>
+    @if(busy()){<div class="progress"><div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div></div>}
+    @if(status();as state){
+      <h6>{{state.flow.document.title}}</h6>
+      <p class="stage">{{stages[state.flow.stage]}} · {{position(state.flow.assigned)}}</p>
+      <details><summary>جزئیات سند ({{state.flow.document.details.length}})</summary>
+        @for(line of state.flow.document.details;track $index){<div>{{line}}</div>}
+      </details>
+      <ol>
+        <li>ثبت اولیه</li>
+        @for(log of state.flow.history;track log.sequence){
+          <li><b>{{actions[log.decision]}} · {{stages[log.stage]}}</b> <small dir="ltr">{{log.date}} {{log.time}}</small>
+            <div>{{position(log.sender)}} ← {{position(log.receiver)}}</div>
+            @if(log.targetPeriodId){<div>دوره {{log.targetPeriodId}}</div>}
+            @if(log.comment){<div>{{log.comment}}</div>}
+          </li>
+        }
+      </ol>
+      @if(state.flow.document.blocker && state.flow.stage!==4){<p class="alert alert-warning">{{state.flow.document.blocker}}</p>}
+      @if(state.options.length){
+        <form (ngSubmit)="submit()">
+          <fieldset [disabled]="busy()">
+            <div class="d-flex gap-2 flex-wrap">
+              @for(o of state.options;track o.action){
+                <button type="button" class="btn btn-sm" [class]="selected===o?'btn-primary':'btn-outline-primary'" (click)="choose(o)">{{o.title}}</button>
+              }
+            </div>
+            @if(selected;as op){
+              @if(!op.receiver){
+                <label>سمت گیرنده · {{stages[op.stage]}}
+                  <select name="receiver" class="form-select" [(ngModel)]="receiver">
+                    <option [ngValue]="null">انتخاب سمت</option>
+                    @for(p of candidates;track p.guid){<option [ngValue]="p.guid">{{position(p.guid)}}</option>}
+                  </select>
+                </label>
+              } @else {<p class="mt-3">مقصد · {{position(op.receiver)}}</p>}
+              @if(op.action==='monitor'){
+                <label>دوره پایش جدید<select class="form-select" name="period" [(ngModel)]="period">
+                  <option [ngValue]="null">انتخاب دوره</option>
+                  @for(p of state.flow.document.periods;track p.id){<option [ngValue]="p.id">{{p.title}}</option>}
+                </select></label>
+              }
+              <label>{{op.action==='return'?'علت عودت *':'توضیحات'}}
+                <textarea maxlength="500" rows="2" name="comment" [(ngModel)]="comment" class="form-control"></textarea>
+              </label>
+              <button class="btn btn-success mt-3" [disabled]="!receiver||(op.action==='return'&&!comment.trim())||(op.action==='monitor'&&!period)">
+                {{op.action==='send'?'ارسال به مرحله بعد':op.title}}
+              </button>
+            }
+          </fieldset>
+        </form>
+      } @else if(state.flow.stage!==4&&!state.flow.document.blocker){<p>در این مرحله اقدامی برای سمت شما وجود ندارد.</p>}
+    }
+    @if(error()){<p role="alert" class="alert alert-danger mt-3">{{error()}}</p>}
+  </main>
+</dialog>

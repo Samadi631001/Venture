@@ -6,7 +6,8 @@ public class EditVentureControlDto : ICommand
 {
     public Guid Guid { get; set; }
     public long Revision { get; set; }
-    [Required]
+    public int? JobHazardId { get; set; }
+    public int? EnvironmentalAssessmentDetailId { get; set; }
     public int? VentureId { get; set; }
     [MaxLength(200)]
     public string? Description { get; set; }

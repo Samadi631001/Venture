@@ -14,7 +14,9 @@ import { RiskPage, pageImports } from '../risk-page';
 export class VentureControlComponent extends RiskPage<VentureControlService, VentureControl> {
   constructor() {
     super(inject(VentureControlService), 'VentureControl', [
-      {"key": "ventureId", "label": "ریسک‌های سازمانی", "kind": "choice", "source": "Venture", "required": true, "min": -2147483648, "max": 2147483647},
+      {"key": "jobHazardId", "label": "مخاطره شغلی", "kind": "choice", "source": "JobHazard"},
+      {"key": "environmentalAssessmentDetailId", "label": "جزئیات جنبه و اثر", "kind": "choice", "source": "EnvironmentalAssessmentDetail"},
+      {"key": "ventureId", "label": "ریسک‌های سازمانی", "kind": "choice", "source": "Venture", "min": -2147483648, "max": 2147483647},
       {"key": "description", "label": "شرح", "kind": "text", "limit": 200},
       {"key": "comment", "label": "توضیحات", "kind": "text", "limit": 2000},
       {"key": "ventureControlStatusId", "label": "وضعیت اقدام", "kind": "choice", "source": "VentureControlStatus", "min": -2147483648, "max": 2147483647},

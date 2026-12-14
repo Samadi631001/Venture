@@ -16,9 +16,9 @@ public class EnvironmentalAssessmentCommandHandler(IPositionContext current, IEn
         {
             Date = command.Date?.Trim(),
             Year = command.Year,
-            ProcessLevelId = command.ProcessLevelId,
+            ProcessLevelId = null,
             ProcessType = command.ProcessType,
-            SendType = command.SendType,
+            SendType = null,
             FormNumber = command.FormNumber?.Trim(),
             UnitGuid = command.UnitGuid
         };
@@ -36,9 +36,9 @@ public class EnvironmentalAssessmentCommandHandler(IPositionContext current, IEn
         {
             Date = command.Date?.Trim(),
             Year = command.Year,
-            ProcessLevelId = command.ProcessLevelId,
+            ProcessLevelId = item.ProcessLevelId,
             ProcessType = command.ProcessType,
-            SendType = command.SendType,
+            SendType = item.SendType,
             FormNumber = command.FormNumber?.Trim(),
             UnitGuid = command.UnitGuid
         };

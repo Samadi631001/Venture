@@ -16,7 +16,7 @@ public class RiskHeaderCommandHandler(IPositionContext current, IRiskHeaderRepos
         {
             Date = command.Date?.Trim(),
             Number = command.Number,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = null,
             ProcessPeriodId = command.ProcessPeriodId,
             RiskAssessmentFormId = command.RiskAssessmentFormId,
             ExternalFormHeaderId = command.ExternalFormHeaderId,
@@ -36,7 +36,7 @@ public class RiskHeaderCommandHandler(IPositionContext current, IRiskHeaderRepos
         {
             Date = command.Date?.Trim(),
             Number = command.Number,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = item.ProcessStepId,
             ProcessPeriodId = command.ProcessPeriodId,
             RiskAssessmentFormId = command.RiskAssessmentFormId,
             ExternalFormHeaderId = command.ExternalFormHeaderId,

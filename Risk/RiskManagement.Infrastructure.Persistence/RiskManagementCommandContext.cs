@@ -74,7 +74,7 @@ using RiskManagement.Domain.WorkflowAgg;
 
 namespace RiskManagement.Infrastructure.Persistence;
 
-public sealed class RiskManagementCommandContext(DbContextOptions<RiskManagementCommandContext> options, IPositionContext? position = null) : DbContext(options)
+public sealed partial class RiskManagementCommandContext(DbContextOptions<RiskManagementCommandContext> options, IPositionContext? position = null) : DbContext(options)
 {
     private Guid CurrentPosition => position?.PositionGuid ?? Guid.Empty;
 
@@ -244,11 +244,13 @@ public sealed class RiskManagementCommandContext(DbContextOptions<RiskManagement
 
     private void ValidateScope()
     {
+        GuardWorkflowEdits();
         foreach (var entry in ChangeTracker.Entries().Where(e =>
             e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
             if (entry.Entity is not IPositionRecord record) continue;
             if (CurrentPosition == Guid.Empty) throw new UnauthorizedAccessException();
+            if (transitionWrites.Contains(record)) continue;
             if (entry.State == EntityState.Added)
             {
                 if (record.PositionGuid != Guid.Empty && record.PositionGuid != CurrentPosition)

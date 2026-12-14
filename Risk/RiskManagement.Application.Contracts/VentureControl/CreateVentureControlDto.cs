@@ -4,7 +4,8 @@ namespace RiskManagement.Application.Contracts.VentureControl;
 
 public class CreateVentureControlDto : ICommand
 {
-    [Required]
+    public int? JobHazardId { get; set; }
+    public int? EnvironmentalAssessmentDetailId { get; set; }
     public int? VentureId { get; set; }
     [MaxLength(200)]
     public string? Description { get; set; }

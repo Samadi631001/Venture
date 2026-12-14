@@ -5,8 +5,9 @@ using RiskManagement.Domain.WorkflowAgg;
 using Epc.Application.Query;
 using Microsoft.EntityFrameworkCore;
 namespace RiskManagement.Infrastructure.Query;
-public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionContext current)
-    : IQueryHandlerAsync<Result<List<WorkflowListDto>>>,
+public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionContext current, WorkflowRoutes routes)
+    : IQueryHandlerAsync<Result<WorkflowStatusDto>, WorkflowStatusQuery>,
+      IQueryHandlerAsync<Result<List<WorkflowListDto>>>,
       IQueryHandlerAsync<Result<WorkflowDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<WorkflowComboDto>>>
 {
@@ -15,10 +16,19 @@ public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionC
         Result<List<WorkflowListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
             .Select(x => new WorkflowListDto
             {
+                IsPending = x.DocumentGuid!=null && x.Stage!=4 && x.ReceiverPositionGuid==current.PositionGuid &&
+                    !context.Workflows.IgnoreQueryFilters().Any(w=>w.DocumentKind==x.DocumentKind &&
+                        w.DocumentGuid==x.DocumentGuid && w.Sequence>x.Sequence),
                 Id = x.Id,
                 Guid = x.Guid,
                 Revision = x.Revision,
                 FormDefinitionId = x.FormDefinitionId,
+                DocumentGuid = x.DocumentGuid,
+                DocumentKind = x.DocumentKind,
+                Sequence = x.Sequence,
+                Stage = x.Stage,
+                Decision = x.Decision,
+                TargetPeriodId = x.TargetPeriodId,
                 MasterId = x.MasterId,
                 DetailId = x.DetailId,
                 ProcessStepId = x.ProcessStepId,
@@ -42,6 +52,12 @@ public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionC
                 Guid = x.Guid,
                 Revision = x.Revision,
                 FormDefinitionId = x.FormDefinitionId,
+                DocumentGuid = x.DocumentGuid,
+                DocumentKind = x.DocumentKind,
+                Sequence = x.Sequence,
+                Stage = x.Stage,
+                Decision = x.Decision,
+                TargetPeriodId = x.TargetPeriodId,
                 MasterId = x.MasterId,
                 DetailId = x.DetailId,
                 ProcessStepId = x.ProcessStepId,
@@ -66,4 +82,12 @@ public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionC
                 Guid = x.Guid,
                 Title = x.Id.ToString()
             }).ToListAsync());
+
+    public async Task<Result<WorkflowStatusDto>> Handle(WorkflowStatusQuery query)
+    {
+        var flow = await DocumentFlowReader.Load(context,current,routes,query.Kind,query.Guid);
+        if (flow == null) return Result<WorkflowStatusDto>.Failure(null!, "سند در دسترس این سمت نیست.");
+        var allowed = await current.IsGrantedAsync(["Workflow.Write"]) && await current.IsGrantedAsync([flow.Permission]);
+        return Result<WorkflowStatusDto>.EmptyMessage(new(flow, allowed ? flow.Options(current.PositionGuid) : []));
+    }
 }

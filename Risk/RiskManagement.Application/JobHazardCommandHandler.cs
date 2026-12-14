@@ -20,9 +20,9 @@ public class JobHazardCommandHandler(IPositionContext current, IJobHazardReposit
             FormNumber = command.FormNumber,
             FormDate = command.FormDate?.Trim(),
             ProcessPeriodId = command.ProcessPeriodId,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = null,
             NormalType = command.NormalType,
-            SendType = command.SendType,
+            SendType = null,
             JobHazardPeriodId = command.JobHazardPeriodId,
             UnitGuid = command.UnitGuid
         };
@@ -44,9 +44,9 @@ public class JobHazardCommandHandler(IPositionContext current, IJobHazardReposit
             FormNumber = command.FormNumber,
             FormDate = command.FormDate?.Trim(),
             ProcessPeriodId = command.ProcessPeriodId,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = item.ProcessStepId,
             NormalType = command.NormalType,
-            SendType = command.SendType,
+            SendType = item.SendType,
             JobHazardPeriodId = command.JobHazardPeriodId,
             UnitGuid = command.UnitGuid
         };

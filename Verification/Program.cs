@@ -131,7 +131,7 @@ host.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 host.Services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
 host.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
 host.Services.AddSingleton<IRealtimeBroadcaster, TestBroadcast>();
-host.Services.AddSingleton<IOrganizationDirectory>(new TestOrganization(other));
+host.Services.AddSingleton<IOrganizationDirectory>(new TestOrganization(other,own,unit));
 host.Services.AddControllers(o => { o.Filters.Add<CallerIdentityFilter>(); o.Filters.Add<RealtimeFlushFilter>(); }).AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
 host.Services.AddHttpContextAccessor();
 host.Host.ConfigureContainer<ContainerBuilder>(c=>{

@@ -19,4 +19,8 @@ public class WorkflowQueryFacade(IQueryBusAsync queryBusAsync) : IWorkflowQueryF
     public Task<Result<List<WorkflowComboDto>>> GetForCombo() =>
         queryBusAsync.Dispatch<Result<List<WorkflowComboDto>>>();
 
+
+    [RequirePermission(Permissions.WorkflowRead)]
+    public Task<Result<WorkflowStatusDto>> Status(WorkflowStatusQuery query) =>
+        queryBusAsync.Dispatch<Result<WorkflowStatusDto>, WorkflowStatusQuery>(query);
 }

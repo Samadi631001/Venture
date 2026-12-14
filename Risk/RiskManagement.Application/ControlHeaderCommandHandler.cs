@@ -16,7 +16,7 @@ public class ControlHeaderCommandHandler(IPositionContext current, IControlHeade
         {
             Date = command.Date?.Trim(),
             ProjectId = command.ProjectId,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = null,
             ProcessPeriodId = command.ProcessPeriodId,
             Number = command.Number,
             RiskDetailId = command.RiskDetailId,
@@ -36,7 +36,7 @@ public class ControlHeaderCommandHandler(IPositionContext current, IControlHeade
         {
             Date = command.Date?.Trim(),
             ProjectId = command.ProjectId,
-            ProcessStepId = command.ProcessStepId,
+            ProcessStepId = item.ProcessStepId,
             ProcessPeriodId = command.ProcessPeriodId,
             Number = command.Number,
             RiskDetailId = command.RiskDetailId,

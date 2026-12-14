@@ -4,11 +4,15 @@ using RiskManagement.Domain.VentureControlTypeAgg;
 using RiskManagement.Domain.FormDefinitionAgg;
 namespace RiskManagement.Domain.VentureControlAgg.Service;
 
-public class VentureControlService(IVentureRepository ventureRepository, IVentureControlStatusRepository ventureControlStatusRepository, IVentureControlTypeRepository ventureControlTypeRepository, IFormDefinitionRepository formDefinitionRepository, IUserManagement users) : IVentureControlService
+public class VentureControlService(IVentureRepository ventureRepository,
+    JobHazardAgg.IJobHazardRepository hazards,
+    EnvironmentalAssessmentDetailAgg.IEnvironmentalAssessmentDetailRepository aspects, IVentureControlStatusRepository ventureControlStatusRepository, IVentureControlTypeRepository ventureControlTypeRepository, IFormDefinitionRepository formDefinitionRepository, IUserManagement users) : IVentureControlService
 {
     public async Task<bool> IsValidAsync(VentureControl item)
     {
-        if (item.VentureId is null) return false;
+        if (new[] { item.VentureId, item.JobHazardId, item.EnvironmentalAssessmentDetailId }.Count(x => x.HasValue) != 1) return false;
+        if (item.JobHazardId is int hazard && !await hazards.ExistsAsync(x => x.PositionGuid == item.PositionGuid && x.Id == hazard)) return false;
+        if (item.EnvironmentalAssessmentDetailId is int detail && !await aspects.ExistsAsync(x => x.PositionGuid == item.PositionGuid && x.Id == detail)) return false;
         if (item.Description?.Length > 200) return false;
         if (item.Comment?.Length > 2000) return false;
         if (item.Number?.Length > 20) return false;

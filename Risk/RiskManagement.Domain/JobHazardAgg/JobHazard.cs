@@ -53,4 +53,5 @@ public class JobHazard : AuditableAggregateRootBase<int>, IAggregateRoot, IPosit
     public JobHazardPeriod? JobHazardPeriod { get; set; }
     public List<JobHazardAnalysis> JobHazardAnalyses { get; set; } = [];
     public List<JobHazardFactor> JobHazardFactors { get; set; } = [];
+    public List<VentureControlAgg.VentureControl> VentureControls { get; set; } = [];
 }

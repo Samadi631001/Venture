@@ -6,7 +6,7 @@
       <p><span class="hero-position">{{session.active()?.position}}</span> نمای کلی ریسک‌ها و پیگیری‌ها</p>
     </div>
     <div class="hero-actions">
-      @if(allowed('RiskRecord')&&session.hasAnyPermission('RiskRecord.Write')){<a class="hero-action primary" routerLink="/risk-record" [queryParams]="{new:1}"><i class="fa fa-plus"></i>ثبت ریسک</a>}
+      @if(allowed('RiskHeader')&&session.hasAnyPermission('RiskHeader.Write')){<a class="hero-action primary" routerLink="/risk-header" [queryParams]="{new:1}"><i class="fa fa-plus"></i>ثبت ریسک</a>}
       @if(allowed('RiskGrade')){<a class="hero-action" routerLink="/risk-grade" [queryParams]="{matrix:1}"><i class="fa fa-table-cells"></i>ماتریس ریسک</a>}
       @if(allowed('Workflow')){<a class="hero-action" routerLink="/workflow"><i class="fa fa-inbox"></i>کارتابل</a>}
     </div>

@@ -8,6 +8,9 @@ public class WorkflowMapping : IEntityTypeConfiguration<Workflow>
 {
     public void Configure(EntityTypeBuilder<Workflow> builder)
     {
+        builder.Property(x => x.DocumentKind).HasMaxLength(40);
+        builder.Property(x => x.Decision).HasMaxLength(24);
+        builder.HasIndex(x => new { x.DocumentKind, x.DocumentGuid, x.Sequence }).IsUnique();
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
         builder.Property(x => x.Date).IsUnicode(false).IsFixedLength().HasMaxLength(10);

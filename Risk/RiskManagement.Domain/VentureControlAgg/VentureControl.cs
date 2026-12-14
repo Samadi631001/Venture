@@ -17,6 +17,8 @@ public class VentureControl : AuditableAggregateRootBase<int>, IAggregateRoot, I
 
     public void Edit(Guid creator, VentureControl values)
     {
+        JobHazardId = values.JobHazardId;
+        EnvironmentalAssessmentDetailId = values.EnvironmentalAssessmentDetailId;
         VentureId = values.VentureId;
         Description = values.Description;
         Comment = values.Comment;
@@ -33,6 +35,8 @@ public class VentureControl : AuditableAggregateRootBase<int>, IAggregateRoot, I
         Modified(creator);
     }
 
+    public int? JobHazardId { get; set; }
+    public int? EnvironmentalAssessmentDetailId { get; set; }
     public int? VentureId { get; set; }
     public string? Description { get; set; }
     public string? Comment { get; set; }
@@ -53,4 +57,6 @@ public class VentureControl : AuditableAggregateRootBase<int>, IAggregateRoot, I
     public VentureControlStatus? VentureControlStatus { get; set; }
     public VentureControlType? VentureControlType { get; set; }
     public FormDefinition? FormDefinition { get; set; }
+    public JobHazardAgg.JobHazard? JobHazard { get; set; }
+    public EnvironmentalAssessmentDetailAgg.EnvironmentalAssessmentDetail? EnvironmentalAssessmentDetail { get; set; }
 }

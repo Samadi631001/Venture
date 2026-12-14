@@ -6,4 +6,5 @@ public interface IWorkflowCommandFacade
     Task<Result<Guid>> Create(CreateWorkflowDto command);
 
     Task<Result<bool>> MarkRead(Guid guid, long revision);
+    Task<Result<Guid>> Process(ProcessWorkflowDto command);
 }

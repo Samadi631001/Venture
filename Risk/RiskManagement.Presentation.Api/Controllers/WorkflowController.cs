@@ -34,4 +34,13 @@ public class WorkflowController(IWorkflowCommandFacade commandFacade, IWorkflowQ
     [HttpPost("MarkRead/{guid:guid}")]
     public Task<Result<bool>> MarkRead(Guid guid, long revision) =>
         commandFacade.MarkRead(guid, revision);
+
+    [RequirePermission(Permissions.WorkflowWrite)]
+    [HttpPost("Process")]
+    public Task<Result<Guid>> Process(ProcessWorkflowDto command) => commandFacade.Process(command);
+
+    [RequirePermission(Permissions.WorkflowRead)]
+    [HttpGet("Status/{kind}/{guid:guid}")]
+    public Task<Result<WorkflowStatusDto>> Status(string kind, Guid guid) =>
+        queryFacade.Status(new(kind,guid));
 }

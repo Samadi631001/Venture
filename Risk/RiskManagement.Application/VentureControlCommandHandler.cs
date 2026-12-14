@@ -14,6 +14,8 @@ public class VentureControlCommandHandler(IPositionContext current, IVentureCont
     {
         var item = new VentureControl(current.UserGuid, current.PositionGuid)
         {
+            JobHazardId = command.JobHazardId,
+            EnvironmentalAssessmentDetailId = command.EnvironmentalAssessmentDetailId,
             VentureId = command.VentureId,
             Description = command.Description?.Trim(),
             Comment = command.Comment?.Trim(),
@@ -40,6 +42,8 @@ public class VentureControlCommandHandler(IPositionContext current, IVentureCont
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         var candidate = new VentureControl(current.UserGuid, current.PositionGuid)
         {
+            JobHazardId = command.JobHazardId,
+            EnvironmentalAssessmentDetailId = command.EnvironmentalAssessmentDetailId,
             VentureId = command.VentureId,
             Description = command.Description?.Trim(),
             Comment = command.Comment?.Trim(),

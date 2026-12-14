@@ -8,6 +8,14 @@ public class VentureControlMapping : IEntityTypeConfiguration<VentureControl>
 {
     public void Configure(EntityTypeBuilder<VentureControl> builder)
     {
+        builder.HasOne(x=>x.JobHazard).WithMany(x=>x.VentureControls)
+            .HasForeignKey(x => new { x.PositionGuid, x.JobHazardId })
+            .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x=>x.EnvironmentalAssessmentDetail).WithMany(x=>x.VentureControls)
+            .HasForeignKey(x => new { x.PositionGuid, x.EnvironmentalAssessmentDetailId })
+            .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
+            .OnDelete(DeleteBehavior.NoAction);
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
         builder.Property(x => x.Description).HasMaxLength(200);

@@ -130,6 +130,15 @@ public static class Permissions
     public const string RiskAnalysisRead = "RiskAnalysis.Read";
     public const string RiskAnalysisWrite = "RiskAnalysis.Write";
     public const string RiskAnalysisDelete = "RiskAnalysis.Delete";
+    public const string WorkflowSupervisor = "Workflow.Supervisor";
+    public const string WorkflowLiaison = "Workflow.Liaison";
+    public const string WorkflowSecretary = "Workflow.Secretary";
+    public const string WorkflowCommittee = "Workflow.Committee";
+    public const string WorkflowReview = "Workflow.Review";
+    public const string WorkflowEnvironment = "Workflow.Environment";
+    public const string WorkflowSafety = "Workflow.Safety";
+    public const string WorkflowStartAsLiaison = "Workflow.StartAsLiaison";
+    public const string WorkflowStartAsSecretary = "Workflow.StartAsSecretary";
     public const string WorkflowRead = "Workflow.Read";
     public const string WorkflowWrite = "Workflow.Write";
     public const string HazardTypeRead = "HazardType.Read";
@@ -342,6 +351,15 @@ public static class Permissions
         RiskAnalysisRead,
         RiskAnalysisWrite,
         RiskAnalysisDelete,
+        WorkflowSupervisor,
+        WorkflowLiaison,
+        WorkflowSecretary,
+        WorkflowCommittee,
+        WorkflowReview,
+        WorkflowEnvironment,
+        WorkflowSafety,
+        WorkflowStartAsSecretary,
+        WorkflowStartAsLiaison,
         WorkflowRead,
         WorkflowWrite,
         HazardTypeRead,

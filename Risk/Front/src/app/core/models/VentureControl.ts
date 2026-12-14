@@ -2,6 +2,8 @@ export interface VentureControl {
   id: number;
   guid: string;
   revision: number;
+  jobHazardId: number | null;
+  environmentalAssessmentDetailId: number | null;
   ventureId: number | null;
   description: string | null;
   comment: string | null;

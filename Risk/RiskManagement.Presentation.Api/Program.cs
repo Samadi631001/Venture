@@ -85,7 +85,8 @@ builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 {
     container.RegisterModule<EpcModule>();
-    container.RegisterModule(new RiskManagementModule(connection));
+    container.RegisterModule(new RiskManagementModule(connection,
+        builder.Configuration.GetSection("WorkflowRoutes").Get<RiskManagement.Domain.WorkflowAgg.WorkflowRoute[]>()));
 });
 var app = builder.Build();
 ServiceLocator.SetCurrent(new RequestScopedServiceLocator(

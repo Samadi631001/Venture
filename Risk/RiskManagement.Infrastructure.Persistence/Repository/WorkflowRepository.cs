@@ -7,7 +7,20 @@ namespace RiskManagement.Infrastructure.Persistence.Repository;
 public class WorkflowRepository : BaseRepository<int, Workflow>, IWorkflowRepository
 {
     private readonly DbContext commandContext;
-    public WorkflowRepository(DbContext context) : base(context) => commandContext = context;
+    private readonly IPositionContext current;
+    private readonly WorkflowRoutes routes;
+    public WorkflowRepository(DbContext context, IPositionContext current, WorkflowRoutes routes) : base(context)
+    {
+        commandContext = context;
+        this.current = current;
+        this.routes = routes;
+    }
+
+    public Task<DocumentFlow> GetFlowAsync(string kind, Guid guid) =>
+        DocumentFlowReader.Load(commandContext,current,routes,kind,guid);
+
+    public Task<bool> PrepareStepAsync(DocumentFlow flow, Workflow step) =>
+        ((RiskManagementCommandContext)commandContext).PrepareStepAsync(flow,step);
 
     // Receiver may acknowledge only its own incoming row, without editing sender data.
     public async Task<bool> MarkReadAsync(Guid guid, long revision, Guid receiver, string date, string time)

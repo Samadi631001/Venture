@@ -1,6 +1,8 @@
+import {WorkflowActionComponent} from './workflow/workflow-action';
+import {stages} from '../../core/models/WorkflowStatus';
 import {Directive, inject, signal, computed} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute,RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ServiceBase} from '../../services/framework-services/service.base';
 import {HttpService} from '../../services/framework-services/http.service';
@@ -16,16 +18,34 @@ import {MatrixCell} from '../../core/models/MatrixCell';
 import {menu,normalize} from '../menu';
 import {InboxService} from '../../services/inbox.service';
 
-export const pageImports=[FormsModule,ReactiveFormsModule,ModalComponent,LabelButtonComponent,
+export const pageImports=[WorkflowActionComponent,RouterLink,FormsModule,ReactiveFormsModule,ModalComponent,LabelButtonComponent,
   IconButtonComponent,CustomInputComponent] as const;
 interface Field {
   key:string; label:string; kind:'text'|'number'|'decimal'|'unit'|'position'|'choice'|'boolean'|'date';
   required?:boolean; readonly?:boolean; min?:number; max?:number; limit?:number; source?:string;
 }
-interface Row {guid:string; revision:number; id:number; receiverPositionGuid?:string; isRead?:boolean|null}
+interface Row {isPending?:boolean;stage?:number;documentKind?:string;documentGuid?:string;guid:string; revision:number; id:number; receiverPositionGuid?:string; isRead?:boolean|null}
 interface Option {id?:number; guid:string; title:string; unitTitle?:string}
 @Directive()
 export abstract class RiskPage<S extends ServiceBase,R extends Row> extends ModalFormBaseComponent<S,R> {
+  readonly stages=stages;
+  readonly hasFlow:boolean;
+  readonly pending=computed(()=>this.records().filter(r=>r.isPending).length);
+  readonly children:Record<string,{name:string;field:string;label:string}[]>={
+    RiskHeader:[{name:'RiskDetail',field:'riskHeaderId',label:'عامل ریسک'},{name:'RiskIdentification',field:'riskHeaderId',label:'شناسنامه'}],
+    ControlHeader:[{name:'ControlDetail',field:'controlHeaderId',label:'فعالیت'}],
+    Venture:[{name:'VentureAnalysis',field:'ventureId',label:'تحلیل'},{name:'VentureControl',field:'ventureId',label:'اقدام کنترلی'}],
+    JobHazard:[{name:'JobHazardFactor',field:'jobHazardId',label:'عامل'},{name:'JobHazardAnalysis',field:'jobHazardId',label:'تحلیل'},{name:'VentureControl',field:'jobHazardId',label:'اقدام کنترلی'}],
+    EnvironmentalAssessment:[{name:'EnvironmentalAssessmentDetail',field:'environmentalAssessmentId',label:'جنبه و اثر'}],
+    EnvironmentalAssessmentDetail:[{name:'VentureControl',field:'environmentalAssessmentDetailId',label:'اقدام کنترلی'}]
+  };
+  childPath(name:string){return '/'+menu.find(x=>x.name===name)!.path;}
+  flowTitle(kind?:string){return menu.find(x=>x.name===kind)?.title??'ارجاع';}
+  flowChanged(){
+    this.refreshList();
+    this.inbox.refresh();
+    this.toastService.success('اقدام ثبت شد.');
+  }
   readonly session=inject(SessionStore);
   readonly inbox=inject(InboxService);
   private api=inject(HttpService);
@@ -48,19 +68,21 @@ export abstract class RiskPage<S extends ServiceBase,R extends Row> extends Moda
     const text=normalize(this.filter());
     const {key,dir}=this.sort();
     return this.selectedRows().filter(r=>{
+      if(this.tab()==='pending'&&!r.isPending)return false;
       if(this.tab()==='in'&&!this.incoming(r))return false;
       if(this.tab()==='unread'&&(!this.incoming(r)||r.isRead))return false;
       if(this.tab()==='out'&&this.value(r,'senderPositionGuid')!==this.session.active()?.positionGuid)return false;
-      return !text||normalize([r.id,...this.fields.map(f=>this.display(r,f))].join(' ')).includes(text);
+      return !text||normalize([r.id,r.stage?stages[r.stage]:'',r.documentKind?this.flowTitle(r.documentKind):'',...this.fields.map(f=>this.display(r,f))].join(' ')).includes(text);
     }).sort((a,b)=>dir*String(this.value(a,key)??'').localeCompare(String(this.value(b,key)??''),'fa',{numeric:true}));
   });
   readonly last=computed(()=>Math.max(0,Math.ceil(this.filtered().length/this.perPage)-1));
   readonly current=computed(()=>Math.min(this.page(),this.last()));
-  readonly visible=computed(()=>this.filtered().slice(this.current()*this.perPage,(this.current()+1)*this.perPage));
+  readonly visible=computed<(R & Row)[]>(()=>this.filtered().slice(this.current()*this.perPage,(this.current()+1)*this.perPage));
   readonly probabilities=computed(()=>[...new Map(this.matrix().map(c=>[c.probabilityGuid,c.probability])).entries()]);
   readonly consequences=computed(()=>[...new Map(this.matrix().map(c=>[c.consequenceGuid,c.consequence])).entries()]);
   constructor(service:S, readonly name:string, readonly fields:Field[]){
     super();
+    this.hasFlow=['RiskHeader','ControlHeader','JobHazard','EnvironmentalAssessment','Venture'].includes(name);
     this.service=service;
     this.info=menu.find(x=>x.name===name)!;
     this.editable=fields.filter(f=>!f.readonly);
@@ -78,6 +100,11 @@ export abstract class RiskPage<S extends ServiceBase,R extends Row> extends Moda
       group.addControl(f.key,fb.control(null,rules));
     }
     this.form.set(group);
+    const {parent,field}=this.route.snapshot.queryParams;
+    if(Number.isSafeInteger(Number(parent)) && Number(parent)>0 &&
+        Object.values(this.children).flat().some(c=>c.name===name&&c.field===field)){
+      this.afterReset.subscribe(()=>group.get(field)?.setValue(Number(parent)));
+    }
     this.modalConfig.update(c=>({...c,size:fields.length>4?'large':'medium',modalTitle:this.info.title,
       submitButtonLabel:name==='Workflow'?'ارسال':'ذخیره',dualSave:name!=='Workflow'}));
     this.afterFormSubmit.subscribe(()=>this.changed());
@@ -153,6 +180,10 @@ export abstract class RiskPage<S extends ServiceBase,R extends Row> extends Moda
   }
   override submit(action:string){
     const form=this.form()!;
+    if(this.name==='VentureControl' && ['ventureId','jobHazardId','environmentalAssessmentDetailId'].filter(k=>form.value[k]).length!==1){
+      this.toastService.error('فقط یکی از سه مقصد ریسک سازمانی، مخاطره شغلی یا جزئیات جنبه را انتخاب کنید.');
+      return;
+    }
     for(const f of this.editable){
       const control=form.get(f.key)!;
       if(f.kind==='date'&&control.value)control.setValue(normalize(control.value).replace(/-/g,'/'));

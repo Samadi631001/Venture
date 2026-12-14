@@ -2,6 +2,7 @@ namespace RiskManagement.Infrastructure.Query.Contracts.RiskHeader;
 
 public class RiskHeaderListDto
 {
+    public int Stage { get; set; }
     public int Id { get; set; }
     public Guid Guid { get; set; }
     public long Revision { get; set; }

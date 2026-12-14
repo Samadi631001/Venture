@@ -2,6 +2,7 @@ namespace RiskManagement.Infrastructure.Query.Contracts.JobHazard;
 
 public class JobHazardListDto
 {
+    public int Stage { get; set; }
     public int Id { get; set; }
     public Guid Guid { get; set; }
     public long Revision { get; set; }

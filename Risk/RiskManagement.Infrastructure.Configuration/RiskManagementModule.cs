@@ -84,10 +84,11 @@ using RiskManagement.Presentation.Facade.Contracts.Consequence;
 using RiskManagement.Presentation.Facade.Contracts.Security;
 namespace RiskManagement.Infrastructure.Configuration;
 
-public sealed class RiskManagementModule(string connectionString) : Module
+public sealed class RiskManagementModule(string connectionString, Domain.WorkflowAgg.WorkflowRoute[]? routes = null) : Module
 {
     protected override void Load(ContainerBuilder builder)
     {
+        builder.RegisterInstance(new Domain.WorkflowAgg.WorkflowRoutes(routes ?? []));
         builder.RegisterType<ActingIdentityResolver>().InstancePerLifetimeScope();
         builder.RegisterType<PositionContext>().AsSelf().As<IPositionContext>().As<IFacadePermissionGuard>().InstancePerLifetimeScope();
         var repositoryAssembly = typeof(RiskTypeRepository).Assembly;

@@ -1,3 +1,4 @@
+using RiskManagement.Domain.WorkflowAgg;
 using RiskManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -45,7 +46,7 @@ internal static class SchemaChecks
                 if(!entities.TryGetValue(table,out var entity) || entity.FindPrimaryKey()?.Properties.Single().Name != "Id")
                     throw new Exception("Missing table or primary key: "+table);
             var relationships = entities.Values.SelectMany(e => e.GetForeignKeys()).ToArray();
-            if (relationships.Length != 100 || relationships.Any(f => f.DependentToPrincipal == null ||
+            if (relationships.Length != 102 || relationships.Any(f => f.DependentToPrincipal == null ||
                 f.PrincipalToDependent == null || f.DeleteBehavior != DeleteBehavior.NoAction))
                 throw new Exception("Relationship mapping changed");
             foreach (var name in list.Values)
@@ -70,6 +71,14 @@ internal static class SchemaChecks
             }
         }
 
+        var versions=new WorkflowRoutes([
+            new(2,"Venture",a.PositionGuid,false,[1,5,3,6,9,4]),
+            new(3,"Venture",a.PositionGuid,true,[1,5,3,6,11,9,4])]);
+        if (versions.Resolve("Venture",a.PositionGuid,null)?.Version!=3 ||
+            versions.Resolve("Venture",a.PositionGuid,2)?.Version!=2 ||
+            versions.Resolve("Venture",b.PositionGuid,2)!=null ||
+            versions.Resolve("Venture",b.PositionGuid,null)?.Version!=1)
+            throw new Exception("Invalid version selection");
         var header = new RiskHeader(a.UserGuid, a.PositionGuid) { PositionGuid = a.PositionGuid, Number = 100 };
         db.Add(header);
         await db.SaveChangesAsync();

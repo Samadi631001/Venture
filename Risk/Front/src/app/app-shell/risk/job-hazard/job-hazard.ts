@@ -20,9 +20,7 @@ export class JobHazardComponent extends RiskPage<JobHazardService, JobHazard> {
       {"key": "formNumber", "label": "شماره فرم", "kind": "number", "min": -2147483648, "max": 2147483647},
       {"key": "formDate", "label": "تاریخ فرم", "kind": "date", "limit": 10},
       {"key": "processPeriodId", "label": "دوره‌های فرایند", "kind": "choice", "source": "ProcessPeriod", "min": -2147483648, "max": 2147483647},
-      {"key": "processStepId", "label": "مراحل فرایند", "kind": "choice", "source": "ProcessStep", "min": -2147483648, "max": 2147483647},
       {"key": "normalType", "label": "نوع شرایط", "kind": "number", "min": -32768, "max": 32767},
-      {"key": "sendType", "label": "نوع ارجاع", "kind": "number", "min": -32768, "max": 32767},
       {"key": "jobHazardPeriodId", "label": "دوره ایمنی شغلی", "kind": "choice", "source": "JobHazardPeriod", "min": -2147483648, "max": 2147483647},
       {"key": "unitGuid", "label": "واحد سازمانی", "kind": "unit"}
     ]);

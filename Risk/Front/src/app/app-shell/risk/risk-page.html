@@ -34,7 +34,7 @@
         <input class="form-control" type="search" aria-label="جست‌وجوی فهرست" placeholder="جست‌وجو در فهرست…" [ngModel]="filter()" (ngModelChange)="search($event)">
         @if(name==='Workflow'){
           <select aria-label="نوع ارجاع" class="form-select" [ngModel]="tab()" (ngModelChange)="tab.set($event);page.set(0)">
-            <option value="all">همه ارجاعات</option><option value="unread">خوانده‌نشده</option><option value="in">دریافتی</option><option value="out">ارسالی</option>
+            <option value="all">همه ارجاعات</option><option value="pending">در انتظار اقدام ({{pending()}})</option><option value="unread">خوانده‌نشده</option><option value="in">دریافتی</option><option value="out">ارسالی</option>
           </select>
         }
         <span>{{filtered().length}} مورد</span>
@@ -46,18 +46,38 @@
         <div class="table-responsive"><table class="table table-bordered table-hover align-middle">
           <thead class="table-info"><tr><th><button (click)="order('id')">شناسه</button></th>
             @for(f of columns;track f.key){<th><button (click)="order(f.key)">{{f.label}} <i class="fa fa-sort"></i></button></th>}
-            @if(!fields.length){<th>سمت مسئول</th>}<th>عملیات</th>
+            @if(!fields.length){<th>سمت مسئول</th>}@if(hasFlow||name==='Workflow'){<th>مرحله گردش</th>}<th>عملیات</th>
           </tr></thead>
           <tbody>@for(item of visible();track item.guid){
             <tr [class.unread]="name==='Workflow'&&incoming(item)&&!value(item,'isRead')">
               <td>{{item.id}}</td>
               @for(f of columns;track f.key){<td><div class="cell" [title]="display(item,f)">{{display(item,f)}}</div></td>}
               @if(!fields.length){<td>{{session.active()?.position}}</td>}
+              @if(hasFlow||name==='Workflow'){
+                <td>
+                  @if(item.isPending){<span class="badge text-bg-primary">در انتظار اقدام</span>}
+                  @if(item.documentKind){<div>{{flowTitle(item.documentKind)}} · {{value(item,'masterId')}}</div>}
+                  <span class="badge rounded-pill" [class]="item.stage===4?'text-bg-success':'text-bg-light'">{{stages[item.stage||0]||'ارجاع مستقیم'}}</span>
+                </td>
+              }
               <td><div class="d-flex gap-1">
+                @if((hasFlow||item.documentGuid)&&session.hasAnyPermission('Workflow.Read')){
+                  <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" (click)="flow.open(item.documentKind||name,item.documentGuid||item.guid)">
+                    <i class="fa fa-route"></i> {{hasFlow&&item.stage===1?'ارسال به مرحله بعد':'گردش سند'}}
+                  </button>
+                }
+                @if(!hasFlow||item.stage===1){
+                  @for(child of children[name]||[];track child.name){
+                    @if(session.hasAnyPermission(child.name+'.Read')&&session.hasAnyPermission(child.name+'.Write')){
+                      <a class="btn btn-sm btn-outline-secondary text-nowrap" [routerLink]="childPath(child.name)"
+                         [queryParams]="{new:1,field:child.field,parent:item.id}">+ {{child.label}}</a>
+                    }
+                  }
+                }
                 <app-icon-button label="مشاهده" icon="eye" variant="primary" [outline]="true" (clicked)="inspect(item.guid)"/>
                 @if(name==='Workflow'){
                   @if(incoming(item)&&!value(item,'isRead')){<app-icon-button label="ثبت دریافت" icon="check-double" variant="success" (clicked)="read(item)"/>}
-                } @else if(name!=='RiskAnalysisLog'){
+                } @else if(name!=='RiskAnalysisLog'&&(!hasFlow||item.stage===1)){
                   @if(fields.length){<app-icon-button label="ویرایش" icon="edit" variant="primary" [permission]="name+'.Write'" (clicked)="openOpsModal(item.guid)"/>}
                   <app-icon-button label="حذف" icon="trash" variant="danger" [permission]="name+'.Delete'" (clicked)="delete(item.guid+'?revision='+item.revision)"/>
                 }
@@ -80,6 +100,7 @@
 <app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
   @if(form();as group){
     <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if(name==='VentureControl'){<p class="text-primary">فقط یکی از سه مقصد زیر را انتخاب کنید.</p>}
       @if(failed().length){<p class="text-danger">بعضی فهرست‌ها در دسترس این سمت نیستند یا دریافت نشدند. <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button></p>}
       @for(f of editable;track f.key){
         <div [class]="editable.length===1||(f.limit||0)>200?'col-12':'col-md-6'">
@@ -106,3 +127,5 @@
     </form>
   }
 </app-modal>
+
+<app-workflow-action #flow (changed)="flowChanged()"/>

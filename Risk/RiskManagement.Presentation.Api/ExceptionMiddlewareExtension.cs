@@ -22,6 +22,7 @@ public static class ExceptionMiddlewareExtension
 
                 switch (error)
                 {
+                    case RiskManagement.Domain.WorkflowAgg.WorkflowLockedException:
                     case BusinessException:
                         // ✅ قبلاً error.ToString() (همراه Stack Trace) برای کاربر ارسال می‌شد
                         context.Response.StatusCode = UserControlledErrorCode;
