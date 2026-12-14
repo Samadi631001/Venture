@@ -17,6 +17,6 @@ public class ComplexityCommandFacade(IResponsiveCommandBusAsync responsiveComman
 
     [RequirePermission(Permissions.ComplexityDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteComplexityDto, Result<bool>>(new DeleteComplexityDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteComplexityDto, Result<bool>>(new DeleteComplexityDto { Guid = guid, Revision = revision });
 
 }

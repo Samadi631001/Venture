@@ -13,24 +13,24 @@ public static class Permissions
     public const string FormDefinitionRead = "FormDefinition.Read";
     public const string FormDefinitionWrite = "FormDefinition.Write";
     public const string FormDefinitionDelete = "FormDefinition.Delete";
-    public const string ProcessDorehHdrRead = "ProcessDorehHdr.Read";
-    public const string ProcessDorehHdrWrite = "ProcessDorehHdr.Write";
-    public const string ProcessDorehHdrDelete = "ProcessDorehHdr.Delete";
-    public const string FlwProcessBoxRead = "FlwProcessBox.Read";
-    public const string FlwProcessBoxWrite = "FlwProcessBox.Write";
-    public const string FlwProcessBoxDelete = "FlwProcessBox.Delete";
-    public const string EnvFeatureAndEffectsDtlRead = "EnvFeatureAndEffectsDtl.Read";
-    public const string EnvFeatureAndEffectsDtlWrite = "EnvFeatureAndEffectsDtl.Write";
-    public const string EnvFeatureAndEffectsDtlDelete = "EnvFeatureAndEffectsDtl.Delete";
-    public const string ParameterFeatureEffectsRead = "ParameterFeatureEffects.Read";
-    public const string ParameterFeatureEffectsWrite = "ParameterFeatureEffects.Write";
-    public const string ParameterFeatureEffectsDelete = "ParameterFeatureEffects.Delete";
-    public const string EnvActivityRead = "EnvActivity.Read";
-    public const string EnvActivityWrite = "EnvActivity.Write";
-    public const string EnvActivityDelete = "EnvActivity.Delete";
-    public const string QFeatureEffectsRead = "QFeatureEffects.Read";
-    public const string QFeatureEffectsWrite = "QFeatureEffects.Write";
-    public const string QFeatureEffectsDelete = "QFeatureEffects.Delete";
+    public const string ProcessPeriodRead = "ProcessPeriod.Read";
+    public const string ProcessPeriodWrite = "ProcessPeriod.Write";
+    public const string ProcessPeriodDelete = "ProcessPeriod.Delete";
+    public const string ProcessStepRead = "ProcessStep.Read";
+    public const string ProcessStepWrite = "ProcessStep.Write";
+    public const string ProcessStepDelete = "ProcessStep.Delete";
+    public const string EnvironmentalAssessmentDetailRead = "EnvironmentalAssessmentDetail.Read";
+    public const string EnvironmentalAssessmentDetailWrite = "EnvironmentalAssessmentDetail.Write";
+    public const string EnvironmentalAssessmentDetailDelete = "EnvironmentalAssessmentDetail.Delete";
+    public const string EnvironmentalParameterRead = "EnvironmentalParameter.Read";
+    public const string EnvironmentalParameterWrite = "EnvironmentalParameter.Write";
+    public const string EnvironmentalParameterDelete = "EnvironmentalParameter.Delete";
+    public const string EnvironmentalActivityRead = "EnvironmentalActivity.Read";
+    public const string EnvironmentalActivityWrite = "EnvironmentalActivity.Write";
+    public const string EnvironmentalActivityDelete = "EnvironmentalActivity.Delete";
+    public const string EnvironmentalMeasurementRead = "EnvironmentalMeasurement.Read";
+    public const string EnvironmentalMeasurementWrite = "EnvironmentalMeasurement.Write";
+    public const string EnvironmentalMeasurementDelete = "EnvironmentalMeasurement.Delete";
     public const string ImpactRead = "Impact.Read";
     public const string ImpactWrite = "Impact.Write";
     public const string ImpactDelete = "Impact.Delete";
@@ -40,12 +40,12 @@ public static class Permissions
     public const string VentureProbabilityRead = "VentureProbability.Read";
     public const string VentureProbabilityWrite = "VentureProbability.Write";
     public const string VentureProbabilityDelete = "VentureProbability.Delete";
-    public const string ImediacyRead = "Imediacy.Read";
-    public const string ImediacyWrite = "Imediacy.Write";
-    public const string ImediacyDelete = "Imediacy.Delete";
-    public const string DuranceRead = "Durance.Read";
-    public const string DuranceWrite = "Durance.Write";
-    public const string DuranceDelete = "Durance.Delete";
+    public const string UrgencyRead = "Urgency.Read";
+    public const string UrgencyWrite = "Urgency.Write";
+    public const string UrgencyDelete = "Urgency.Delete";
+    public const string DurationRead = "Duration.Read";
+    public const string DurationWrite = "Duration.Write";
+    public const string DurationDelete = "Duration.Delete";
     public const string IntensityRead = "Intensity.Read";
     public const string IntensityWrite = "Intensity.Write";
     public const string IntensityDelete = "Intensity.Delete";
@@ -55,75 +55,75 @@ public static class Permissions
     public const string ComplexityRead = "Complexity.Read";
     public const string ComplexityWrite = "Complexity.Write";
     public const string ComplexityDelete = "Complexity.Delete";
-    public const string DominoAffectRead = "DominoAffect.Read";
-    public const string DominoAffectWrite = "DominoAffect.Write";
-    public const string DominoAffectDelete = "DominoAffect.Delete";
+    public const string DominoEffectRead = "DominoEffect.Read";
+    public const string DominoEffectWrite = "DominoEffect.Write";
+    public const string DominoEffectDelete = "DominoEffect.Delete";
     public const string VenturePeriodRead = "VenturePeriod.Read";
     public const string VenturePeriodWrite = "VenturePeriod.Write";
     public const string VenturePeriodDelete = "VenturePeriod.Delete";
-    public const string VentureColumnNameRead = "VentureColumnName.Read";
-    public const string VentureColumnNameWrite = "VentureColumnName.Write";
-    public const string VentureColumnNameDelete = "VentureColumnName.Delete";
-    public const string AffectDomainRead = "AffectDomain.Read";
-    public const string AffectDomainWrite = "AffectDomain.Write";
-    public const string AffectDomainDelete = "AffectDomain.Delete";
+    public const string VentureColumnRead = "VentureColumn.Read";
+    public const string VentureColumnWrite = "VentureColumn.Write";
+    public const string VentureColumnDelete = "VentureColumn.Delete";
+    public const string ImpactScopeRead = "ImpactScope.Read";
+    public const string ImpactScopeWrite = "ImpactScope.Write";
+    public const string ImpactScopeDelete = "ImpactScope.Delete";
     public const string VentureRead = "Venture.Read";
     public const string VentureWrite = "Venture.Write";
     public const string VentureDelete = "Venture.Delete";
     public const string VentureRelationRead = "VentureRelation.Read";
     public const string VentureRelationWrite = "VentureRelation.Write";
     public const string VentureRelationDelete = "VentureRelation.Delete";
-    public const string VentureControliRead = "VentureControli.Read";
-    public const string VentureControliWrite = "VentureControli.Write";
-    public const string VentureControliDelete = "VentureControli.Delete";
-    public const string VentureControliStateRead = "VentureControliState.Read";
-    public const string VentureControliStateWrite = "VentureControliState.Write";
-    public const string VentureControliStateDelete = "VentureControliState.Delete";
-    public const string VentureControliTypeRead = "VentureControliType.Read";
-    public const string VentureControliTypeWrite = "VentureControliType.Write";
-    public const string VentureControliTypeDelete = "VentureControliType.Delete";
-    public const string RelationPersVentureRead = "RelationPersVenture.Read";
-    public const string RelationPersVentureWrite = "RelationPersVenture.Write";
-    public const string RelationPersVentureDelete = "RelationPersVenture.Delete";
-    public const string RelationOfficeVentureRead = "RelationOfficeVenture.Read";
-    public const string RelationOfficeVentureWrite = "RelationOfficeVenture.Write";
-    public const string RelationOfficeVentureDelete = "RelationOfficeVenture.Delete";
-    public const string RiskTypeInsideRead = "RiskTypeInside.Read";
-    public const string RiskTypeInsideWrite = "RiskTypeInside.Write";
-    public const string RiskTypeInsideDelete = "RiskTypeInside.Delete";
+    public const string VentureControlRead = "VentureControl.Read";
+    public const string VentureControlWrite = "VentureControl.Write";
+    public const string VentureControlDelete = "VentureControl.Delete";
+    public const string VentureControlStatusRead = "VentureControlStatus.Read";
+    public const string VentureControlStatusWrite = "VentureControlStatus.Write";
+    public const string VentureControlStatusDelete = "VentureControlStatus.Delete";
+    public const string VentureControlTypeRead = "VentureControlType.Read";
+    public const string VentureControlTypeWrite = "VentureControlType.Write";
+    public const string VentureControlTypeDelete = "VentureControlType.Delete";
+    public const string VentureResponsibilityRead = "VentureResponsibility.Read";
+    public const string VentureResponsibilityWrite = "VentureResponsibility.Write";
+    public const string VentureResponsibilityDelete = "VentureResponsibility.Delete";
+    public const string VentureResponsibleUnitRead = "VentureResponsibleUnit.Read";
+    public const string VentureResponsibleUnitWrite = "VentureResponsibleUnit.Write";
+    public const string VentureResponsibleUnitDelete = "VentureResponsibleUnit.Delete";
+    public const string InternalRiskTypeRead = "InternalRiskType.Read";
+    public const string InternalRiskTypeWrite = "InternalRiskType.Write";
+    public const string InternalRiskTypeDelete = "InternalRiskType.Delete";
     public const string VentureResponseRead = "VentureResponse.Read";
     public const string VentureResponseWrite = "VentureResponse.Write";
     public const string VentureResponseDelete = "VentureResponse.Delete";
     public const string VentureMergeRead = "VentureMerge.Read";
     public const string VentureMergeWrite = "VentureMerge.Write";
     public const string VentureMergeDelete = "VentureMerge.Delete";
-    public const string StrategyRead = "Strategy.Read";
-    public const string StrategyWrite = "Strategy.Write";
-    public const string StrategyDelete = "Strategy.Delete";
-    public const string StraImpactItemRead = "StraImpactItem.Read";
-    public const string StraImpactItemWrite = "StraImpactItem.Write";
-    public const string StraImpactItemDelete = "StraImpactItem.Delete";
+    public const string RiskStrategyRead = "RiskStrategy.Read";
+    public const string RiskStrategyWrite = "RiskStrategy.Write";
+    public const string RiskStrategyDelete = "RiskStrategy.Delete";
+    public const string StrategyImpactItemRead = "StrategyImpactItem.Read";
+    public const string StrategyImpactItemWrite = "StrategyImpactItem.Write";
+    public const string StrategyImpactItemDelete = "StrategyImpactItem.Delete";
     public const string VentureStrategyImpactRead = "VentureStrategyImpact.Read";
     public const string VentureStrategyImpactWrite = "VentureStrategyImpact.Write";
     public const string VentureStrategyImpactDelete = "VentureStrategyImpact.Delete";
-    public const string RiskMainRead = "RiskMain.Read";
-    public const string RiskMainWrite = "RiskMain.Write";
-    public const string RiskMainDelete = "RiskMain.Delete";
-    public const string EnvFeatureAndEffectsHdrRead = "EnvFeatureAndEffectsHdr.Read";
-    public const string EnvFeatureAndEffectsHdrWrite = "EnvFeatureAndEffectsHdr.Write";
-    public const string EnvFeatureAndEffectsHdrDelete = "EnvFeatureAndEffectsHdr.Delete";
-    public const string IdentityHeaderRead = "IdentityHeader.Read";
-    public const string IdentityHeaderWrite = "IdentityHeader.Write";
-    public const string IdentityHeaderDelete = "IdentityHeader.Delete";
+    public const string RiskRecordRead = "RiskRecord.Read";
+    public const string RiskRecordWrite = "RiskRecord.Write";
+    public const string RiskRecordDelete = "RiskRecord.Delete";
+    public const string EnvironmentalAssessmentRead = "EnvironmentalAssessment.Read";
+    public const string EnvironmentalAssessmentWrite = "EnvironmentalAssessment.Write";
+    public const string EnvironmentalAssessmentDelete = "EnvironmentalAssessment.Delete";
+    public const string RiskIdentificationRead = "RiskIdentification.Read";
+    public const string RiskIdentificationWrite = "RiskIdentification.Write";
+    public const string RiskIdentificationDelete = "RiskIdentification.Delete";
     public const string ApproachRead = "Approach.Read";
     public const string ApproachWrite = "Approach.Write";
     public const string ApproachDelete = "Approach.Delete";
-    public const string ForceRiskRead = "ForceRisk.Read";
-    public const string ForceRiskWrite = "ForceRisk.Write";
-    public const string ForceRiskDelete = "ForceRisk.Delete";
-    public const string GradeRiskRead = "GradeRisk.Read";
-    public const string GradeRiskWrite = "GradeRisk.Write";
-    public const string GradeRiskDelete = "GradeRisk.Delete";
+    public const string RiskSeverityRead = "RiskSeverity.Read";
+    public const string RiskSeverityWrite = "RiskSeverity.Write";
+    public const string RiskSeverityDelete = "RiskSeverity.Delete";
+    public const string RiskGradeRead = "RiskGrade.Read";
+    public const string RiskGradeWrite = "RiskGrade.Write";
+    public const string RiskGradeDelete = "RiskGrade.Delete";
     public const string RiskDetailRead = "RiskDetail.Read";
     public const string RiskDetailWrite = "RiskDetail.Write";
     public const string RiskDetailDelete = "RiskDetail.Delete";
@@ -135,82 +135,82 @@ public static class Permissions
     public const string HazardTypeRead = "HazardType.Read";
     public const string HazardTypeWrite = "HazardType.Write";
     public const string HazardTypeDelete = "HazardType.Delete";
-    public const string JobHazardsHeaderRead = "JobHazardsHeader.Read";
-    public const string JobHazardsHeaderWrite = "JobHazardsHeader.Write";
-    public const string JobHazardsHeaderDelete = "JobHazardsHeader.Delete";
+    public const string JobHazardRead = "JobHazard.Read";
+    public const string JobHazardWrite = "JobHazard.Write";
+    public const string JobHazardDelete = "JobHazard.Delete";
     public const string RiskHeaderRead = "RiskHeader.Read";
     public const string RiskHeaderWrite = "RiskHeader.Write";
     public const string RiskHeaderDelete = "RiskHeader.Delete";
-    public const string TblConvertRiskRead = "TblConvertRisk.Read";
-    public const string TblConvertRiskWrite = "TblConvertRisk.Write";
-    public const string TblConvertRiskDelete = "TblConvertRisk.Delete";
-    public const string JobHazardsAnalysisRead = "JobHazardsAnalysis.Read";
-    public const string JobHazardsAnalysisWrite = "JobHazardsAnalysis.Write";
-    public const string JobHazardsAnalysisDelete = "JobHazardsAnalysis.Delete";
-    public const string JobHazardsPeriodRead = "JobHazardsPeriod.Read";
-    public const string JobHazardsPeriodWrite = "JobHazardsPeriod.Write";
-    public const string JobHazardsPeriodDelete = "JobHazardsPeriod.Delete";
-    public const string RiskFormAccessRead = "RiskFormAccess.Read";
-    public const string RiskFormAccessWrite = "RiskFormAccess.Write";
-    public const string RiskFormAccessDelete = "RiskFormAccess.Delete";
+    public const string RiskConversionRead = "RiskConversion.Read";
+    public const string RiskConversionWrite = "RiskConversion.Write";
+    public const string RiskConversionDelete = "RiskConversion.Delete";
+    public const string JobHazardAnalysisRead = "JobHazardAnalysis.Read";
+    public const string JobHazardAnalysisWrite = "JobHazardAnalysis.Write";
+    public const string JobHazardAnalysisDelete = "JobHazardAnalysis.Delete";
+    public const string JobHazardPeriodRead = "JobHazardPeriod.Read";
+    public const string JobHazardPeriodWrite = "JobHazardPeriod.Write";
+    public const string JobHazardPeriodDelete = "JobHazardPeriod.Delete";
+    public const string RiskFormPermissionRead = "RiskFormPermission.Read";
+    public const string RiskFormPermissionWrite = "RiskFormPermission.Write";
+    public const string RiskFormPermissionDelete = "RiskFormPermission.Delete";
     public const string ControlDetailRead = "ControlDetail.Read";
     public const string ControlDetailWrite = "ControlDetail.Write";
     public const string ControlDetailDelete = "ControlDetail.Delete";
     public const string ControlHeaderRead = "ControlHeader.Read";
     public const string ControlHeaderWrite = "ControlHeader.Write";
     public const string ControlHeaderDelete = "ControlHeader.Delete";
-    public const string DtlStructureRead = "DtlStructure.Read";
-    public const string DtlStructureWrite = "DtlStructure.Write";
-    public const string DtlStructureDelete = "DtlStructure.Delete";
-    public const string EnvEffectsRead = "EnvEffects.Read";
-    public const string EnvEffectsWrite = "EnvEffects.Write";
-    public const string EnvEffectsDelete = "EnvEffects.Delete";
-    public const string EnvEffectsListRead = "EnvEffectsList.Read";
-    public const string EnvEffectsListWrite = "EnvEffectsList.Write";
-    public const string EnvEffectsListDelete = "EnvEffectsList.Delete";
-    public const string EnvFeatureRead = "EnvFeature.Read";
-    public const string EnvFeatureWrite = "EnvFeature.Write";
-    public const string EnvFeatureDelete = "EnvFeature.Delete";
-    public const string EnvFeatureDefaultRead = "EnvFeatureDefault.Read";
-    public const string EnvFeatureDefaultWrite = "EnvFeatureDefault.Write";
-    public const string EnvFeatureDefaultDelete = "EnvFeatureDefault.Delete";
-    public const string EnvTemplateActivityRead = "EnvTemplateActivity.Read";
-    public const string EnvTemplateActivityWrite = "EnvTemplateActivity.Write";
-    public const string EnvTemplateActivityDelete = "EnvTemplateActivity.Delete";
-    public const string EnvTemplateFeatureRead = "EnvTemplateFeature.Read";
-    public const string EnvTemplateFeatureWrite = "EnvTemplateFeature.Write";
-    public const string EnvTemplateFeatureDelete = "EnvTemplateFeature.Delete";
-    public const string EnvTemplateOfficeRead = "EnvTemplateOffice.Read";
-    public const string EnvTemplateOfficeWrite = "EnvTemplateOffice.Write";
-    public const string EnvTemplateOfficeDelete = "EnvTemplateOffice.Delete";
-    public const string HdrStructureRead = "HdrStructure.Read";
-    public const string HdrStructureWrite = "HdrStructure.Write";
-    public const string HdrStructureDelete = "HdrStructure.Delete";
-    public const string IdentityComControlRead = "IdentityComControl.Read";
-    public const string IdentityComControlWrite = "IdentityComControl.Write";
-    public const string IdentityComControlDelete = "IdentityComControl.Delete";
-    public const string IdentityComManageRead = "IdentityComManage.Read";
-    public const string IdentityComManageWrite = "IdentityComManage.Write";
-    public const string IdentityComManageDelete = "IdentityComManage.Delete";
-    public const string JobHazardsAgentRead = "JobHazardsAgent.Read";
-    public const string JobHazardsAgentWrite = "JobHazardsAgent.Write";
-    public const string JobHazardsAgentDelete = "JobHazardsAgent.Delete";
-    public const string RiskActionsRead = "RiskActions.Read";
-    public const string RiskActionsWrite = "RiskActions.Write";
-    public const string RiskActionsDelete = "RiskActions.Delete";
+    public const string ImportFieldRead = "ImportField.Read";
+    public const string ImportFieldWrite = "ImportField.Write";
+    public const string ImportFieldDelete = "ImportField.Delete";
+    public const string EnvironmentalEffectRead = "EnvironmentalEffect.Read";
+    public const string EnvironmentalEffectWrite = "EnvironmentalEffect.Write";
+    public const string EnvironmentalEffectDelete = "EnvironmentalEffect.Delete";
+    public const string EnvironmentalEffectLinkRead = "EnvironmentalEffectLink.Read";
+    public const string EnvironmentalEffectLinkWrite = "EnvironmentalEffectLink.Write";
+    public const string EnvironmentalEffectLinkDelete = "EnvironmentalEffectLink.Delete";
+    public const string EnvironmentalAspectRead = "EnvironmentalAspect.Read";
+    public const string EnvironmentalAspectWrite = "EnvironmentalAspect.Write";
+    public const string EnvironmentalAspectDelete = "EnvironmentalAspect.Delete";
+    public const string EnvironmentalAspectDefaultRead = "EnvironmentalAspectDefault.Read";
+    public const string EnvironmentalAspectDefaultWrite = "EnvironmentalAspectDefault.Write";
+    public const string EnvironmentalAspectDefaultDelete = "EnvironmentalAspectDefault.Delete";
+    public const string EnvironmentalTemplateActivityRead = "EnvironmentalTemplateActivity.Read";
+    public const string EnvironmentalTemplateActivityWrite = "EnvironmentalTemplateActivity.Write";
+    public const string EnvironmentalTemplateActivityDelete = "EnvironmentalTemplateActivity.Delete";
+    public const string EnvironmentalTemplateAspectRead = "EnvironmentalTemplateAspect.Read";
+    public const string EnvironmentalTemplateAspectWrite = "EnvironmentalTemplateAspect.Write";
+    public const string EnvironmentalTemplateAspectDelete = "EnvironmentalTemplateAspect.Delete";
+    public const string EnvironmentalTemplateUnitRead = "EnvironmentalTemplateUnit.Read";
+    public const string EnvironmentalTemplateUnitWrite = "EnvironmentalTemplateUnit.Write";
+    public const string EnvironmentalTemplateUnitDelete = "EnvironmentalTemplateUnit.Delete";
+    public const string ImportLayoutRead = "ImportLayout.Read";
+    public const string ImportLayoutWrite = "ImportLayout.Write";
+    public const string ImportLayoutDelete = "ImportLayout.Delete";
+    public const string IdentificationControlCommentRead = "IdentificationControlComment.Read";
+    public const string IdentificationControlCommentWrite = "IdentificationControlComment.Write";
+    public const string IdentificationControlCommentDelete = "IdentificationControlComment.Delete";
+    public const string IdentificationManagementCommentRead = "IdentificationManagementComment.Read";
+    public const string IdentificationManagementCommentWrite = "IdentificationManagementComment.Write";
+    public const string IdentificationManagementCommentDelete = "IdentificationManagementComment.Delete";
+    public const string JobHazardFactorRead = "JobHazardFactor.Read";
+    public const string JobHazardFactorWrite = "JobHazardFactor.Write";
+    public const string JobHazardFactorDelete = "JobHazardFactor.Delete";
+    public const string RiskMitigationActionRead = "RiskMitigationAction.Read";
+    public const string RiskMitigationActionWrite = "RiskMitigationAction.Write";
+    public const string RiskMitigationActionDelete = "RiskMitigationAction.Delete";
     public const string RiskAnalysisLogRead = "RiskAnalysisLog.Read";
     public const string RiskControlRead = "RiskControl.Read";
     public const string RiskControlWrite = "RiskControl.Write";
     public const string RiskControlDelete = "RiskControl.Delete";
-    public const string RiskFormRead = "RiskForm.Read";
-    public const string RiskFormWrite = "RiskForm.Write";
-    public const string RiskFormDelete = "RiskForm.Delete";
+    public const string RiskAssessmentFormRead = "RiskAssessmentForm.Read";
+    public const string RiskAssessmentFormWrite = "RiskAssessmentForm.Write";
+    public const string RiskAssessmentFormDelete = "RiskAssessmentForm.Delete";
     public const string VentureAgentRead = "VentureAgent.Read";
     public const string VentureAgentWrite = "VentureAgent.Write";
     public const string VentureAgentDelete = "VentureAgent.Delete";
-    public const string VenturePositiveRead = "VenturePositive.Read";
-    public const string VenturePositiveWrite = "VenturePositive.Write";
-    public const string VenturePositiveDelete = "VenturePositive.Delete";
+    public const string VenturePositiveFactorRead = "VenturePositiveFactor.Read";
+    public const string VenturePositiveFactorWrite = "VenturePositiveFactor.Write";
+    public const string VenturePositiveFactorDelete = "VenturePositiveFactor.Delete";
     public static IReadOnlyList<string> All { get; } =
     [
         RiskTypeRead,
@@ -225,24 +225,24 @@ public static class Permissions
         FormDefinitionRead,
         FormDefinitionWrite,
         FormDefinitionDelete,
-        ProcessDorehHdrRead,
-        ProcessDorehHdrWrite,
-        ProcessDorehHdrDelete,
-        FlwProcessBoxRead,
-        FlwProcessBoxWrite,
-        FlwProcessBoxDelete,
-        EnvFeatureAndEffectsDtlRead,
-        EnvFeatureAndEffectsDtlWrite,
-        EnvFeatureAndEffectsDtlDelete,
-        ParameterFeatureEffectsRead,
-        ParameterFeatureEffectsWrite,
-        ParameterFeatureEffectsDelete,
-        EnvActivityRead,
-        EnvActivityWrite,
-        EnvActivityDelete,
-        QFeatureEffectsRead,
-        QFeatureEffectsWrite,
-        QFeatureEffectsDelete,
+        ProcessPeriodRead,
+        ProcessPeriodWrite,
+        ProcessPeriodDelete,
+        ProcessStepRead,
+        ProcessStepWrite,
+        ProcessStepDelete,
+        EnvironmentalAssessmentDetailRead,
+        EnvironmentalAssessmentDetailWrite,
+        EnvironmentalAssessmentDetailDelete,
+        EnvironmentalParameterRead,
+        EnvironmentalParameterWrite,
+        EnvironmentalParameterDelete,
+        EnvironmentalActivityRead,
+        EnvironmentalActivityWrite,
+        EnvironmentalActivityDelete,
+        EnvironmentalMeasurementRead,
+        EnvironmentalMeasurementWrite,
+        EnvironmentalMeasurementDelete,
         ImpactRead,
         ImpactWrite,
         ImpactDelete,
@@ -252,12 +252,12 @@ public static class Permissions
         VentureProbabilityRead,
         VentureProbabilityWrite,
         VentureProbabilityDelete,
-        ImediacyRead,
-        ImediacyWrite,
-        ImediacyDelete,
-        DuranceRead,
-        DuranceWrite,
-        DuranceDelete,
+        UrgencyRead,
+        UrgencyWrite,
+        UrgencyDelete,
+        DurationRead,
+        DurationWrite,
+        DurationDelete,
         IntensityRead,
         IntensityWrite,
         IntensityDelete,
@@ -267,75 +267,75 @@ public static class Permissions
         ComplexityRead,
         ComplexityWrite,
         ComplexityDelete,
-        DominoAffectRead,
-        DominoAffectWrite,
-        DominoAffectDelete,
+        DominoEffectRead,
+        DominoEffectWrite,
+        DominoEffectDelete,
         VenturePeriodRead,
         VenturePeriodWrite,
         VenturePeriodDelete,
-        VentureColumnNameRead,
-        VentureColumnNameWrite,
-        VentureColumnNameDelete,
-        AffectDomainRead,
-        AffectDomainWrite,
-        AffectDomainDelete,
+        VentureColumnRead,
+        VentureColumnWrite,
+        VentureColumnDelete,
+        ImpactScopeRead,
+        ImpactScopeWrite,
+        ImpactScopeDelete,
         VentureRead,
         VentureWrite,
         VentureDelete,
         VentureRelationRead,
         VentureRelationWrite,
         VentureRelationDelete,
-        VentureControliRead,
-        VentureControliWrite,
-        VentureControliDelete,
-        VentureControliStateRead,
-        VentureControliStateWrite,
-        VentureControliStateDelete,
-        VentureControliTypeRead,
-        VentureControliTypeWrite,
-        VentureControliTypeDelete,
-        RelationPersVentureRead,
-        RelationPersVentureWrite,
-        RelationPersVentureDelete,
-        RelationOfficeVentureRead,
-        RelationOfficeVentureWrite,
-        RelationOfficeVentureDelete,
-        RiskTypeInsideRead,
-        RiskTypeInsideWrite,
-        RiskTypeInsideDelete,
+        VentureControlRead,
+        VentureControlWrite,
+        VentureControlDelete,
+        VentureControlStatusRead,
+        VentureControlStatusWrite,
+        VentureControlStatusDelete,
+        VentureControlTypeRead,
+        VentureControlTypeWrite,
+        VentureControlTypeDelete,
+        VentureResponsibilityRead,
+        VentureResponsibilityWrite,
+        VentureResponsibilityDelete,
+        VentureResponsibleUnitRead,
+        VentureResponsibleUnitWrite,
+        VentureResponsibleUnitDelete,
+        InternalRiskTypeRead,
+        InternalRiskTypeWrite,
+        InternalRiskTypeDelete,
         VentureResponseRead,
         VentureResponseWrite,
         VentureResponseDelete,
         VentureMergeRead,
         VentureMergeWrite,
         VentureMergeDelete,
-        StrategyRead,
-        StrategyWrite,
-        StrategyDelete,
-        StraImpactItemRead,
-        StraImpactItemWrite,
-        StraImpactItemDelete,
+        RiskStrategyRead,
+        RiskStrategyWrite,
+        RiskStrategyDelete,
+        StrategyImpactItemRead,
+        StrategyImpactItemWrite,
+        StrategyImpactItemDelete,
         VentureStrategyImpactRead,
         VentureStrategyImpactWrite,
         VentureStrategyImpactDelete,
-        RiskMainRead,
-        RiskMainWrite,
-        RiskMainDelete,
-        EnvFeatureAndEffectsHdrRead,
-        EnvFeatureAndEffectsHdrWrite,
-        EnvFeatureAndEffectsHdrDelete,
-        IdentityHeaderRead,
-        IdentityHeaderWrite,
-        IdentityHeaderDelete,
+        RiskRecordRead,
+        RiskRecordWrite,
+        RiskRecordDelete,
+        EnvironmentalAssessmentRead,
+        EnvironmentalAssessmentWrite,
+        EnvironmentalAssessmentDelete,
+        RiskIdentificationRead,
+        RiskIdentificationWrite,
+        RiskIdentificationDelete,
         ApproachRead,
         ApproachWrite,
         ApproachDelete,
-        ForceRiskRead,
-        ForceRiskWrite,
-        ForceRiskDelete,
-        GradeRiskRead,
-        GradeRiskWrite,
-        GradeRiskDelete,
+        RiskSeverityRead,
+        RiskSeverityWrite,
+        RiskSeverityDelete,
+        RiskGradeRead,
+        RiskGradeWrite,
+        RiskGradeDelete,
         RiskDetailRead,
         RiskDetailWrite,
         RiskDetailDelete,
@@ -347,81 +347,81 @@ public static class Permissions
         HazardTypeRead,
         HazardTypeWrite,
         HazardTypeDelete,
-        JobHazardsHeaderRead,
-        JobHazardsHeaderWrite,
-        JobHazardsHeaderDelete,
+        JobHazardRead,
+        JobHazardWrite,
+        JobHazardDelete,
         RiskHeaderRead,
         RiskHeaderWrite,
         RiskHeaderDelete,
-        TblConvertRiskRead,
-        TblConvertRiskWrite,
-        TblConvertRiskDelete,
-        JobHazardsAnalysisRead,
-        JobHazardsAnalysisWrite,
-        JobHazardsAnalysisDelete,
-        JobHazardsPeriodRead,
-        JobHazardsPeriodWrite,
-        JobHazardsPeriodDelete,
-        RiskFormAccessRead,
-        RiskFormAccessWrite,
-        RiskFormAccessDelete,
+        RiskConversionRead,
+        RiskConversionWrite,
+        RiskConversionDelete,
+        JobHazardAnalysisRead,
+        JobHazardAnalysisWrite,
+        JobHazardAnalysisDelete,
+        JobHazardPeriodRead,
+        JobHazardPeriodWrite,
+        JobHazardPeriodDelete,
+        RiskFormPermissionRead,
+        RiskFormPermissionWrite,
+        RiskFormPermissionDelete,
         ControlDetailRead,
         ControlDetailWrite,
         ControlDetailDelete,
         ControlHeaderRead,
         ControlHeaderWrite,
         ControlHeaderDelete,
-        DtlStructureRead,
-        DtlStructureWrite,
-        DtlStructureDelete,
-        EnvEffectsRead,
-        EnvEffectsWrite,
-        EnvEffectsDelete,
-        EnvEffectsListRead,
-        EnvEffectsListWrite,
-        EnvEffectsListDelete,
-        EnvFeatureRead,
-        EnvFeatureWrite,
-        EnvFeatureDelete,
-        EnvFeatureDefaultRead,
-        EnvFeatureDefaultWrite,
-        EnvFeatureDefaultDelete,
-        EnvTemplateActivityRead,
-        EnvTemplateActivityWrite,
-        EnvTemplateActivityDelete,
-        EnvTemplateFeatureRead,
-        EnvTemplateFeatureWrite,
-        EnvTemplateFeatureDelete,
-        EnvTemplateOfficeRead,
-        EnvTemplateOfficeWrite,
-        EnvTemplateOfficeDelete,
-        HdrStructureRead,
-        HdrStructureWrite,
-        HdrStructureDelete,
-        IdentityComControlRead,
-        IdentityComControlWrite,
-        IdentityComControlDelete,
-        IdentityComManageRead,
-        IdentityComManageWrite,
-        IdentityComManageDelete,
-        JobHazardsAgentRead,
-        JobHazardsAgentWrite,
-        JobHazardsAgentDelete,
-        RiskActionsRead,
-        RiskActionsWrite,
-        RiskActionsDelete,
+        ImportFieldRead,
+        ImportFieldWrite,
+        ImportFieldDelete,
+        EnvironmentalEffectRead,
+        EnvironmentalEffectWrite,
+        EnvironmentalEffectDelete,
+        EnvironmentalEffectLinkRead,
+        EnvironmentalEffectLinkWrite,
+        EnvironmentalEffectLinkDelete,
+        EnvironmentalAspectRead,
+        EnvironmentalAspectWrite,
+        EnvironmentalAspectDelete,
+        EnvironmentalAspectDefaultRead,
+        EnvironmentalAspectDefaultWrite,
+        EnvironmentalAspectDefaultDelete,
+        EnvironmentalTemplateActivityRead,
+        EnvironmentalTemplateActivityWrite,
+        EnvironmentalTemplateActivityDelete,
+        EnvironmentalTemplateAspectRead,
+        EnvironmentalTemplateAspectWrite,
+        EnvironmentalTemplateAspectDelete,
+        EnvironmentalTemplateUnitRead,
+        EnvironmentalTemplateUnitWrite,
+        EnvironmentalTemplateUnitDelete,
+        ImportLayoutRead,
+        ImportLayoutWrite,
+        ImportLayoutDelete,
+        IdentificationControlCommentRead,
+        IdentificationControlCommentWrite,
+        IdentificationControlCommentDelete,
+        IdentificationManagementCommentRead,
+        IdentificationManagementCommentWrite,
+        IdentificationManagementCommentDelete,
+        JobHazardFactorRead,
+        JobHazardFactorWrite,
+        JobHazardFactorDelete,
+        RiskMitigationActionRead,
+        RiskMitigationActionWrite,
+        RiskMitigationActionDelete,
         RiskAnalysisLogRead,
         RiskControlRead,
         RiskControlWrite,
         RiskControlDelete,
-        RiskFormRead,
-        RiskFormWrite,
-        RiskFormDelete,
+        RiskAssessmentFormRead,
+        RiskAssessmentFormWrite,
+        RiskAssessmentFormDelete,
         VentureAgentRead,
         VentureAgentWrite,
         VentureAgentDelete,
-        VenturePositiveRead,
-        VenturePositiveWrite,
-        VenturePositiveDelete
+        VenturePositiveFactorRead,
+        VenturePositiveFactorWrite,
+        VenturePositiveFactorDelete
     ];
 }

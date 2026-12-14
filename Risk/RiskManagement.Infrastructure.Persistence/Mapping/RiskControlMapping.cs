@@ -4,29 +4,25 @@ using RiskManagement.Domain.RiskControlAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class RiskControlMapping : IEntityTypeConfiguration<RiskControl>
+public class RiskControlMapping : IEntityTypeConfiguration<RiskControl>
 {
-    public void Configure(EntityTypeBuilder<RiskControl> b)
+    public void Configure(EntityTypeBuilder<RiskControl> builder)
     {
-        b.ToTable("RiskControl");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("RiskControl_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.PType).HasColumnName("RiskControl_pType");
-        b.Property(x => x.Comment).HasColumnName("RiskControl_Comment");
-        b.Property(x => x.TblMasterFkey).HasColumnName("TblMaster_Fkey");
-        b.Property(x => x.RiskAnalizeFkey).HasColumnName("RiskAnalize_Fkey");
-        b.Property(x => x.RiskMainFkey).HasColumnName("RiskMain_Fkey");
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
-        b.HasOne<global::RiskManagement.Domain.RiskAnalysisAgg.RiskAnalysis>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.RiskAnalizeFkey })
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasOne(x => x.RiskAnalysis)
+            .WithMany(x => x.RiskControls)
+            .HasForeignKey(x => new { x.PositionGuid, x.RiskAnalysisId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne<global::RiskManagement.Domain.RiskMainAgg.RiskMain>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.RiskMainFkey })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.RiskRecord)
+            .WithMany(x => x.RiskControls)
+            .HasForeignKey(x => new { x.PositionGuid, x.RiskRecordId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

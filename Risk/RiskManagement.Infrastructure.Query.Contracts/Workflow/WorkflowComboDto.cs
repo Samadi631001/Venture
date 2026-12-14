@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Workflow;
-public record WorkflowComboDto(int Id, Guid Guid, string Title);
+
+public class WorkflowComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

@@ -12,15 +12,14 @@ public class ControlDetailCommandHandler(IPositionContext current, IControlDetai
 {
     public async Task<Result<Guid>> Handle(CreateControlDetailDto command)
     {
-        var item = new ControlDetail
+        var item = new ControlDetail(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            ControlHdrFkey = command.ControlHdrFkey,
+            ControlHeaderId = command.ControlHeaderId,
             StartDate = command.StartDate?.Trim(),
             EndDate = command.EndDate?.Trim(),
-            ProjectDtlFkey = command.ProjectDtlFkey,
-            Desc = command.Desc?.Trim(),
-            Manabe = command.Manabe?.Trim(),
+            ProjectDetailId = command.ProjectDetailId,
+            Description = command.Description?.Trim(),
+            Resources = command.Resources?.Trim(),
             ExecutorPositionGuid = command.ExecutorPositionGuid
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
@@ -30,37 +29,29 @@ public class ControlDetailCommandHandler(IPositionContext current, IControlDetai
 
     public async Task<Result<bool>> Handle(EditControlDetailDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new ControlDetail
+        var candidate = new ControlDetail(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            ControlHdrFkey = command.ControlHdrFkey,
+            ControlHeaderId = command.ControlHeaderId,
             StartDate = command.StartDate?.Trim(),
             EndDate = command.EndDate?.Trim(),
-            ProjectDtlFkey = command.ProjectDtlFkey,
-            Desc = command.Desc?.Trim(),
-            Manabe = command.Manabe?.Trim(),
+            ProjectDetailId = command.ProjectDetailId,
+            Description = command.Description?.Trim(),
+            Resources = command.Resources?.Trim(),
             ExecutorPositionGuid = command.ExecutorPositionGuid
         };
-        if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.ControlHdrFkey = candidate.ControlHdrFkey;
-        item.StartDate = candidate.StartDate;
-        item.EndDate = candidate.EndDate;
-        item.ProjectDtlFkey = candidate.ProjectDtlFkey;
-        item.Desc = candidate.Desc;
-        item.Manabe = candidate.Manabe;
-        item.ExecutorPositionGuid = candidate.ExecutorPositionGuid;
+        if (!await service.IsValidAsync(candidate, item.Id)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteControlDetailDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

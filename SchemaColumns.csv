@@ -1,43 +1,43 @@
 ﻿SourceTable,SourceColumn,SourceType,Property,DestinationColumn,ReferenceOrNote
-TblForms,TblForms_Pkey,int,Id,TblForms_Pkey,
-TblForms,TblForms_Desc,nvarchar(100),Desc,TblForms_Desc,
-ProcessDorehHdr,ProcessDorehHdr_Pkey,int,Id,ProcessDorehHdr_Pkey,
-ProcessDorehHdr,ProcessDorehHdr_Desc,nvarchar(100),Desc,ProcessDorehHdr_Desc,
-ProcessDorehHdr,TblForms_Fkey,int,TblFormsFkey,TblForms_Fkey,TblForms
-FlwProcessBox,FlwProcessBox_Pkey,int,Id,FlwProcessBox_Pkey,
-FlwProcessBox,FlwProcessBox_Desc1,nvarchar(50),Desc1,FlwProcessBox_Desc1,
-FlwProcessBox,FlwProcessBox_Desc2,nvarchar(100),Desc2,FlwProcessBox_Desc2,
-EnvFeatureAndEffectsDtl,EnvFeatureAndEffectsDtl_Pkey,int,Id,EnvFeatureAndEffectsDtl_Pkey,
-EnvFeatureAndEffectsDtl,EnvFeatureAndEffectsHdr_Fkey,int,EnvFeatureAndEffectsHdrFkey,EnvFeatureAndEffectsHdr_Fkey,EnvFeatureAndEffectsHdr
-EnvFeatureAndEffectsDtl,EnvActivity_Fkey,int,EnvActivityFkey,EnvActivity_Fkey,EnvActivity
-EnvFeatureAndEffectsDtl,S_Fiziki,float,SFiziki,S_Fiziki,
-EnvFeatureAndEffectsDtl,PhsicalId,int,PhsicalId,PhsicalId,
-EnvFeatureAndEffectsDtl,S_Enteshar,float,SEnteshar,S_Enteshar,
+TblForms,TblForms_Pkey,int,Id,Id,
+TblForms,TblForms_Desc,nvarchar(100),Description,Description,
+ProcessDorehHdr,ProcessDorehHdr_Pkey,int,Id,Id,
+ProcessDorehHdr,ProcessDorehHdr_Desc,nvarchar(100),Description,Description,
+ProcessDorehHdr,TblForms_Fkey,int,FormDefinitionId,FormDefinitionId,TblForms
+FlwProcessBox,FlwProcessBox_Pkey,int,Id,Id,
+FlwProcessBox,FlwProcessBox_Desc1,nvarchar(50),FirstDescription,FirstDescription,
+FlwProcessBox,FlwProcessBox_Desc2,nvarchar(100),SecondDescription,SecondDescription,
+EnvFeatureAndEffectsDtl,EnvFeatureAndEffectsDtl_Pkey,int,Id,Id,
+EnvFeatureAndEffectsDtl,EnvFeatureAndEffectsHdr_Fkey,int,EnvironmentalAssessmentId,EnvironmentalAssessmentId,EnvFeatureAndEffectsHdr
+EnvFeatureAndEffectsDtl,EnvActivity_Fkey,int,EnvironmentalActivityId,EnvironmentalActivityId,EnvActivity
+EnvFeatureAndEffectsDtl,S_Fiziki,float,PhysicalScore,PhysicalScore,
+EnvFeatureAndEffectsDtl,PhsicalId,int,PhysicalId,PhysicalId,
+EnvFeatureAndEffectsDtl,S_Enteshar,float,DischargeScore,DischargeScore,
 EnvFeatureAndEffectsDtl,DischargeId,int,DischargeId,DischargeId,
-EnvFeatureAndEffectsDtl,S_Sami,float,SSami,S_Sami,
-EnvFeatureAndEffectsDtl,TaxicId,int,TaxicId,TaxicId,
-EnvFeatureAndEffectsDtl,S_Control,float,SControl,S_Control,
+EnvFeatureAndEffectsDtl,S_Sami,float,ToxicityScore,ToxicityScore,
+EnvFeatureAndEffectsDtl,TaxicId,int,ToxicityId,ToxicityId,
+EnvFeatureAndEffectsDtl,S_Control,float,ControlScore,ControlScore,
 EnvFeatureAndEffectsDtl,ControlId,int,ControlId,ControlId,
-EnvFeatureAndEffectsDtl,S_Degree,float,SDegree,S_Degree,
+EnvFeatureAndEffectsDtl,S_Degree,float,DegreeScore,DegreeScore,
 EnvFeatureAndEffectsDtl,DegreeId,int,DegreeId,DegreeId,
-EnvFeatureAndEffectsDtl,S_Hasasiat,float,SHasasiat,S_Hasasiat,
+EnvFeatureAndEffectsDtl,S_Hasasiat,float,SensitivityScore,SensitivityScore,
 EnvFeatureAndEffectsDtl,SensitivityId,int,SensitivityId,SensitivityId,
-EnvFeatureAndEffectsDtl,S_Arzyabi,float,SArzyabi,S_Arzyabi,
+EnvFeatureAndEffectsDtl,S_Arzyabi,float,LifeCycleScore,LifeCycleScore,
 EnvFeatureAndEffectsDtl,LifeCycleId,int,LifeCycleId,LifeCycleId,
-EnvFeatureAndEffectsDtl,S_Elzamat,float,SElzamat,S_Elzamat,
-EnvFeatureAndEffectsDtl,LegalreqId,int,LegalreqId,LegalreqId,
-EnvFeatureAndEffectsDtl,S_Tahlil,float,STahlil,S_Tahlil,
-EnvFeatureAndEffectsDtl,WastOfReqId,int,WastOfReqId,WastOfReqId,
-EnvFeatureAndEffectsDtl,Q_Qty,int,QQty,Q_Qty,
-EnvFeatureAndEffectsDtl,P_EhtemalVo,int,PEhtemalVo,P_EhtemalVo,
-EnvFeatureAndEffectsDtl,ProbabiliddadId,int,ProbabiliddadId,ProbabiliddadId,
-EnvFeatureAndEffectsDtl,D_Ashkar,float,DAshkar,D_Ashkar,
+EnvFeatureAndEffectsDtl,S_Elzamat,float,LegalRequirementScore,LegalRequirementScore,
+EnvFeatureAndEffectsDtl,LegalreqId,int,LegalRequirementId,LegalRequirementId,
+EnvFeatureAndEffectsDtl,S_Tahlil,float,ResourceWasteScore,ResourceWasteScore,
+EnvFeatureAndEffectsDtl,WastOfReqId,int,ResourceWasteId,ResourceWasteId,
+EnvFeatureAndEffectsDtl,Q_Qty,int,Quantity,Quantity,
+EnvFeatureAndEffectsDtl,P_EhtemalVo,int,ProbabilityScore,ProbabilityScore,
+EnvFeatureAndEffectsDtl,ProbabiliddadId,int,ProbabilityId,ProbabilityId,
+EnvFeatureAndEffectsDtl,D_Ashkar,float,DetectionScore,DetectionScore,
 EnvFeatureAndEffectsDtl,DetectabilityId,int,DetectabilityId,DetectabilityId,
-EnvFeatureAndEffectsDtl,CF_ZaribControl,float,CFZaribControl,CF_ZaribControl,
+EnvFeatureAndEffectsDtl,CF_ZaribControl,float,ControlCoefficient,ControlCoefficient,
 EnvFeatureAndEffectsDtl,CoefficientId,int,CoefficientId,CoefficientId,
 EnvFeatureAndEffectsDtl,Actions,nvarchar(max),Actions,Actions,
 EnvFeatureAndEffectsDtl,IsNormal,bit,IsNormal,IsNormal,
-EnvFeatureAndEffectsDtl,IsnotNormal,bit,IsnotNormal,IsnotNormal,
+EnvFeatureAndEffectsDtl,IsnotNormal,bit,IsAbnormal,IsAbnormal,
 EnvFeatureAndEffectsDtl,IsEmergency,bit,IsEmergency,IsEmergency,
 EnvFeatureAndEffectsDtl,DangerType,nvarchar(50),DangerType,DangerType,
 ParameterFeatureEffects,Id,int,Id,Id,
@@ -51,181 +51,181 @@ ParameterFeatureEffects,TotalCode,varchar(50),TotalCode,TotalCode,
 ParameterFeatureEffects,PollutantTitle,nvarchar(200),PollutantTitle,PollutantTitle,
 ParameterFeatureEffects,MeasuringUnit,varchar(25),MeasuringUnit,MeasuringUnit,
 ParameterFeatureEffects,AcceptableLimit,varchar(10),AcceptableLimit,AcceptableLimit,
-EnvActivity,EnvActivity_Pkey,int,Id,EnvActivity_Pkey,
-EnvActivity,EnvActivity_Desc,nvarchar(150),Desc,EnvActivity_Desc,
-EnvActivity,EnvActivity_Exception,bit,Exception,EnvActivity_Exception,
-EnvActivity,EnvActivity_Ptype,smallint,Ptype,EnvActivity_Ptype,
+EnvActivity,EnvActivity_Pkey,int,Id,Id,
+EnvActivity,EnvActivity_Desc,nvarchar(150),Description,Description,
+EnvActivity,EnvActivity_Exception,bit,Exception,Exception,
+EnvActivity,EnvActivity_Ptype,smallint,ProcessType,ProcessType,
 QFeatureEffects,Id,int,Id,Id,
-QFeatureEffects,ParameterFeatureEffectsId,int,ParameterFeatureEffectsId,ParameterFeatureEffectsId,ParameterFeatureEffects
+QFeatureEffects,ParameterFeatureEffectsId,int,EnvironmentalParameterId,EnvironmentalParameterId,ParameterFeatureEffects
 QFeatureEffects,ParameterQtyFeatureEffectsId,int,ParameterQtyFeatureEffectsId,ParameterQtyFeatureEffectsId,
-QFeatureEffects,EnvFeatureAndEffectsDtlId,int,EnvFeatureAndEffectsDtlId,EnvFeatureAndEffectsDtlId,EnvFeatureAndEffectsDtl
+QFeatureEffects,EnvFeatureAndEffectsDtlId,int,EnvironmentalAssessmentDetailId,EnvironmentalAssessmentDetailId,EnvFeatureAndEffectsDtl
 QFeatureEffects,Amount,float,Amount,Amount,
-QFeatureEffects,ParameterFeatureEffectsGuid,nvarchar(50),ParameterFeatureEffectsGuid,ParameterFeatureEffectsGuid,
-Impact,Impact_Pkey,int,Id,Impact_Pkey,
-Impact,Impact_Desc,nvarchar(50),Desc,Impact_Desc,
-VentureAnalize,VentureAnalize_Pkey,int,Id,VentureAnalize_Pkey,
-VentureAnalize,Venture_Fkey,int,VentureFkey,Venture_Fkey,Venture
+QFeatureEffects,ParameterFeatureEffectsGuid,nvarchar(50),EnvironmentalParameterGuid,EnvironmentalParameterGuid,
+Impact,Impact_Pkey,int,Id,Id,
+Impact,Impact_Desc,nvarchar(50),Description,Description,
+VentureAnalize,VentureAnalize_Pkey,int,Id,Id,
+VentureAnalize,Venture_Fkey,int,VentureId,VentureId,Venture
 VentureAnalize,CreationDate,char(10),CreationDate,CreationDate,
-VentureAnalize,TblProbability_Fkey,int,TblProbabilityFkey,TblProbability_Fkey,Tbl_Probability
-VentureAnalize,Intensity_Fkey,int,IntensityFkey,Intensity_Fkey,Intensity
-VentureAnalize,Compatibility_Fkey,int,CompatibilityFkey,Compatibility_Fkey,Compatibility
-VentureAnalize,Complexity_Fkey,int,ComplexityFkey,Complexity_Fkey,Complexity
-VentureAnalize,Imediacy_Fkey,int,ImediacyFkey,Imediacy_Fkey,Imediacy
-VentureAnalize,Durance_Fkey,int,DuranceFkey,Durance_Fkey,Durance
-VentureAnalize,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-VentureAnalize,Impact_Fkey,int,ImpactFkey,Impact_Fkey,Impact
-VentureAnalize,VenturePeriod_Fkey,int,VenturePeriodFkey,VenturePeriod_Fkey,VenturePeriod
-VentureAnalize,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-VentureAnalize,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-VentureAnalize,TypeSend,smallint,TypeSend,TypeSend,
-VentureAnalize,AffectDomainId,int,AffectDomainId,AffectDomainId,AffectDomain
-VentureAnalize,DominoAffectId,int,DominoAffectId,DominoAffectId,DominoAffect
-Tbl_Probability,Probability_Pkey,int,Id,Probability_Pkey,
-Tbl_Probability,ProbabilityDesc,nvarchar(100),ProbabilityDesc,ProbabilityDesc,
-Tbl_Probability,ProbabilityNo,int,ProbabilityNo,ProbabilityNo,
-Tbl_Probability,VentureColumnNameId,int,VentureColumnNameId,VentureColumnNameId,VentureColumnName
+VentureAnalize,TblProbability_Fkey,int,VentureProbabilityId,VentureProbabilityId,Tbl_Probability
+VentureAnalize,Intensity_Fkey,int,IntensityId,IntensityId,Intensity
+VentureAnalize,Compatibility_Fkey,int,CompatibilityId,CompatibilityId,Compatibility
+VentureAnalize,Complexity_Fkey,int,ComplexityId,ComplexityId,Complexity
+VentureAnalize,Imediacy_Fkey,int,UrgencyId,UrgencyId,Imediacy
+VentureAnalize,Durance_Fkey,int,DurationId,DurationId,Durance
+VentureAnalize,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+VentureAnalize,Impact_Fkey,int,ImpactId,ImpactId,Impact
+VentureAnalize,VenturePeriod_Fkey,int,VenturePeriodId,VenturePeriodId,VenturePeriod
+VentureAnalize,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+VentureAnalize,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+VentureAnalize,TypeSend,smallint,SendType,SendType,
+VentureAnalize,AffectDomainId,int,ImpactScopeId,ImpactScopeId,AffectDomain
+VentureAnalize,DominoAffectId,int,DominoEffectId,DominoEffectId,DominoAffect
+Tbl_Probability,Probability_Pkey,int,Id,Id,
+Tbl_Probability,ProbabilityDesc,nvarchar(100),ProbabilityDescription,ProbabilityDescription,
+Tbl_Probability,ProbabilityNo,int,ProbabilityNumber,ProbabilityNumber,
+Tbl_Probability,VentureColumnNameId,int,VentureColumnId,VentureColumnId,VentureColumnName
 Tbl_Probability,VentureType,smallint,VentureType,VentureType,
-Imediacy,Imediacy_Pkey,int,Id,Imediacy_Pkey,
-Imediacy,ImediacyDesc,nvarchar(100),ImediacyDesc,ImediacyDesc,
-Imediacy,ImediacyNo,int,ImediacyNo,ImediacyNo,
+Imediacy,Imediacy_Pkey,int,Id,Id,
+Imediacy,ImediacyDesc,nvarchar(100),UrgencyDescription,UrgencyDescription,
+Imediacy,ImediacyNo,int,UrgencyNumber,UrgencyNumber,
 Imediacy,VentureType,smallint,VentureType,VentureType,
-Durance,Durance_Pkey,int,Id,Durance_Pkey,
-Durance,DuranceDesc,nvarchar(100),DuranceDesc,DuranceDesc,
-Durance,DuranceNo,int,DuranceNo,DuranceNo,
+Durance,Durance_Pkey,int,Id,Id,
+Durance,DuranceDesc,nvarchar(100),DurationDescription,DurationDescription,
+Durance,DuranceNo,int,DurationNumber,DurationNumber,
 Durance,VentureType,smallint,VentureType,VentureType,
-Intensity,Intensity_Pkey,int,Id,Intensity_Pkey,
+Intensity,Intensity_Pkey,int,Id,Id,
 Intensity,IntensityFactor,int,IntensityFactor,IntensityFactor,
 Intensity,IntensityTitle,nvarchar(20),IntensityTitle,IntensityTitle,
 Intensity,IntensityRange,nvarchar(50),IntensityRange,IntensityRange,
-Intensity,VentureColumnNameId,int,VentureColumnNameId,VentureColumnNameId,VentureColumnName
+Intensity,VentureColumnNameId,int,VentureColumnId,VentureColumnId,VentureColumnName
 Intensity,VentureType,smallint,VentureType,VentureType,
-Compatibility,Compatibility_Pkey,int,Id,Compatibility_Pkey,
-Compatibility,CompatibilityDesc,nvarchar(100),CompatibilityDesc,CompatibilityDesc,
-Compatibility,CompatibilityNo,int,CompatibilityNo,CompatibilityNo,
-Compatibility,VentureColumnNameId,int,VentureColumnNameId,VentureColumnNameId,VentureColumnName
+Compatibility,Compatibility_Pkey,int,Id,Id,
+Compatibility,CompatibilityDesc,nvarchar(100),CompatibilityDescription,CompatibilityDescription,
+Compatibility,CompatibilityNo,int,CompatibilityNumber,CompatibilityNumber,
+Compatibility,VentureColumnNameId,int,VentureColumnId,VentureColumnId,VentureColumnName
 Compatibility,VentureType,smallint,VentureType,VentureType,
-Complexity,Complexity_Pkey,int,Id,Complexity_Pkey,
-Complexity,ComplexityDesc,nvarchar(100),ComplexityDesc,ComplexityDesc,
-Complexity,ComplexityNo,int,ComplexityNo,ComplexityNo,
-DominoAffect,DominoAffectId,int,Id,DominoAffectId,
+Complexity,Complexity_Pkey,int,Id,Id,
+Complexity,ComplexityDesc,nvarchar(100),ComplexityDescription,ComplexityDescription,
+Complexity,ComplexityNo,int,ComplexityNumber,ComplexityNumber,
+DominoAffect,DominoAffectId,int,Id,Id,
 DominoAffect,Title,nvarchar(100),Title,Title,
 DominoAffect,Score,int,Score,Score,
 DominoAffect,VentureType,smallint,VentureType,VentureType,
-VenturePeriod,VenturePeriod_Pkey,int,Id,VenturePeriod_Pkey,
+VenturePeriod,VenturePeriod_Pkey,int,Id,Id,
 VenturePeriod,StartDate,char(10),StartDate,StartDate,
 VenturePeriod,EndDate,char(10),EndDate,EndDate,
 VenturePeriod,ClosePeriod,bit,ClosePeriod,ClosePeriod,
-VenturePeriod,PeriodDesc,nvarchar(100),PeriodDesc,PeriodDesc,
-VenturePeriod,IsDisplay,bit,IsDisplay,IsDisplay,
-VenturePeriod,VenturePeriod_Fkey,int,Fkey,VenturePeriod_Fkey,legacy reference
+VenturePeriod,PeriodDesc,nvarchar(100),PeriodDescription,PeriodDescription,
+VenturePeriod,IsDisplay,bit,IsVisible,IsVisible,
+VenturePeriod,VenturePeriod_Fkey,int,RelatedId,RelatedId,legacy reference
 VentureColumnName,Id,int,Id,Id,
 VentureColumnName,Title,nvarchar(100),Title,Title,
-VentureColumnName,TblFormsId,int,TblFormsId,TblFormsId,TblForms
-AffectDomain,AffectDomainId,int,Id,AffectDomainId,
+VentureColumnName,TblFormsId,int,FormDefinitionId,FormDefinitionId,TblForms
+AffectDomain,AffectDomainId,int,Id,Id,
 AffectDomain,Title,nvarchar(50),Title,Title,
 AffectDomain,Score,int,Score,Score,
 AffectDomain,VentureType,smallint,VentureType,VentureType,
-Venture,Venture_Pkey,int,Id,Venture_Pkey,
-Venture,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+Venture,Venture_Pkey,int,Id,Id,
+Venture,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 Venture,UserGroup_Fkey,int,PositionGuid,PositionGuid,UserManagement reference; resolve before import
-Venture,RiskTypeInside_Fkey,int,RiskTypeInsideFkey,RiskTypeInside_Fkey,RiskTypeInside
+Venture,RiskTypeInside_Fkey,int,InternalRiskTypeId,InternalRiskTypeId,RiskTypeInside
 Venture,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
 Venture,FormNumber,varchar(10),FormNumber,FormNumber,
-Venture,Vtype,smallint,Vtype,Vtype,
-Venture,Descript,nvarchar(2000),Descript,Descript,
+Venture,Vtype,smallint,VentureType,VentureType,
+Venture,Descript,nvarchar(2000),Description,Description,
 Venture,VentureIdentity,int,VentureIdentity,VentureIdentity,
 Venture,CreationDate,char(10),CreationDate,CreationDate,
 Venture,DateWrite,char(10),DateWrite,DateWrite,
-Venture,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-Venture,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-Venture,Impact_Fkey,smallint,ImpactFkey,Impact_Fkey,Impact
-Venture,TypeSend,smallint,TypeSend,TypeSend,
-Venture,Period_Fkey,int,PeriodFkey,Period_Fkey,VenturePeriod
-Venture,VentureResponse_Fkey,int,VentureResponseFkey,VentureResponse_Fkey,VentureResponse
+Venture,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+Venture,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+Venture,Impact_Fkey,smallint,ImpactId,ImpactId,Impact
+Venture,TypeSend,smallint,SendType,SendType,
+Venture,Period_Fkey,int,PeriodId,PeriodId,VenturePeriod
+Venture,VentureResponse_Fkey,int,VentureResponseId,VentureResponseId,VentureResponse
 Venture,TopReport,int,TopReport,TopReport,
 Venture,ManageChangeNo,nvarchar(11),ManageChangeNo,ManageChangeNo,
-VentureRelation,VentureRelation_Pkey,int,Id,VentureRelation_Pkey,
-VentureRelation,VRName,nvarchar(50),VRName,VRName,
+VentureRelation,VentureRelation_Pkey,int,Id,Id,
+VentureRelation,VRName,nvarchar(50),RelationName,RelationName,
 VentureRelation,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-VentureControli,VentureControli_Pkey,int,Id,VentureControli_Pkey,
-VentureControli,Venture_Fkey,int,VentureFkey,Venture_Fkey,Venture
-VentureControli,VentureControli_Desc,nvarchar(200),Desc,VentureControli_Desc,
+VentureControli,VentureControli_Pkey,int,Id,Id,
+VentureControli,Venture_Fkey,int,VentureId,VentureId,Venture
+VentureControli,VentureControli_Desc,nvarchar(200),Description,Description,
 VentureControli,Comment,nvarchar(2000),Comment,Comment,
-VentureControli,VentureControliState_Fkey,int,VentureControliStateFkey,VentureControliState_Fkey,VentureControliState
+VentureControli,VentureControliState_Fkey,int,VentureControlStatusId,VentureControlStatusId,VentureControliState
 VentureControli,Number,nvarchar(20),Number,Number,
-VentureControli,VentureControliStateDesc,nvarchar(300),VentureControliStateDesc,VentureControliStateDesc,
-VentureControli,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+VentureControli,VentureControliStateDesc,nvarchar(300),ControlStatusDescription,ControlStatusDescription,
+VentureControli,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 VentureControli,CreationDate,char(10),CreationDate,CreationDate,
-VentureControli,VentureControliType_Fkey,int,VentureControliTypeFkey,VentureControliType_Fkey,VentureControliType
+VentureControli,VentureControliType_Fkey,int,VentureControlTypeId,VentureControlTypeId,VentureControliType
 VentureControli,MainPursuer,int,LeadUnitGuid,LeadUnitGuid,UserManagement reference; resolve before import
 VentureControli,VentureRelationList,varchar(300),VentureRelationList,VentureRelationList,
-VentureControli,Duplicated_Fkey,int,DuplicatedFkey,Duplicated_Fkey,legacy reference
-VentureControli,DateAction,char(10),DateAction,DateAction,
-VentureControli,TblFormsId,int,TblFormsId,TblFormsId,TblForms
-VentureControliState,VentureControliState_Pkey,int,Id,VentureControliState_Pkey,
+VentureControli,Duplicated_Fkey,int,DuplicatedId,DuplicatedId,legacy reference
+VentureControli,DateAction,char(10),ActionDate,ActionDate,
+VentureControli,TblFormsId,int,FormDefinitionId,FormDefinitionId,TblForms
+VentureControliState,VentureControliState_Pkey,int,Id,Id,
 VentureControliState,Description,nvarchar(50),Description,Description,
-VentureControliType,VentureControliType_Pkey,int,Id,VentureControliType_Pkey,
-VentureControliType,VentureControli_Desc,nvarchar(20),VentureControliDesc,VentureControli_Desc,
-RelationPersVenture,RelationPersVenture_Pkey,int,Id,RelationPersVenture_Pkey,
+VentureControliType,VentureControliType_Pkey,int,Id,Id,
+VentureControliType,VentureControli_Desc,nvarchar(20),ControlDescription,ControlDescription,
+RelationPersVenture,RelationPersVenture_Pkey,int,Id,Id,
 RelationPersVenture,Personeli_Fkey,int,PositionGuid,PositionGuid,UserManagement reference; resolve before import
-RelationOfficeVenture,RelationOfficeVenture_Pkey,int,Id,RelationOfficeVenture_Pkey,
+RelationOfficeVenture,RelationOfficeVenture_Pkey,int,Id,Id,
 RelationOfficeVenture,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-RelationOfficeVenture,RelationPersVenture_Fkey,int,RelationPersVentureFkey,RelationPersVenture_Fkey,RelationPersVenture
-RiskTypeInside,RiskTypeInside_Pkey,int,Id,RiskTypeInside_Pkey,
-RiskTypeInside,RiskTypeInside_Desc,nvarchar(50),Desc,RiskTypeInside_Desc,
-RiskTypeInside,RiskTypeInside_Type,smallint,Type,RiskTypeInside_Type,
+RelationOfficeVenture,RelationPersVenture_Fkey,int,VentureResponsibilityId,VentureResponsibilityId,RelationPersVenture
+RiskTypeInside,RiskTypeInside_Pkey,int,Id,Id,
+RiskTypeInside,RiskTypeInside_Desc,nvarchar(50),Description,Description,
+RiskTypeInside,RiskTypeInside_Type,smallint,Type,Type,
 RiskTypeInside,RiskGroupName,nchar(40),RiskGroupName,RiskGroupName,
-RiskTypeInside,RiskTypeInside_Comment1,nvarchar(1000),Comment1,RiskTypeInside_Comment1,
-RiskTypeInside,RiskTypeInside_Comment2,nvarchar(1000),Comment2,RiskTypeInside_Comment2,
-VentureResponse,VentureResponse_Pkey,int,Id,VentureResponse_Pkey,
-VentureResponse,ResponseDesc,nvarchar(50),ResponseDesc,ResponseDesc,
-VentureResponse,Response_Type,smallint,ResponseType,Response_Type,
-VentureMerge,ID,int,Id,ID,
-VentureMerge,Venture_Fkey,int,VentureFkey,Venture_Fkey,Venture
-VentureMerge,VentureMerge_Fkey,int,Fkey,VentureMerge_Fkey,Venture
-VentureMerge,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+RiskTypeInside,RiskTypeInside_Comment1,nvarchar(1000),Comment1,Comment1,
+RiskTypeInside,RiskTypeInside_Comment2,nvarchar(1000),Comment2,Comment2,
+VentureResponse,VentureResponse_Pkey,int,Id,Id,
+VentureResponse,ResponseDesc,nvarchar(50),ResponseDescription,ResponseDescription,
+VentureResponse,Response_Type,smallint,ResponseType,ResponseType,
+VentureMerge,ID,int,Id,Id,
+VentureMerge,Venture_Fkey,int,VentureId,VentureId,Venture
+VentureMerge,VentureMerge_Fkey,int,RelatedId,RelatedId,Venture
+VentureMerge,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 VentureMerge,CreationDate,char(10),CreationDate,CreationDate,
-VentureMerge,lastFlwProcBox_Fkey,int,LastFlwProcBoxFkey,lastFlwProcBox_Fkey,FlwProcessBox
+VentureMerge,lastFlwProcBox_Fkey,int,LastProcessStepId,LastProcessStepId,FlwProcessBox
 Strategies,Id,int,Id,Id,
 Strategies,LatinName,varchar(4),LatinName,LatinName,
 Strategies,Title,nvarchar(70),Title,Title,
-Strategies,QSPM_Score,int,QSPMScore,QSPM_Score,
+Strategies,QSPM_Score,int,QSPMScore,QSPMScore,
 StraImpactItem,Id,int,Id,Id,
 StraImpactItem,Title,nvarchar(50),Title,Title,
 StraImpactItem,Score,int,Score,Score,
 VentureStrategyImpact,Id,int,Id,Id,
 VentureStrategyImpact,VentureId,int,VentureId,VentureId,Venture
-VentureStrategyImpact,StrategyId,int,StrategyId,StrategyId,Strategies
-VentureStrategyImpact,ImpactItemId,int,ImpactItemId,ImpactItemId,StraImpactItem
+VentureStrategyImpact,StrategyId,int,RiskStrategyId,RiskStrategyId,Strategies
+VentureStrategyImpact,ImpactItemId,int,StrategyImpactItemId,StrategyImpactItemId,StraImpactItem
 RiskType,RiskType_Pkey,int,LegacyId,LegacyId,catalog
 RiskType,RiskType_Desc,nvarchar(300),Title,Title,catalog
 RiskType,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 RiskType,TblOffice_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-RiskMain,RiskMain_Pkey,int,Id,RiskMain_Pkey,
-RiskMain,RiskForms_Fkey,int,RiskFormsFkey,RiskForms_Fkey,RiskForms
-RiskMain,RiskMain_Date,char(10),Date,RiskMain_Date,
-RiskMain,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-RiskMain,RiskMain_pType,smallint,PType,RiskMain_pType,
-RiskMain,RiskMain_GroupDesc,nvarchar(200),GroupDesc,RiskMain_GroupDesc,
-RiskMain,RiskMain_Desc,nvarchar(500),Desc,RiskMain_Desc,
-RiskMain,RiskMain_Payamad1,nvarchar(200),Payamad1,RiskMain_Payamad1,
-RiskMain,RiskMain_Payamad2,nvarchar(200),Payamad2,RiskMain_Payamad2,
-RiskMain,RiskMain_Payamad3,nvarchar(200),Payamad3,RiskMain_Payamad3,
-RiskMain,RiskMain_Comment,nvarchar(max),Comment,RiskMain_Comment,
-RiskMain,RiskMain_TimeRisk,smallint,TimeRisk,RiskMain_TimeRisk,
-RiskMain,RiskMain_LocationType,smallint,LocationType,RiskMain_LocationType,
-RiskMain,RiskMain_Identity,smallint,Identity,RiskMain_Identity,
-RiskMain,RiskTypeInside_Fkey,int,RiskTypeInsideFkey,RiskTypeInside_Fkey,RiskTypeInside
+RiskMain,RiskMain_Pkey,int,Id,Id,
+RiskMain,RiskForms_Fkey,int,RiskAssessmentFormId,RiskAssessmentFormId,RiskForms
+RiskMain,RiskMain_Date,char(10),Date,Date,
+RiskMain,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+RiskMain,RiskMain_pType,smallint,ProcessType,ProcessType,
+RiskMain,RiskMain_GroupDesc,nvarchar(200),GroupDescription,GroupDescription,
+RiskMain,RiskMain_Desc,nvarchar(500),Description,Description,
+RiskMain,RiskMain_Payamad1,nvarchar(200),FirstConsequence,FirstConsequence,
+RiskMain,RiskMain_Payamad2,nvarchar(200),SecondConsequence,SecondConsequence,
+RiskMain,RiskMain_Payamad3,nvarchar(200),ThirdConsequence,ThirdConsequence,
+RiskMain,RiskMain_Comment,nvarchar(max),Comment,Comment,
+RiskMain,RiskMain_TimeRisk,smallint,TimeRisk,TimeRisk,
+RiskMain,RiskMain_LocationType,smallint,LocationType,LocationType,
+RiskMain,RiskMain_Identity,smallint,Identity,Identity,
+RiskMain,RiskTypeInside_Fkey,int,InternalRiskTypeId,InternalRiskTypeId,RiskTypeInside
 RiskMain,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-RiskMain,RiskType_Fkey,int,RiskTypeFkey,RiskType_Fkey,RiskType
-EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Pkey,int,Id,EnvFeatureAndEffectsHdr_Pkey,
-EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Date,varchar(10),Date,EnvFeatureAndEffectsHdr_Date,
-EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Year,int,Year,EnvFeatureAndEffectsHdr_Year,
-EnvFeatureAndEffectsHdr,User_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-EnvFeatureAndEffectsHdr,ProcessLevel_Fkey,int,ProcessLevelFkey,ProcessLevel_Fkey,legacy reference
+RiskMain,RiskType_Fkey,int,RiskTypeId,RiskTypeId,RiskType
+EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Pkey,int,Id,Id,
+EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Date,varchar(10),Date,Date,
+EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Year,int,Year,Year,
+EnvFeatureAndEffectsHdr,User_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+EnvFeatureAndEffectsHdr,ProcessLevel_Fkey,int,ProcessLevelId,ProcessLevelId,legacy reference
 EnvFeatureAndEffectsHdr,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Ptype,smallint,Ptype,EnvFeatureAndEffectsHdr_Ptype,
-EnvFeatureAndEffectsHdr,TypeSend,smallint,TypeSend,TypeSend,
+EnvFeatureAndEffectsHdr,EnvFeatureAndEffectsHdr_Ptype,smallint,ProcessType,ProcessType,
+EnvFeatureAndEffectsHdr,TypeSend,smallint,SendType,SendType,
 EnvFeatureAndEffectsHdr,FormNumber,varchar(10),FormNumber,FormNumber,
 Probability,Probability_Pkey,int,LegacyId,LegacyId,catalog
 Probability,Probability_FarsiDesc,nvarchar(50),Title,Title,catalog
@@ -237,216 +237,216 @@ Consequence,Consequence_FarsiDesc,nvarchar(50),Title,Title,catalog
 Consequence,Consequence_Number,int,Number,Number,catalog
 Consequence,Consequence_LatinDesc,varchar(50),LatinDesc,LatinDesc,catalog
 Consequence,Consequence_Comment,nvarchar(200),Comment,Comment,catalog
-IdentityHdr,IdentityHdr_Pkey,int,Id,IdentityHdr_Pkey,
-IdentityHdr,RiskDtl_Fkey,int,RiskDtlFkey,RiskDtl_Fkey,RiskDtl
-IdentityHdr,RiskHdr_Fkey,int,RiskHdrFkey,RiskHdr_Fkey,RiskHdr
-IdentityHdr,IdentityHdr_LocationType,smallint,LocationType,IdentityHdr_LocationType,
-IdentityHdr,IdentityHdr_Comment,nvarchar(1000),Comment,IdentityHdr_Comment,
-IdentityHdr,IdentityHdr_TimeRisk,nvarchar(50),TimeRisk,IdentityHdr_TimeRisk,
-IdentityHdr,IdentityHdr_Identity,nvarchar(50),Identity,IdentityHdr_Identity,
-IdentityHdr,IdentityHdr_Date,char(10),Date,IdentityHdr_Date,
-IdentityHdr,RiskTypeInside_ListFkey,varchar(100),RiskTypeInsideListFkey,RiskTypeInside_ListFkey,legacy reference
-IdentityHdr,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-IdentityHdr,RiskTypeInside_ListRoykardFkey,varchar(100),RiskTypeInsideListRoykardFkey,RiskTypeInside_ListRoykardFkey,legacy reference
-IdentityHdr,RiskTypeInside_Fkey,int,RiskTypeInsideFkey,RiskTypeInside_Fkey,RiskTypeInside
-Approach,Approach_Pkey,int,Id,Approach_Pkey,
-Approach,Approach_Desc,nvarchar(50),Desc,Approach_Desc,
-Approach,Approach_pType,smallint,PType,Approach_pType,
-ForceRisk,ForceRisk_Pkey,int,Id,ForceRisk_Pkey,
-ForceRisk,ForceRisk_Desc,nvarchar(50),Desc,ForceRisk_Desc,
-ForceRisk,ForceRisk_Abbreviation,varchar(2),Abbreviation,ForceRisk_Abbreviation,
-ForceRisk,Approach_Fkey,int,ApproachFkey,Approach_Fkey,Approach
-ForceRisk,ForceRisk_IsFormIdentity,bit,IsFormIdentity,ForceRisk_IsFormIdentity,
-GradeRisk,GradeRisk_Pkey,int,Id,GradeRisk_Pkey,
-GradeRisk,Probability_Fkey,int,ProbabilityFkey,Probability_Fkey,Probability
-GradeRisk,ForceRisk_Fkey,int,ForceRiskFkey,ForceRisk_Fkey,ForceRisk
-GradeRisk,Consequence_Fkey,int,ConsequenceFkey,Consequence_Fkey,Consequence
-RiskDtl,RiskDtl_Pkey,int,Id,RiskDtl_Pkey,
-RiskDtl,RiskHdr_Fkey,int,RiskHdrFkey,RiskHdr_Fkey,RiskHdr
-RiskDtl,RiskDtl_Desc,nvarchar(200),Desc,RiskDtl_Desc,
-RiskDtl,RiskType_Fkey,int,RiskTypeFkey,RiskType_Fkey,RiskType
-RiskDtl,Consequence_Fkey,int,ConsequenceFkey,Consequence_Fkey,Consequence
-RiskDtl,Probability_Fkey,int,ProbabilityFkey,Probability_Fkey,Probability
-RiskDtl,FormOuter_Fkey,int,FormOuterFkey,FormOuter_Fkey,legacy reference
-RiskDtl,RiskDtl_AmelType,smallint,AmelType,RiskDtl_AmelType,
-RiskDtl,Approach_ListFkey,varchar(100),ApproachListFkey,Approach_ListFkey,legacy reference
-RiskAnalize,RiskAnalize_Pkey,int,Id,RiskAnalize_Pkey,
-RiskAnalize,RiskAnalize_Date,char(10),Date,RiskAnalize_Date,
-RiskAnalize,RiskAnalize_No,varchar(10),No,RiskAnalize_No,
-RiskAnalize,RiskMain_Fkey,int,RiskMainFkey,RiskMain_Fkey,RiskMain
-RiskAnalize,Consequence_Fkey,int,ConsequenceFkey,Consequence_Fkey,Consequence
-RiskAnalize,Probability_Fkey,int,ProbabilityFkey,Probability_Fkey,Probability
-RiskAnalize,Approach_ListFkey,varchar(100),ApproachListFkey,Approach_ListFkey,legacy reference
-RiskAnalize,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-RiskAnalize,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-RiskAnalize,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-WorkFlow,WorkFlow_Pkey,int,Id,WorkFlow_Pkey,
-WorkFlow,TblForms_Fkey,int,TblFormsFkey,TblForms_Fkey,TblForms
-WorkFlow,TblMaster_Fkey,int,TblMasterFkey,TblMaster_Fkey,legacy reference
-WorkFlow,TblDetail_Fkey,int,TblDetailFkey,TblDetail_Fkey,legacy reference
-WorkFlow,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
+IdentityHdr,IdentityHdr_Pkey,int,Id,Id,
+IdentityHdr,RiskDtl_Fkey,int,RiskDetailId,RiskDetailId,RiskDtl
+IdentityHdr,RiskHdr_Fkey,int,RiskHeaderId,RiskHeaderId,RiskHdr
+IdentityHdr,IdentityHdr_LocationType,smallint,LocationType,LocationType,
+IdentityHdr,IdentityHdr_Comment,nvarchar(1000),Comment,Comment,
+IdentityHdr,IdentityHdr_TimeRisk,nvarchar(50),TimeRisk,TimeRisk,
+IdentityHdr,IdentityHdr_Identity,nvarchar(50),Identity,Identity,
+IdentityHdr,IdentityHdr_Date,char(10),Date,Date,
+IdentityHdr,RiskTypeInside_ListFkey,varchar(100),InternalRiskTypeIds,InternalRiskTypeIds,legacy reference
+IdentityHdr,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+IdentityHdr,RiskTypeInside_ListRoykardFkey,varchar(100),InternalRiskApproachIds,InternalRiskApproachIds,legacy reference
+IdentityHdr,RiskTypeInside_Fkey,int,InternalRiskTypeId,InternalRiskTypeId,RiskTypeInside
+Approach,Approach_Pkey,int,Id,Id,
+Approach,Approach_Desc,nvarchar(50),Description,Description,
+Approach,Approach_pType,smallint,ProcessType,ProcessType,
+ForceRisk,ForceRisk_Pkey,int,Id,Id,
+ForceRisk,ForceRisk_Desc,nvarchar(50),Description,Description,
+ForceRisk,ForceRisk_Abbreviation,varchar(2),Abbreviation,Abbreviation,
+ForceRisk,Approach_Fkey,int,ApproachId,ApproachId,Approach
+ForceRisk,ForceRisk_IsFormIdentity,bit,IsFormIdentity,IsFormIdentity,
+GradeRisk,GradeRisk_Pkey,int,Id,Id,
+GradeRisk,Probability_Fkey,int,ProbabilityId,ProbabilityId,Probability
+GradeRisk,ForceRisk_Fkey,int,RiskSeverityId,RiskSeverityId,ForceRisk
+GradeRisk,Consequence_Fkey,int,ConsequenceId,ConsequenceId,Consequence
+RiskDtl,RiskDtl_Pkey,int,Id,Id,
+RiskDtl,RiskHdr_Fkey,int,RiskHeaderId,RiskHeaderId,RiskHdr
+RiskDtl,RiskDtl_Desc,nvarchar(200),Description,Description,
+RiskDtl,RiskType_Fkey,int,RiskTypeId,RiskTypeId,RiskType
+RiskDtl,Consequence_Fkey,int,ConsequenceId,ConsequenceId,Consequence
+RiskDtl,Probability_Fkey,int,ProbabilityId,ProbabilityId,Probability
+RiskDtl,FormOuter_Fkey,int,ExternalFormId,ExternalFormId,legacy reference
+RiskDtl,RiskDtl_AmelType,smallint,AmelType,AmelType,
+RiskDtl,Approach_ListFkey,varchar(100),ApproachIds,ApproachIds,legacy reference
+RiskAnalize,RiskAnalize_Pkey,int,Id,Id,
+RiskAnalize,RiskAnalize_Date,char(10),Date,Date,
+RiskAnalize,RiskAnalize_No,varchar(10),Number,Number,
+RiskAnalize,RiskMain_Fkey,int,RiskRecordId,RiskRecordId,RiskMain
+RiskAnalize,Consequence_Fkey,int,ConsequenceId,ConsequenceId,Consequence
+RiskAnalize,Probability_Fkey,int,ProbabilityId,ProbabilityId,Probability
+RiskAnalize,Approach_ListFkey,varchar(100),ApproachIds,ApproachIds,legacy reference
+RiskAnalize,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+RiskAnalize,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+RiskAnalize,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+WorkFlow,WorkFlow_Pkey,int,Id,Id,
+WorkFlow,TblForms_Fkey,int,FormDefinitionId,FormDefinitionId,TblForms
+WorkFlow,TblMaster_Fkey,int,MasterId,MasterId,legacy reference
+WorkFlow,TblDetail_Fkey,int,DetailId,DetailId,legacy reference
+WorkFlow,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
 WorkFlow,Personeli_GetId,int,ReceiverPositionGuid,ReceiverPositionGuid,UserManagement reference; resolve before import
 WorkFlow,Personeli_GiveId,int,SenderPositionGuid,SenderPositionGuid,UserManagement reference; resolve before import
-WorkFlow,WorkFlow_Date,char(10),Date,WorkFlow_Date,
-WorkFlow,WorkFlow_Time,char(8),Time,WorkFlow_Time,
+WorkFlow,WorkFlow_Date,char(10),Date,Date,
+WorkFlow,WorkFlow_Time,char(8),Time,Time,
 WorkFlow,Comment,nvarchar(500),Comment,Comment,
-WorkFlow,WorkFlow_IsRead,bit,IsRead,WorkFlow_IsRead,
-WorkFlow,WorkFlow_TypeSend,smallint,TypeSend,WorkFlow_TypeSend,
-WorkFlow,WorkFlow_GetDate,char(10),GetDate,WorkFlow_GetDate,
-WorkFlow,WorkFlow_GetTime,varchar(8),GetTime,WorkFlow_GetTime,
+WorkFlow,WorkFlow_IsRead,bit,IsRead,IsRead,
+WorkFlow,WorkFlow_TypeSend,smallint,SendType,SendType,
+WorkFlow,WorkFlow_GetDate,char(10),ReceivedDate,ReceivedDate,
+WorkFlow,WorkFlow_GetTime,varchar(8),ReceivedTime,ReceivedTime,
 HazarsType,Id,int,Id,Id,
 HazarsType,Title,nvarchar(50),Title,Title,
 JobHazardsHdr,Id,int,Id,Id,
-JobHazardsHdr,Creator,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+JobHazardsHdr,Creator,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 JobHazardsHdr,CreationDate,char(10),CreationDate,CreationDate,
 JobHazardsHdr,Title,nvarchar(500),Title,Title,
-JobHazardsHdr,HazarsTypeId,int,HazarsTypeId,HazarsTypeId,HazarsType
+JobHazardsHdr,HazarsTypeId,int,HazardTypeId,HazardTypeId,HazarsType
 JobHazardsHdr,OfficeId,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
 JobHazardsHdr,FormNumber,int,FormNumber,FormNumber,
 JobHazardsHdr,FormDate,char(10),FormDate,FormDate,
-JobHazardsHdr,ProcessDorehHdrId,int,ProcessDorehHdrId,ProcessDorehHdrId,ProcessDorehHdr
-JobHazardsHdr,FlwProcBoxId,int,FlwProcBoxId,FlwProcBoxId,FlwProcessBox
+JobHazardsHdr,ProcessDorehHdrId,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+JobHazardsHdr,FlwProcBoxId,int,ProcessStepId,ProcessStepId,FlwProcessBox
 JobHazardsHdr,NormalType,smallint,NormalType,NormalType,
-JobHazardsHdr,TypeSend,smallint,TypeSend,TypeSend,
-JobHazardsHdr,JobHazardsPeriodId,int,JobHazardsPeriodId,JobHazardsPeriodId,JobHazardsPeriod
-RiskHdr,RiskHdr_Pkey,int,Id,RiskHdr_Pkey,
-RiskHdr,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-RiskHdr,RiskHdr_Date,char(10),Date,RiskHdr_Date,
-RiskHdr,RiskHdr_No,int,No,RiskHdr_No,
+JobHazardsHdr,TypeSend,smallint,SendType,SendType,
+JobHazardsHdr,JobHazardsPeriodId,int,JobHazardPeriodId,JobHazardPeriodId,JobHazardsPeriod
+RiskHdr,RiskHdr_Pkey,int,Id,Id,
+RiskHdr,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+RiskHdr,RiskHdr_Date,char(10),Date,Date,
+RiskHdr,RiskHdr_No,int,Number,Number,
 RiskHdr,TblOffice_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-RiskHdr,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-RiskHdr,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-RiskHdr,RiskForms_Fkey,int,RiskFormsFkey,RiskForms_Fkey,RiskForms
-RiskHdr,FormHdrOuter_Fkey,int,FormHdrOuterFkey,FormHdrOuter_Fkey,legacy reference
-TblConvertRisk,TblConvertRisk_Pkey,int,Id,TblConvertRisk_Pkey,
+RiskHdr,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+RiskHdr,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+RiskHdr,RiskForms_Fkey,int,RiskAssessmentFormId,RiskAssessmentFormId,RiskForms
+RiskHdr,FormHdrOuter_Fkey,int,ExternalFormHeaderId,ExternalFormHeaderId,legacy reference
+TblConvertRisk,TblConvertRisk_Pkey,int,Id,Id,
 TblConvertRisk,Type,nvarchar(300),Type,Type,
 TblConvertRisk,Description,nvarchar(max),Description,Description,
 TblConvertRisk,Probability,varchar(2),Probability,Probability,
 TblConvertRisk,Consequence,varchar(10),Consequence,Consequence,
-TblConvertRisk,RiskActions,nvarchar(1000),RiskActions,RiskActions,
-TblConvertRisk,RiskHdr_Fkey,int,RiskHdrFkey,RiskHdr_Fkey,RiskHdr
-TblConvertRisk,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+TblConvertRisk,RiskActions,nvarchar(1000),MitigationActions,MitigationActions,
+TblConvertRisk,RiskHdr_Fkey,int,RiskHeaderId,RiskHeaderId,RiskHdr
+TblConvertRisk,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 TblConvertRisk,Comment,nvarchar(max),Comment,Comment,
-TblConvertRisk,RiskActionsPerior,nvarchar(max),RiskActionsPerior,RiskActionsPerior,
+TblConvertRisk,RiskActionsPerior,nvarchar(max),PriorMitigationActions,PriorMitigationActions,
 JobHazardsAnalize,Id,int,Id,Id,
-JobHazardsAnalize,JobHazardsHdrId,int,JobHazardsHdrId,JobHazardsHdrId,JobHazardsHdr
-JobHazardsAnalize,TblProbabilityId,int,TblProbabilityId,TblProbabilityId,Tbl_Probability
+JobHazardsAnalize,JobHazardsHdrId,int,JobHazardId,JobHazardId,JobHazardsHdr
+JobHazardsAnalize,TblProbabilityId,int,VentureProbabilityId,VentureProbabilityId,Tbl_Probability
 JobHazardsAnalize,IntensityId,int,IntensityId,IntensityId,Intensity
 JobHazardsAnalize,CreationDate,char(10),CreationDate,CreationDate,
-JobHazardsAnalize,Creator,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-JobHazardsAnalize,JobHazardsPeriodId,int,JobHazardsPeriodId,JobHazardsPeriodId,JobHazardsPeriod
-JobHazardsAnalize,TypeSend,smallint,TypeSend,TypeSend,
+JobHazardsAnalize,Creator,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+JobHazardsAnalize,JobHazardsPeriodId,int,JobHazardPeriodId,JobHazardPeriodId,JobHazardsPeriod
+JobHazardsAnalize,TypeSend,smallint,SendType,SendType,
 JobHazardsPeriod,Id,int,Id,Id,
 JobHazardsPeriod,StartDate,char(10),StartDate,StartDate,
 JobHazardsPeriod,EndDate,char(10),EndDate,EndDate,
 JobHazardsPeriod,ClosePeriod,bit,ClosePeriod,ClosePeriod,
-JobHazardsPeriod,PeriodDesc,nvarchar(100),PeriodDesc,PeriodDesc,
-JobHazardsPeriod,IsDisplay,bit,IsDisplay,IsDisplay,
-JobHazardsPeriod,JobHazardsPeriodId,int,JobHazardsPeriodId,JobHazardsPeriodId,
-AccessRiskForms,AccessRiskForms_Pkey,int,Id,AccessRiskForms_Pkey,
-AccessRiskForms,RiskForms_Fkey,int,RiskFormsFkey,RiskForms_Fkey,RiskForms
+JobHazardsPeriod,PeriodDesc,nvarchar(100),PeriodDescription,PeriodDescription,
+JobHazardsPeriod,IsDisplay,bit,IsVisible,IsVisible,
+JobHazardsPeriod,JobHazardsPeriodId,int,JobHazardPeriodId,JobHazardPeriodId,
+AccessRiskForms,AccessRiskForms_Pkey,int,Id,Id,
+AccessRiskForms,RiskForms_Fkey,int,RiskAssessmentFormId,RiskAssessmentFormId,RiskForms
 AccessRiskForms,Personeli_Fkey,int,PositionGuid,PositionGuid,UserManagement reference; resolve before import
-ControlDtl,ControlDtl_Pkey,int,Id,ControlDtl_Pkey,
-ControlDtl,ControlHdr_Fkey,int,ControlHdrFkey,ControlHdr_Fkey,ControlHdr
-ControlDtl,ControlDtl_StartDate,char(10),StartDate,ControlDtl_StartDate,
-ControlDtl,ControlDtl_EndDate,char(10),EndDate,ControlDtl_EndDate,
-ControlDtl,ProjectDtl_Fkey,int,ProjectDtlFkey,ProjectDtl_Fkey,legacy reference
-ControlDtl,ControlDtl_Desc,nvarchar(300),Desc,ControlDtl_Desc,
-ControlDtl,ControlDtl_Manabe,nvarchar(1000),Manabe,ControlDtl_Manabe,
+ControlDtl,ControlDtl_Pkey,int,Id,Id,
+ControlDtl,ControlHdr_Fkey,int,ControlHeaderId,ControlHeaderId,ControlHdr
+ControlDtl,ControlDtl_StartDate,char(10),StartDate,StartDate,
+ControlDtl,ControlDtl_EndDate,char(10),EndDate,EndDate,
+ControlDtl,ProjectDtl_Fkey,int,ProjectDetailId,ProjectDetailId,legacy reference
+ControlDtl,ControlDtl_Desc,nvarchar(300),Description,Description,
+ControlDtl,ControlDtl_Manabe,nvarchar(1000),Resources,Resources,
 ControlDtl,PersonelExecute_Fkey,int,ExecutorPositionGuid,ExecutorPositionGuid,UserManagement reference; resolve before import
-ControlHdr,ControlHdr_Pkey,int,Id,ControlHdr_Pkey,
-ControlHdr,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-ControlHdr,ControlHdr_Date,char(10),Date,ControlHdr_Date,
-ControlHdr,Project_Fkey,int,ProjectFkey,Project_Fkey,legacy reference
-ControlHdr,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-ControlHdr,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-ControlHdr,ControlHdr_Number,int,Number,ControlHdr_Number,
-ControlHdr,RiskDtl_Fkey,int,RiskDtlFkey,RiskDtl_Fkey,RiskDtl
-ControlHdr,RiskHdr_Fkey,int,RiskHdrFkey,RiskHdr_Fkey,RiskHdr
-DtlStructure,DtlStructure_Pkey,int,Id,DtlStructure_Pkey,
-DtlStructure,HdrStructure_Fkey,int,HdrStructureFkey,HdrStructure_Fkey,HdrStructure
-DtlStructure,DtlStructure_Radif,int,Radif,DtlStructure_Radif,
-DtlStructure,DtlStructure_LName,varchar(20),LName,DtlStructure_LName,
-DtlStructure,DtlStructure_FName,nvarchar(50),FName,DtlStructure_FName,
-DtlStructure,DtlStructure_FldType,smallint,FldType,DtlStructure_FldType,
-DtlStructure,DtlStructure_ColNo,int,ColNo,DtlStructure_ColNo,
-DtlStructure,DtlStructure_CharCount,int,CharCount,DtlStructure_CharCount,
-DtlStructure,DtlStructure_StartIndex,int,StartIndex,DtlStructure_StartIndex,
-EnvEffects,EnvEffects_Pkey,int,Id,EnvEffects_Pkey,
-EnvEffects,EnvEffects_Desc,nvarchar(150),Desc,EnvEffects_Desc,
-EnvEffects,EnvEffects_Ptype,smallint,Ptype,EnvEffects_Ptype,
-EnvEffectsList,EnvEffectsList_Pkey,int,Id,EnvEffectsList_Pkey,
-EnvEffectsList,TableValue_Fkey,int,TableValueFkey,TableValue_Fkey,legacy reference
-EnvEffectsList,EnvFeatureAndEffectsDtl_Fkey,int,EnvFeatureAndEffectsDtlFkey,EnvFeatureAndEffectsDtl_Fkey,EnvFeatureAndEffectsDtl
-EnvEffectsList,EnvEffectsList_Type,smallint,Type,EnvEffectsList_Type,
-EnvFeature,EnvFeature_Pkey,int,Id,EnvFeature_Pkey,
-EnvFeature,EnvFeature_Desc,nvarchar(150),Desc,EnvFeature_Desc,
-EnvFeature,EnvFeature_PType,smallint,PType,EnvFeature_PType,
-EnvFeatureDefault,EnvFeatureDefault_Pkey,int,Id,EnvFeatureDefault_Pkey,
-EnvFeatureDefault,EnvFeatureDefault_Value,float,Value,EnvFeatureDefault_Value,
-EnvFeatureDefault,EnvFeatureDefault_StartDate,char(4),StartDate,EnvFeatureDefault_StartDate,
-EnvFeatureDefault,EnvFeatureDefault_EndDate,char(4),EndDate,EnvFeatureDefault_EndDate,
-EnvFeatureDefault,EnvFeatureDefault_Series,varchar(100),Series,EnvFeatureDefault_Series,
-EnvTemplateActivity,EnvTemplateActivity_Pkey,int,Id,EnvTemplateActivity_Pkey,
-EnvTemplateActivity,EnvActivity_Fkey,int,EnvActivityFkey,EnvActivity_Fkey,EnvActivity
-EnvTemplateActivity,EnvTemplateOffice_Fkey,int,EnvTemplateOfficeFkey,EnvTemplateOffice_Fkey,EnvTemplateOffice
-EnvTemplateFeature,EnvTemplateFeature_Pkey,int,Id,EnvTemplateFeature_Pkey,
-EnvTemplateFeature,Table_Fkey,int,TableFkey,Table_Fkey,legacy reference
-EnvTemplateFeature,EnvTemplateActivity_Fkey,int,EnvTemplateActivityFkey,EnvTemplateActivity_Fkey,EnvTemplateActivity
-EnvTemplateFeature,EnvTemplateFeature_pType,tinyint,PType,EnvTemplateFeature_pType,
-EnvTemplateOffice,EnvTemplateOffice_Pkey,int,Id,EnvTemplateOffice_Pkey,
+ControlHdr,ControlHdr_Pkey,int,Id,Id,
+ControlHdr,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+ControlHdr,ControlHdr_Date,char(10),Date,Date,
+ControlHdr,Project_Fkey,int,ProjectId,ProjectId,legacy reference
+ControlHdr,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+ControlHdr,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+ControlHdr,ControlHdr_Number,int,Number,Number,
+ControlHdr,RiskDtl_Fkey,int,RiskDetailId,RiskDetailId,RiskDtl
+ControlHdr,RiskHdr_Fkey,int,RiskHeaderId,RiskHeaderId,RiskHdr
+DtlStructure,DtlStructure_Pkey,int,Id,Id,
+DtlStructure,HdrStructure_Fkey,int,ImportLayoutId,ImportLayoutId,HdrStructure
+DtlStructure,DtlStructure_Radif,int,RowNumber,RowNumber,
+DtlStructure,DtlStructure_LName,varchar(20),LName,LName,
+DtlStructure,DtlStructure_FName,nvarchar(50),FName,FName,
+DtlStructure,DtlStructure_FldType,smallint,FieldType,FieldType,
+DtlStructure,DtlStructure_ColNo,int,ColumnNumber,ColumnNumber,
+DtlStructure,DtlStructure_CharCount,int,CharacterCount,CharacterCount,
+DtlStructure,DtlStructure_StartIndex,int,StartIndex,StartIndex,
+EnvEffects,EnvEffects_Pkey,int,Id,Id,
+EnvEffects,EnvEffects_Desc,nvarchar(150),Description,Description,
+EnvEffects,EnvEffects_Ptype,smallint,ProcessType,ProcessType,
+EnvEffectsList,EnvEffectsList_Pkey,int,Id,Id,
+EnvEffectsList,TableValue_Fkey,int,TableValueId,TableValueId,legacy reference
+EnvEffectsList,EnvFeatureAndEffectsDtl_Fkey,int,EnvironmentalAssessmentDetailId,EnvironmentalAssessmentDetailId,EnvFeatureAndEffectsDtl
+EnvEffectsList,EnvEffectsList_Type,smallint,Type,Type,
+EnvFeature,EnvFeature_Pkey,int,Id,Id,
+EnvFeature,EnvFeature_Desc,nvarchar(150),Description,Description,
+EnvFeature,EnvFeature_PType,smallint,ProcessType,ProcessType,
+EnvFeatureDefault,EnvFeatureDefault_Pkey,int,Id,Id,
+EnvFeatureDefault,EnvFeatureDefault_Value,float,Value,Value,
+EnvFeatureDefault,EnvFeatureDefault_StartDate,char(4),StartDate,StartDate,
+EnvFeatureDefault,EnvFeatureDefault_EndDate,char(4),EndDate,EndDate,
+EnvFeatureDefault,EnvFeatureDefault_Series,varchar(100),Series,Series,
+EnvTemplateActivity,EnvTemplateActivity_Pkey,int,Id,Id,
+EnvTemplateActivity,EnvActivity_Fkey,int,EnvironmentalActivityId,EnvironmentalActivityId,EnvActivity
+EnvTemplateActivity,EnvTemplateOffice_Fkey,int,EnvironmentalTemplateUnitId,EnvironmentalTemplateUnitId,EnvTemplateOffice
+EnvTemplateFeature,EnvTemplateFeature_Pkey,int,Id,Id,
+EnvTemplateFeature,Table_Fkey,int,TableId,TableId,legacy reference
+EnvTemplateFeature,EnvTemplateActivity_Fkey,int,EnvironmentalTemplateActivityId,EnvironmentalTemplateActivityId,EnvTemplateActivity
+EnvTemplateFeature,EnvTemplateFeature_pType,tinyint,ProcessType,ProcessType,
+EnvTemplateOffice,EnvTemplateOffice_Pkey,int,Id,Id,
 EnvTemplateOffice,Office_Fkey,int,UnitGuid,UnitGuid,UserManagement reference; resolve before import
-EnvTemplateOffice,EnvTemplateOffice_Ptype,smallint,Ptype,EnvTemplateOffice_Ptype,
-HdrStructure,HdrStructure_Pkey,int,Id,HdrStructure_Pkey,
-HdrStructure,HdrStructure_Desc,nvarchar(50),Desc,HdrStructure_Desc,
-HdrStructure,HdrStructure_Seprator,nvarchar(10),Seprator,HdrStructure_Seprator,
-HdrStructure,HdrStructure_FileType,smallint,FileType,HdrStructure_FileType,
-IdentityComControl,IdentityComControl_Pkey,int,Id,IdentityComControl_Pkey,
-IdentityComControl,IdentityComControl_Desc,nvarchar(1000),Desc,IdentityComControl_Desc,
-IdentityComControl,IdentityHdr_Fkey,int,IdentityHdrFkey,IdentityHdr_Fkey,IdentityHdr
-IdentityComManage,IdentityComManage_Pkey,int,Id,IdentityComManage_Pkey,
-IdentityComManage,IdentityComManage_Desc,nvarchar(1000),Desc,IdentityComManage_Desc,
-IdentityComManage,IdentityHdr_Fkey,int,IdentityHdrFkey,IdentityHdr_Fkey,IdentityHdr
+EnvTemplateOffice,EnvTemplateOffice_Ptype,smallint,ProcessType,ProcessType,
+HdrStructure,HdrStructure_Pkey,int,Id,Id,
+HdrStructure,HdrStructure_Desc,nvarchar(50),Description,Description,
+HdrStructure,HdrStructure_Seprator,nvarchar(10),Separator,Separator,
+HdrStructure,HdrStructure_FileType,smallint,FileType,FileType,
+IdentityComControl,IdentityComControl_Pkey,int,Id,Id,
+IdentityComControl,IdentityComControl_Desc,nvarchar(1000),Description,Description,
+IdentityComControl,IdentityHdr_Fkey,int,RiskIdentificationId,RiskIdentificationId,IdentityHdr
+IdentityComManage,IdentityComManage_Pkey,int,Id,Id,
+IdentityComManage,IdentityComManage_Desc,nvarchar(1000),Description,Description,
+IdentityComManage,IdentityHdr_Fkey,int,RiskIdentificationId,RiskIdentificationId,IdentityHdr
 JobHazardsAgent,Id,int,Id,Id,
 JobHazardsAgent,Title,nvarchar(1000),Title,Title,
-JobHazardsAgent,JobHazardsHdrId,int,JobHazardsHdrId,JobHazardsHdrId,JobHazardsHdr
+JobHazardsAgent,JobHazardsHdrId,int,JobHazardId,JobHazardId,JobHazardsHdr
 JobHazardsAgent,Model,smallint,Model,Model,
-JobHazardsAgent,Creator,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+JobHazardsAgent,Creator,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 JobHazardsAgent,CreationDate,char(10),CreationDate,CreationDate,
-RiskActions,RiskActions_Pkey,int,Id,RiskActions_Pkey,
-RiskActions,RiskActions_Desc,nvarchar(1000),Desc,RiskActions_Desc,
-RiskActions,RiskDtl_Fkey,int,RiskDtlFkey,RiskDtl_Fkey,RiskDtl
-RiskActions,RiskActions_State,smallint,State,RiskActions_State,
-RiskAnalizeLog,RiskAnalizeLog_Pkey,int,Id,RiskAnalizeLog_Pkey,
-RiskAnalizeLog,RiskAnalizeLog_Date,char(10),Date,RiskAnalizeLog_Date,
-RiskAnalizeLog,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
-RiskAnalizeLog,RiskAnalize_Fkey,int,RiskAnalizeFkey,RiskAnalize_Fkey,RiskAnalize
-RiskAnalizeLog,RiskMain_Fkey,int,RiskMainFkey,RiskMain_Fkey,RiskMain
-RiskAnalizeLog,RiskAnalize_BeforeDate,char(10),RiskAnalizeBeforeDate,RiskAnalize_BeforeDate,
-RiskAnalizeLog,Consequence_BeforeFkey,int,ConsequenceBeforeFkey,Consequence_BeforeFkey,Consequence
-RiskAnalizeLog,Probability_BeforeFkey,int,ProbabilityBeforeFkey,Probability_BeforeFkey,Probability
-RiskAnalizeLog,Approach_BeforeListFkey,varchar(100),ApproachBeforeListFkey,Approach_BeforeListFkey,legacy reference
-RiskAnalizeLog,FlwProcessBox_Fkey,int,FlwProcessBoxFkey,FlwProcessBox_Fkey,FlwProcessBox
-RiskAnalizeLog,ProcessDorehHdr_Fkey,int,ProcessDorehHdrFkey,ProcessDorehHdr_Fkey,ProcessDorehHdr
-RiskAnalizeLog,RiskAnalize_AfterDate,char(10),RiskAnalizeAfterDate,RiskAnalize_AfterDate,
-RiskAnalizeLog,Consequence_AfterFkey,int,ConsequenceAfterFkey,Consequence_AfterFkey,Consequence
-RiskAnalizeLog,Approach_AfterListFkey,varchar(100),ApproachAfterListFkey,Approach_AfterListFkey,legacy reference
-RiskControl,RiskControl_Pkey,int,Id,RiskControl_Pkey,
-RiskControl,RiskControl_pType,smallint,PType,RiskControl_pType,
-RiskControl,RiskControl_Comment,nvarchar(max),Comment,RiskControl_Comment,
-RiskControl,TblMaster_Fkey,int,TblMasterFkey,TblMaster_Fkey,legacy reference
-RiskControl,RiskAnalize_Fkey,int,RiskAnalizeFkey,RiskAnalize_Fkey,RiskAnalize
-RiskControl,RiskMain_Fkey,int,RiskMainFkey,RiskMain_Fkey,RiskMain
-RiskForms,RiskForms_Pkey,int,Id,RiskForms_Pkey,
-RiskForms,RiskForms_Name,nvarchar(100),Name,RiskForms_Name,
-VentureAgent,VentureAgent_Pkey,int,Id,VentureAgent_Pkey,
-VentureAgent,VentureAgent_Desc,nvarchar(1000),Desc,VentureAgent_Desc,
-VentureAgent,Venture_Fkey,int,VentureFkey,Venture_Fkey,Venture
+RiskActions,RiskActions_Pkey,int,Id,Id,
+RiskActions,RiskActions_Desc,nvarchar(1000),Description,Description,
+RiskActions,RiskDtl_Fkey,int,RiskDetailId,RiskDetailId,RiskDtl
+RiskActions,RiskActions_State,smallint,State,State,
+RiskAnalizeLog,RiskAnalizeLog_Pkey,int,Id,Id,
+RiskAnalizeLog,RiskAnalizeLog_Date,char(10),Date,Date,
+RiskAnalizeLog,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
+RiskAnalizeLog,RiskAnalize_Fkey,int,RiskAnalysisId,RiskAnalysisId,RiskAnalize
+RiskAnalizeLog,RiskMain_Fkey,int,RiskRecordId,RiskRecordId,RiskMain
+RiskAnalizeLog,RiskAnalize_BeforeDate,char(10),PreviousAnalysisDate,PreviousAnalysisDate,
+RiskAnalizeLog,Consequence_BeforeFkey,int,ConsequenceBeforeId,ConsequenceBeforeId,Consequence
+RiskAnalizeLog,Probability_BeforeFkey,int,ProbabilityBeforeId,ProbabilityBeforeId,Probability
+RiskAnalizeLog,Approach_BeforeListFkey,varchar(100),PreviousApproachIds,PreviousApproachIds,legacy reference
+RiskAnalizeLog,FlwProcessBox_Fkey,int,ProcessStepId,ProcessStepId,FlwProcessBox
+RiskAnalizeLog,ProcessDorehHdr_Fkey,int,ProcessPeriodId,ProcessPeriodId,ProcessDorehHdr
+RiskAnalizeLog,RiskAnalize_AfterDate,char(10),NewAnalysisDate,NewAnalysisDate,
+RiskAnalizeLog,Consequence_AfterFkey,int,ConsequenceAfterId,ConsequenceAfterId,Consequence
+RiskAnalizeLog,Approach_AfterListFkey,varchar(100),NewApproachIds,NewApproachIds,legacy reference
+RiskControl,RiskControl_Pkey,int,Id,Id,
+RiskControl,RiskControl_pType,smallint,ProcessType,ProcessType,
+RiskControl,RiskControl_Comment,nvarchar(max),Comment,Comment,
+RiskControl,TblMaster_Fkey,int,MasterId,MasterId,legacy reference
+RiskControl,RiskAnalize_Fkey,int,RiskAnalysisId,RiskAnalysisId,RiskAnalize
+RiskControl,RiskMain_Fkey,int,RiskRecordId,RiskRecordId,RiskMain
+RiskForms,RiskForms_Pkey,int,Id,Id,
+RiskForms,RiskForms_Name,nvarchar(100),Name,Name,
+VentureAgent,VentureAgent_Pkey,int,Id,Id,
+VentureAgent,VentureAgent_Desc,nvarchar(1000),Description,Description,
+VentureAgent,Venture_Fkey,int,VentureId,VentureId,Venture
 VentureAgent,AgentRiskTypeInsideId,int,AgentRiskTypeInsideId,AgentRiskTypeInsideId,RiskTypeInside
-VenturePositive,VenturePositive_Pkey,int,Id,VenturePositive_Pkey,
-VenturePositive,Venture_Fkey,int,VentureFkey,Venture_Fkey,Venture
-VenturePositive,VenturePositive_Desc,nvarchar(1000),Desc,VenturePositive_Desc,
-VenturePositive,Venture_Ptype,smallint,VenturePtype,Venture_Ptype,
-VenturePositive,Personeli_Fkey,int,CreatedByUserGuid,CreatedByUserGuid,UserManagement reference; resolve before import
+VenturePositive,VenturePositive_Pkey,int,Id,Id,
+VenturePositive,Venture_Fkey,int,VentureId,VentureId,Venture
+VenturePositive,VenturePositive_Desc,nvarchar(1000),Description,Description,
+VenturePositive,Venture_Ptype,smallint,VenturePtype,VenturePtype,
+VenturePositive,Personeli_Fkey,int,CreatedBy,CreatedBy,UserManagement reference; resolve before import
 VenturePositive,CreationDate,char(10),CreationDate,CreationDate,
 VenturePositive,PositiveRiskTypeInsideId,int,PositiveRiskTypeInsideId,PositiveRiskTypeInsideId,RiskTypeInside

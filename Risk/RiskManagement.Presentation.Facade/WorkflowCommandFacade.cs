@@ -13,5 +13,5 @@ public class WorkflowCommandFacade(IResponsiveCommandBusAsync responsiveCommandB
 
     [RequirePermission(Permissions.WorkflowRead)]
     public Task<Result<bool>> MarkRead(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<MarkWorkflowReadDto, Result<bool>>(new(guid, revision));
+        responsiveCommandBusAsync.Dispatch<MarkWorkflowReadDto, Result<bool>>(new MarkWorkflowReadDto { Guid = guid, Revision = revision });
 }

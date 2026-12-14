@@ -17,6 +17,6 @@ public class ConsequenceCommandFacade(IResponsiveCommandBusAsync responsiveComma
 
     [RequirePermission(Permissions.ConsequenceDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteConsequenceDto, Result<bool>>(new DeleteConsequenceDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteConsequenceDto, Result<bool>>(new DeleteConsequenceDto { Guid = guid, Revision = revision });
 
 }

@@ -1,12 +1,28 @@
+using RiskManagement.Domain.VentureAgg;
+using Epc.Domain;
+
 namespace RiskManagement.Domain.VentureResponseAgg;
 
-public sealed class VentureResponse : IPositionRecord
+public class VentureResponse : AuditableAggregateRootBase<int>, IAggregateRoot, IPositionRecord
 {
-    public int Id { get; set; }
-    public string? ResponseDesc { get; set; }
+    public VentureResponse() { }
+
+    public VentureResponse(Guid creator, Guid positionGuid) : base(creator)
+    {
+        PositionGuid = positionGuid;
+    }
+
+    public void Edit(Guid creator, VentureResponse values)
+    {
+        ResponseDescription = values.ResponseDescription;
+        ResponseType = values.ResponseType;
+        Modified(creator);
+    }
+
+    public string? ResponseDescription { get; set; }
     public short? ResponseType { get; set; }
     public Guid PositionGuid { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public List<Venture> Ventures { get; set; } = [];
 }

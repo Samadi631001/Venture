@@ -1,19 +1,52 @@
+using RiskManagement.Domain.ConsequenceAgg;
+using RiskManagement.Domain.ProbabilityAgg;
+using RiskManagement.Domain.ProcessPeriodAgg;
+using RiskManagement.Domain.ProcessStepAgg;
+using RiskManagement.Domain.RiskAnalysisLogAgg;
+using RiskManagement.Domain.RiskControlAgg;
+using RiskManagement.Domain.RiskRecordAgg;
+using Epc.Domain;
+
 namespace RiskManagement.Domain.RiskAnalysisAgg;
 
-public sealed class RiskAnalysis : IPositionRecord
+public class RiskAnalysis : AuditableAggregateRootBase<int>, IAggregateRoot, IPositionRecord
 {
-    public int Id { get; set; }
+    public RiskAnalysis() { }
+
+    public RiskAnalysis(Guid creator, Guid positionGuid) : base(creator)
+    {
+        PositionGuid = positionGuid;
+    }
+
+    public void Edit(Guid creator, RiskAnalysis values)
+    {
+        Date = values.Date;
+        Number = values.Number;
+        RiskRecordId = values.RiskRecordId;
+        ConsequenceId = values.ConsequenceId;
+        ProbabilityId = values.ProbabilityId;
+        ApproachIds = values.ApproachIds;
+        ProcessStepId = values.ProcessStepId;
+        ProcessPeriodId = values.ProcessPeriodId;
+        Modified(creator);
+    }
+
     public string? Date { get; set; }
-    public string? No { get; set; }
-    public int? RiskMainFkey { get; set; }
-    public int? ConsequenceFkey { get; set; }
-    public int? ProbabilityFkey { get; set; }
-    public string? ApproachListFkey { get; set; }
-    public int? FlwProcessBoxFkey { get; set; }
-    public int? ProcessDorehHdrFkey { get; set; }
+    public string? Number { get; set; }
+    public int? RiskRecordId { get; set; }
+    public int? ConsequenceId { get; set; }
+    public int? ProbabilityId { get; set; }
+    public string? ApproachIds { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
     public Guid PositionGuid { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
-    public Guid? CreatedByUserGuid { get; set; }
+    public RiskRecord? RiskRecord { get; set; }
+    public Consequence? Consequence { get; set; }
+    public Probability? Probability { get; set; }
+    public ProcessStep? ProcessStep { get; set; }
+    public ProcessPeriod? ProcessPeriod { get; set; }
+    public List<RiskAnalysisLog> RiskAnalysisLogs { get; set; } = [];
+    public List<RiskControl> RiskControls { get; set; } = [];
 }

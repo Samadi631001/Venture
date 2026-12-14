@@ -12,17 +12,15 @@ public class ControlHeaderCommandHandler(IPositionContext current, IControlHeade
 {
     public async Task<Result<Guid>> Handle(CreateControlHeaderDto command)
     {
-        var item = new ControlHeader
+        var item = new ControlHeader(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
             Date = command.Date?.Trim(),
-            ProjectFkey = command.ProjectFkey,
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
+            ProjectId = command.ProjectId,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
             Number = command.Number,
-            RiskDtlFkey = command.RiskDtlFkey,
-            RiskHdrFkey = command.RiskHdrFkey
+            RiskDetailId = command.RiskDetailId,
+            RiskHeaderId = command.RiskHeaderId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -31,38 +29,29 @@ public class ControlHeaderCommandHandler(IPositionContext current, IControlHeade
 
     public async Task<Result<bool>> Handle(EditControlHeaderDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new ControlHeader
+        var candidate = new ControlHeader(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
             Date = command.Date?.Trim(),
-            ProjectFkey = command.ProjectFkey,
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
+            ProjectId = command.ProjectId,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
             Number = command.Number,
-            RiskDtlFkey = command.RiskDtlFkey,
-            RiskHdrFkey = command.RiskHdrFkey
+            RiskDetailId = command.RiskDetailId,
+            RiskHeaderId = command.RiskHeaderId
         };
-        if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.Date = candidate.Date;
-        item.ProjectFkey = candidate.ProjectFkey;
-        item.FlwProcessBoxFkey = candidate.FlwProcessBoxFkey;
-        item.ProcessDorehHdrFkey = candidate.ProcessDorehHdrFkey;
-        item.Number = candidate.Number;
-        item.RiskDtlFkey = candidate.RiskDtlFkey;
-        item.RiskHdrFkey = candidate.RiskHdrFkey;
+        if (!await service.IsValidAsync(candidate, item.Id)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteControlHeaderDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

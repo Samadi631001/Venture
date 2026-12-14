@@ -1,3 +1,5 @@
+using RiskManagement.Domain.RiskDetailAgg;
+using RiskManagement.Domain.RiskRecordAgg;
 using Epc.Domain;
 namespace RiskManagement.Domain.RiskTypeAgg;
 
@@ -35,4 +37,6 @@ public class RiskType : AuditableAggregateRootBase<int>, IAggregateRoot
     }
     public string Title { get; private set; } = null!;
     public Guid UnitGuid { get; private set; }
+    public List<RiskRecord> RiskRecords { get; set; } = [];
+    public List<RiskDetail> RiskDetails { get; set; } = [];
 }

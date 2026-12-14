@@ -17,6 +17,6 @@ public class ImpactCommandFacade(IResponsiveCommandBusAsync responsiveCommandBus
 
     [RequirePermission(Permissions.ImpactDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteImpactDto, Result<bool>>(new DeleteImpactDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteImpactDto, Result<bool>>(new DeleteImpactDto { Guid = guid, Revision = revision });
 
 }

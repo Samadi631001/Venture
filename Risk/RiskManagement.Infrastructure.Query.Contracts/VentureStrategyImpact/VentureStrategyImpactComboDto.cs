@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VentureStrategyImpact;
-public record VentureStrategyImpactComboDto(int Id, Guid Guid, string Title);
+
+public class VentureStrategyImpactComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

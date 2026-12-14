@@ -1,10 +1,14 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.Compatibility;
-public record EditCompatibilityDto(
-    Guid Guid,
-    long Revision,
-    [Required, MaxLength(100)] string? CompatibilityDesc,
-    int? CompatibilityNo,
-    int? VentureColumnNameId,
-    short? VentureType) : ICommand;
+
+public class EditCompatibilityDto : ICommand
+{
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    [Required, MaxLength(100)]
+    public string? CompatibilityDescription { get; set; }
+    public int? CompatibilityNumber { get; set; }
+    public int? VentureColumnId { get; set; }
+    public short? VentureType { get; set; }
+}

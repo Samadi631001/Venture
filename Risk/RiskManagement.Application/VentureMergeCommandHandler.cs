@@ -12,14 +12,12 @@ public class VentureMergeCommandHandler(IPositionContext current, IVentureMergeR
 {
     public async Task<Result<Guid>> Handle(CreateVentureMergeDto command)
     {
-        var item = new VentureMerge
+        var item = new VentureMerge(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            VentureFkey = command.VentureFkey,
-            Fkey = command.Fkey,
+            VentureId = command.VentureId,
+            RelatedId = command.RelatedId,
             CreationDate = command.CreationDate?.Trim(),
-            LastFlwProcBoxFkey = command.LastFlwProcBoxFkey
+            LastProcessStepId = command.LastProcessStepId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -28,32 +26,26 @@ public class VentureMergeCommandHandler(IPositionContext current, IVentureMergeR
 
     public async Task<Result<bool>> Handle(EditVentureMergeDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VentureMerge
+        var candidate = new VentureMerge(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            VentureFkey = command.VentureFkey,
-            Fkey = command.Fkey,
+            VentureId = command.VentureId,
+            RelatedId = command.RelatedId,
             CreationDate = command.CreationDate?.Trim(),
-            LastFlwProcBoxFkey = command.LastFlwProcBoxFkey
+            LastProcessStepId = command.LastProcessStepId
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.VentureFkey = candidate.VentureFkey;
-        item.Fkey = candidate.Fkey;
-        item.CreationDate = candidate.CreationDate;
-        item.LastFlwProcBoxFkey = candidate.LastFlwProcBoxFkey;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureMergeDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

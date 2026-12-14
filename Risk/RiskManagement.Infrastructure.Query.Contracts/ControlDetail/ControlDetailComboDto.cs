@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.ControlDetail;
-public record ControlDetailComboDto(int Id, Guid Guid, string Title);
+
+public class ControlDetailComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

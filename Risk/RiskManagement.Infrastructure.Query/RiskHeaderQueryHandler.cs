@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Epc.Company.Query;
 using RiskManagement.Infrastructure.Query.Contracts.RiskHeader;
 using RiskManagement.Domain.RiskHeaderAgg;
@@ -9,19 +10,48 @@ public class RiskHeaderQueryHandler(RiskManagementQueryContext context, IPositio
       IQueryHandlerAsync<Result<RiskHeaderDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<RiskHeaderComboDto>>>
 {
-    private IQueryable<RiskHeader> Items => context.RiskHeaderRows.Where(x => x.PositionGuid == current.PositionGuid);
+    private IQueryable<RiskHeader> Items => context.RiskHeaders.Where(x => x.PositionGuid == current.PositionGuid);
     public async Task<Result<List<RiskHeaderListDto>>> Handle() =>
         Result<List<RiskHeaderListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new RiskHeaderListDto(x.Id, x.Guid, x.Revision, x.Date, x.No, x.FlwProcessBoxFkey, x.ProcessDorehHdrFkey, x.RiskFormsFkey, x.FormHdrOuterFkey, x.UnitGuid)).ToListAsync());
+            .Select(x => new RiskHeaderListDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                Date = x.Date,
+                Number = x.Number,
+                ProcessStepId = x.ProcessStepId,
+                ProcessPeriodId = x.ProcessPeriodId,
+                RiskAssessmentFormId = x.RiskAssessmentFormId,
+                ExternalFormHeaderId = x.ExternalFormHeaderId,
+                UnitGuid = x.UnitGuid
+            }).ToListAsync());
 
     public async Task<Result<RiskHeaderDetailDto>> Handle(Guid guid)
     {
         var dto = await Items.Where(x => x.Guid == guid)
-            .Select(x => new RiskHeaderDetailDto(x.Id, x.Guid, x.Revision, x.Date, x.No, x.FlwProcessBoxFkey, x.ProcessDorehHdrFkey, x.RiskFormsFkey, x.FormHdrOuterFkey, x.UnitGuid)).SingleOrDefaultAsync();
+            .Select(x => new RiskHeaderDetailDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                Date = x.Date,
+                Number = x.Number,
+                ProcessStepId = x.ProcessStepId,
+                ProcessPeriodId = x.ProcessPeriodId,
+                RiskAssessmentFormId = x.RiskAssessmentFormId,
+                ExternalFormHeaderId = x.ExternalFormHeaderId,
+                UnitGuid = x.UnitGuid
+            }).SingleOrDefaultAsync();
         return dto == null ? Result<RiskHeaderDetailDto>.Failure(null!, "رکورد یافت نشد.") : Result<RiskHeaderDetailDto>.EmptyMessage(dto);
     }
 
     async Task<Result<List<RiskHeaderComboDto>>> IQueryHandlerAsync<Result<List<RiskHeaderComboDto>>>.Handle() =>
         Result<List<RiskHeaderComboDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new RiskHeaderComboDto(x.Id, x.Guid, x.Id.ToString())).ToListAsync());
+            .Select(x => new RiskHeaderComboDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Title = x.Id.ToString()
+            }).ToListAsync());
 }

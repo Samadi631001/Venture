@@ -1,14 +1,21 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.RiskAnalysis;
-public record EditRiskAnalysisDto(
-    Guid Guid,
-    long Revision,
-    [MaxLength(10)] string? Date,
-    [MaxLength(10)] string? No,
-    [Required] int? RiskMainFkey,
-    int? ConsequenceFkey,
-    int? ProbabilityFkey,
-    [MaxLength(100)] string? ApproachListFkey,
-    int? FlwProcessBoxFkey,
-    int? ProcessDorehHdrFkey) : ICommand;
+
+public class EditRiskAnalysisDto : ICommand
+{
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    [MaxLength(10)]
+    public string? Date { get; set; }
+    [MaxLength(10)]
+    public string? Number { get; set; }
+    [Required]
+    public int? RiskRecordId { get; set; }
+    public int? ConsequenceId { get; set; }
+    public int? ProbabilityId { get; set; }
+    [MaxLength(100)]
+    public string? ApproachIds { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
+}

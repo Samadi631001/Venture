@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Complexity;
-public record ComplexityComboDto(int Id, Guid Guid, string Title);
+
+public class ComplexityComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 namespace RiskManagement;

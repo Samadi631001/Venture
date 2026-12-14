@@ -12,17 +12,16 @@ public class RiskDetailCommandHandler(IPositionContext current, IRiskDetailRepos
 {
     public async Task<Result<Guid>> Handle(CreateRiskDetailDto command)
     {
-        var item = new RiskDetail
+        var item = new RiskDetail(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            RiskHdrFkey = command.RiskHdrFkey,
-            Desc = command.Desc?.Trim(),
-            RiskTypeFkey = command.RiskTypeFkey,
-            ConsequenceFkey = command.ConsequenceFkey,
-            ProbabilityFkey = command.ProbabilityFkey,
-            FormOuterFkey = command.FormOuterFkey,
+            RiskHeaderId = command.RiskHeaderId,
+            Description = command.Description?.Trim(),
+            RiskTypeId = command.RiskTypeId,
+            ConsequenceId = command.ConsequenceId,
+            ProbabilityId = command.ProbabilityId,
+            ExternalFormId = command.ExternalFormId,
             AmelType = command.AmelType,
-            ApproachListFkey = command.ApproachListFkey?.Trim()
+            ApproachIds = command.ApproachIds?.Trim()
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -31,39 +30,30 @@ public class RiskDetailCommandHandler(IPositionContext current, IRiskDetailRepos
 
     public async Task<Result<bool>> Handle(EditRiskDetailDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new RiskDetail
+        var candidate = new RiskDetail(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            RiskHdrFkey = command.RiskHdrFkey,
-            Desc = command.Desc?.Trim(),
-            RiskTypeFkey = command.RiskTypeFkey,
-            ConsequenceFkey = command.ConsequenceFkey,
-            ProbabilityFkey = command.ProbabilityFkey,
-            FormOuterFkey = command.FormOuterFkey,
+            RiskHeaderId = command.RiskHeaderId,
+            Description = command.Description?.Trim(),
+            RiskTypeId = command.RiskTypeId,
+            ConsequenceId = command.ConsequenceId,
+            ProbabilityId = command.ProbabilityId,
+            ExternalFormId = command.ExternalFormId,
             AmelType = command.AmelType,
-            ApproachListFkey = command.ApproachListFkey?.Trim()
+            ApproachIds = command.ApproachIds?.Trim()
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.RiskHdrFkey = candidate.RiskHdrFkey;
-        item.Desc = candidate.Desc;
-        item.RiskTypeFkey = candidate.RiskTypeFkey;
-        item.ConsequenceFkey = candidate.ConsequenceFkey;
-        item.ProbabilityFkey = candidate.ProbabilityFkey;
-        item.FormOuterFkey = candidate.FormOuterFkey;
-        item.AmelType = candidate.AmelType;
-        item.ApproachListFkey = candidate.ApproachListFkey;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteRiskDetailDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

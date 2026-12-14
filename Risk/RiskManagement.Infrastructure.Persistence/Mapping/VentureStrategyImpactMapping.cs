@@ -4,31 +4,30 @@ using RiskManagement.Domain.VentureStrategyImpactAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class VentureStrategyImpactMapping : IEntityTypeConfiguration<VentureStrategyImpact>
+public class VentureStrategyImpactMapping : IEntityTypeConfiguration<VentureStrategyImpact>
 {
-    public void Configure(EntityTypeBuilder<VentureStrategyImpact> b)
+    public void Configure(EntityTypeBuilder<VentureStrategyImpact> builder)
     {
-        b.ToTable("VentureStrategyImpact");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("Id").ValueGeneratedOnAdd();
-        b.Property(x => x.VentureId).HasColumnName("VentureId");
-        b.Property(x => x.StrategyId).HasColumnName("StrategyId");
-        b.Property(x => x.ImpactItemId).HasColumnName("ImpactItemId");
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
-        b.HasOne<global::RiskManagement.Domain.VentureAgg.Venture>().WithMany()
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasOne(x => x.Venture)
+            .WithMany(x => x.VentureStrategyImpacts)
             .HasForeignKey(x => new { x.PositionGuid, x.VentureId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne<global::RiskManagement.Domain.StrategyAgg.Strategy>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.StrategyId })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.RiskStrategy)
+            .WithMany(x => x.VentureStrategyImpacts)
+            .HasForeignKey(x => new { x.PositionGuid, x.RiskStrategyId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne<global::RiskManagement.Domain.StraImpactItemAgg.StraImpactItem>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.ImpactItemId })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.StrategyImpactItem)
+            .WithMany(x => x.VentureStrategyImpacts)
+            .HasForeignKey(x => new { x.PositionGuid, x.StrategyImpactItemId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

@@ -1,3 +1,7 @@
+using RiskManagement.Domain.RiskAnalysisAgg;
+using RiskManagement.Domain.RiskAnalysisLogAgg;
+using RiskManagement.Domain.RiskDetailAgg;
+using RiskManagement.Domain.RiskGradeAgg;
 using Epc.Domain;
 namespace RiskManagement.Domain.ProbabilityAgg;
 
@@ -39,4 +43,8 @@ public class Probability : AuditableAggregateRootBase<int>, IAggregateRoot
     public string Abbreviation { get; private set; } = null!;
     public string? LatinDesc { get; private set; }
     public string? Comment { get; private set; }
+    public List<RiskGrade> RiskGrades { get; set; } = [];
+    public List<RiskDetail> RiskDetails { get; set; } = [];
+    public List<RiskAnalysis> RiskAnalyses { get; set; } = [];
+    public List<RiskAnalysisLog> RiskAnalysisLogs { get; set; } = [];
 }

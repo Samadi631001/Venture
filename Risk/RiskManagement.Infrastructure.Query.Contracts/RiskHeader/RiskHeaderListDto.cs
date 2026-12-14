@@ -1,2 +1,15 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.RiskHeader;
-public record RiskHeaderListDto(int Id, Guid Guid, long Revision, string? Date, int? No, int? FlwProcessBoxFkey, int? ProcessDorehHdrFkey, int? RiskFormsFkey, int? FormHdrOuterFkey, Guid? UnitGuid);
+
+public class RiskHeaderListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? Date { get; set; }
+    public int? Number { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
+    public int? RiskAssessmentFormId { get; set; }
+    public int? ExternalFormHeaderId { get; set; }
+    public Guid? UnitGuid { get; set; }
+}

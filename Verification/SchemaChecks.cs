@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Data.Sqlite;
@@ -37,12 +38,25 @@ internal static class SchemaChecks
             foreach (var source in File.ReadLines(Path.Combine(AppContext.BaseDirectory,"TableUsage.csv")).Skip(1))
             {
                 var row = source.Split(',');
-                if (entities.ContainsKey(row[0]) != (row[2] == "Risk") || entities.ContainsKey("archive." + row[0]))
+                if (list.ContainsKey(row[0]) != (row[2] == "Risk") || entities.ContainsKey(row[0]) || entities.ContainsKey("archive." + row[0]))
                     throw new Exception("Incorrect table ownership: " + row[0]);
             }
             foreach(var table in list.Values)
-                if(!entities.TryGetValue(table,out var entity) || entity.FindPrimaryKey() is null)
+                if(!entities.TryGetValue(table,out var entity) || entity.FindPrimaryKey()?.Properties.Single().Name != "Id")
                     throw new Exception("Missing table or primary key: "+table);
+            var relationships = entities.Values.SelectMany(e => e.GetForeignKeys()).ToArray();
+            if (relationships.Length != 100 || relationships.Any(f => f.DependentToPrincipal == null ||
+                f.PrincipalToDependent == null || f.DeleteBehavior != DeleteBehavior.NoAction))
+                throw new Exception("Relationship mapping changed");
+            foreach (var name in list.Values)
+            {
+                var entity = entities[name];
+                if (!typeof(Epc.Domain.AuditableAggregateRootBase<int>).IsAssignableFrom(entity.ClrType) ||
+                    entity.GetProperties().Any(p => p.Name.EndsWith("Fkey") || p.Name.EndsWith("Pkey")) ||
+                    !typeof(RiskManagementCommandContext).GetProperties().Any(p => p.Name == name) ||
+                    !typeof(RiskManagementQueryContext).GetProperties().Any(p => p.Name == name))
+                    throw new Exception("Convention mismatch " + name);
+            }
             var columns = File.ReadLines(Path.Combine(AppContext.BaseDirectory,"SchemaColumns.csv")).Skip(1)
                 .Select(line=>line.Split(',')).ToArray();
             if (columns.Length != 451) throw new Exception("Column count changed");
@@ -56,23 +70,23 @@ internal static class SchemaChecks
             }
         }
 
-        var header = new RiskHeader { PositionGuid = a.PositionGuid, No = 100 };
+        var header = new RiskHeader(a.UserGuid, a.PositionGuid) { PositionGuid = a.PositionGuid, Number = 100 };
         db.Add(header);
         await db.SaveChangesAsync();
-        var detail = new RiskDetail { PositionGuid = a.PositionGuid, RiskHdrFkey = header.Id, Desc="نمونه" };
+        var detail = new RiskDetail(a.UserGuid, a.PositionGuid) { PositionGuid = a.PositionGuid, RiskHeaderId = header.Id, Description="نمونه" };
         db.Add(detail);
         await db.SaveChangesAsync();
-        if(await query.RiskDetailRows.CountAsync()!=1 || await outside.RiskDetailRows.AnyAsync())
+        if(await query.RiskDetails.CountAsync()!=1 || await outside.RiskDetails.AnyAsync())
             throw new Exception("Incorrect position filter");
-        detail.Desc="ویرایش";
+        detail.Description="ویرایش";
         await db.SaveChangesAsync();
         if(detail.Revision!=2) throw new Exception("Revision not incremented");
 
-        other.Add(new RiskDetail {PositionGuid=b.PositionGuid,RiskHdrFkey=header.Id});
+        other.Add(new RiskDetail(a.UserGuid, a.PositionGuid) {PositionGuid=b.PositionGuid,RiskHeaderId=header.Id});
         try { await other.SaveChangesAsync(); throw new Exception("Cross-position relationship accepted"); }
         catch (DbUpdateException ex) when(ex.InnerException is SqliteException {SqliteExtendedErrorCode:787}) { }
         other.ChangeTracker.Clear();
-        other.Add(new RiskDetail {PositionGuid=a.PositionGuid});
+        other.Add(new RiskDetail(a.UserGuid, a.PositionGuid) {PositionGuid=a.PositionGuid});
         try { await other.SaveChangesAsync(); throw new Exception("Cross-position write accepted"); }
         catch (UnauthorizedAccessException) { }
         other.ChangeTracker.Clear();

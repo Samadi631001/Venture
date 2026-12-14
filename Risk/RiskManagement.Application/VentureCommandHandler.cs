@@ -12,23 +12,21 @@ public class VentureCommandHandler(IPositionContext current, IVentureRepository 
 {
     public async Task<Result<Guid>> Handle(CreateVentureDto command)
     {
-        var item = new Venture
+        var item = new Venture(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            RiskTypeInsideFkey = command.RiskTypeInsideFkey,
+            InternalRiskTypeId = command.InternalRiskTypeId,
             FormNumber = command.FormNumber?.Trim(),
-            Vtype = command.Vtype,
-            Descript = command.Descript?.Trim(),
+            VentureType = command.VentureType,
+            Description = command.Description?.Trim(),
             VentureIdentity = command.VentureIdentity,
             CreationDate = command.CreationDate?.Trim(),
             DateWrite = command.DateWrite?.Trim(),
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
-            ImpactFkey = command.ImpactFkey,
-            TypeSend = command.TypeSend,
-            PeriodFkey = command.PeriodFkey,
-            VentureResponseFkey = command.VentureResponseFkey,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
+            ImpactId = command.ImpactId,
+            SendType = command.SendType,
+            PeriodId = command.PeriodId,
+            VentureResponseId = command.VentureResponseId,
             TopReport = command.TopReport,
             ManageChangeNo = command.ManageChangeNo?.Trim(),
             UnitGuid = command.UnitGuid
@@ -40,56 +38,38 @@ public class VentureCommandHandler(IPositionContext current, IVentureRepository 
 
     public async Task<Result<bool>> Handle(EditVentureDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new Venture
+        var candidate = new Venture(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            RiskTypeInsideFkey = command.RiskTypeInsideFkey,
+            InternalRiskTypeId = command.InternalRiskTypeId,
             FormNumber = command.FormNumber?.Trim(),
-            Vtype = command.Vtype,
-            Descript = command.Descript?.Trim(),
+            VentureType = command.VentureType,
+            Description = command.Description?.Trim(),
             VentureIdentity = command.VentureIdentity,
             CreationDate = command.CreationDate?.Trim(),
             DateWrite = command.DateWrite?.Trim(),
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
-            ImpactFkey = command.ImpactFkey,
-            TypeSend = command.TypeSend,
-            PeriodFkey = command.PeriodFkey,
-            VentureResponseFkey = command.VentureResponseFkey,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
+            ImpactId = command.ImpactId,
+            SendType = command.SendType,
+            PeriodId = command.PeriodId,
+            VentureResponseId = command.VentureResponseId,
             TopReport = command.TopReport,
             ManageChangeNo = command.ManageChangeNo?.Trim(),
             UnitGuid = command.UnitGuid
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.RiskTypeInsideFkey = candidate.RiskTypeInsideFkey;
-        item.FormNumber = candidate.FormNumber;
-        item.Vtype = candidate.Vtype;
-        item.Descript = candidate.Descript;
-        item.VentureIdentity = candidate.VentureIdentity;
-        item.CreationDate = candidate.CreationDate;
-        item.DateWrite = candidate.DateWrite;
-        item.FlwProcessBoxFkey = candidate.FlwProcessBoxFkey;
-        item.ProcessDorehHdrFkey = candidate.ProcessDorehHdrFkey;
-        item.ImpactFkey = candidate.ImpactFkey;
-        item.TypeSend = candidate.TypeSend;
-        item.PeriodFkey = candidate.PeriodFkey;
-        item.VentureResponseFkey = candidate.VentureResponseFkey;
-        item.TopReport = candidate.TopReport;
-        item.ManageChangeNo = candidate.ManageChangeNo;
-        item.UnitGuid = candidate.UnitGuid;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

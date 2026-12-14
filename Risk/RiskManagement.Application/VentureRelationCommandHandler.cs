@@ -12,10 +12,9 @@ public class VentureRelationCommandHandler(IPositionContext current, IVentureRel
 {
     public async Task<Result<Guid>> Handle(CreateVentureRelationDto command)
     {
-        var item = new VentureRelation
+        var item = new VentureRelation(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            VRName = command.VRName?.Trim(),
+            RelationName = command.RelationName?.Trim(),
             UnitGuid = command.UnitGuid
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
@@ -25,27 +24,24 @@ public class VentureRelationCommandHandler(IPositionContext current, IVentureRel
 
     public async Task<Result<bool>> Handle(EditVentureRelationDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VentureRelation
+        var candidate = new VentureRelation(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            VRName = command.VRName?.Trim(),
+            RelationName = command.RelationName?.Trim(),
             UnitGuid = command.UnitGuid
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.VRName = candidate.VRName;
-        item.UnitGuid = candidate.UnitGuid;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureRelationDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

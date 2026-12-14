@@ -1,20 +1,28 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.Venture;
-public record CreateVentureDto(
-    int? RiskTypeInsideFkey,
-    [MaxLength(10)] string? FormNumber,
-    short? Vtype,
-    [MaxLength(2000)] string? Descript,
-    int? VentureIdentity,
-    [MaxLength(10)] string? CreationDate,
-    [MaxLength(10)] string? DateWrite,
-    int? FlwProcessBoxFkey,
-    int? ProcessDorehHdrFkey,
-    int? ImpactFkey,
-    short? TypeSend,
-    int? PeriodFkey,
-    int? VentureResponseFkey,
-    int? TopReport,
-    [MaxLength(11)] string? ManageChangeNo,
-    Guid? UnitGuid) : ICommand;
+
+public class CreateVentureDto : ICommand
+{
+    public int? InternalRiskTypeId { get; set; }
+    [MaxLength(10)]
+    public string? FormNumber { get; set; }
+    public short? VentureType { get; set; }
+    [MaxLength(2000)]
+    public string? Description { get; set; }
+    public int? VentureIdentity { get; set; }
+    [MaxLength(10)]
+    public string? CreationDate { get; set; }
+    [MaxLength(10)]
+    public string? DateWrite { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
+    public int? ImpactId { get; set; }
+    public short? SendType { get; set; }
+    public int? PeriodId { get; set; }
+    public int? VentureResponseId { get; set; }
+    public int? TopReport { get; set; }
+    [MaxLength(11)]
+    public string? ManageChangeNo { get; set; }
+    public Guid? UnitGuid { get; set; }
+}

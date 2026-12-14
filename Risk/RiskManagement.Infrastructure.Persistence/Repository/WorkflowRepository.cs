@@ -17,7 +17,7 @@ public class WorkflowRepository : BaseRepository<int, Workflow>, IWorkflowReposi
             .Where(x => x.Guid == guid && x.Revision == revision &&
                         x.ReceiverPositionGuid == receiver && x.IsRead != true)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.IsRead, true)
-                .SetProperty(x => x.GetDate, date).SetProperty(x => x.GetTime, time)
+                .SetProperty(x => x.ReceivedDate, date).SetProperty(x => x.ReceivedTime, time)
                 .SetProperty(x => x.Revision, x => x.Revision + 1)) == 1;
     }
 }

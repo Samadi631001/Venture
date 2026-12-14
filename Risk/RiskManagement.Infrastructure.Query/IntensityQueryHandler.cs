@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Epc.Company.Query;
 using RiskManagement.Infrastructure.Query.Contracts.Intensity;
 using RiskManagement.Domain.IntensityAgg;
@@ -9,19 +10,44 @@ public class IntensityQueryHandler(RiskManagementQueryContext context, IPosition
       IQueryHandlerAsync<Result<IntensityDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<IntensityComboDto>>>
 {
-    private IQueryable<Intensity> Items => context.IntensityRows.Where(x => x.PositionGuid == current.PositionGuid);
+    private IQueryable<Intensity> Items => context.Intensities.Where(x => x.PositionGuid == current.PositionGuid);
     public async Task<Result<List<IntensityListDto>>> Handle() =>
         Result<List<IntensityListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new IntensityListDto(x.Id, x.Guid, x.Revision, x.IntensityFactor, x.IntensityTitle, x.IntensityRange, x.VentureColumnNameId, x.VentureType)).ToListAsync());
+            .Select(x => new IntensityListDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                IntensityFactor = x.IntensityFactor,
+                IntensityTitle = x.IntensityTitle,
+                IntensityRange = x.IntensityRange,
+                VentureColumnId = x.VentureColumnId,
+                VentureType = x.VentureType
+            }).ToListAsync());
 
     public async Task<Result<IntensityDetailDto>> Handle(Guid guid)
     {
         var dto = await Items.Where(x => x.Guid == guid)
-            .Select(x => new IntensityDetailDto(x.Id, x.Guid, x.Revision, x.IntensityFactor, x.IntensityTitle, x.IntensityRange, x.VentureColumnNameId, x.VentureType)).SingleOrDefaultAsync();
+            .Select(x => new IntensityDetailDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                IntensityFactor = x.IntensityFactor,
+                IntensityTitle = x.IntensityTitle,
+                IntensityRange = x.IntensityRange,
+                VentureColumnId = x.VentureColumnId,
+                VentureType = x.VentureType
+            }).SingleOrDefaultAsync();
         return dto == null ? Result<IntensityDetailDto>.Failure(null!, "رکورد یافت نشد.") : Result<IntensityDetailDto>.EmptyMessage(dto);
     }
 
     async Task<Result<List<IntensityComboDto>>> IQueryHandlerAsync<Result<List<IntensityComboDto>>>.Handle() =>
         Result<List<IntensityComboDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new IntensityComboDto(x.Id, x.Guid, x.IntensityTitle ?? x.Id.ToString())).ToListAsync());
+            .Select(x => new IntensityComboDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Title = x.IntensityTitle ?? x.Id.ToString()
+            }).ToListAsync());
 }

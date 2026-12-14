@@ -17,6 +17,6 @@ public class VentureAgentCommandFacade(IResponsiveCommandBusAsync responsiveComm
 
     [RequirePermission(Permissions.VentureAgentDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteVentureAgentDto, Result<bool>>(new DeleteVentureAgentDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteVentureAgentDto, Result<bool>>(new DeleteVentureAgentDto { Guid = guid, Revision = revision });
 
 }

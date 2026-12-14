@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Compatibility;
-public record CompatibilityComboDto(int Id, Guid Guid, string Title);
+
+public class CompatibilityComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

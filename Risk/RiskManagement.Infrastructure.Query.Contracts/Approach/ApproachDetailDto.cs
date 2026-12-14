@@ -1,2 +1,10 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Approach;
-public record ApproachDetailDto(int Id, Guid Guid, long Revision, string? Desc, short? PType);
+
+public class ApproachDetailDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? Description { get; set; }
+    public short? ProcessType { get; set; }
+}

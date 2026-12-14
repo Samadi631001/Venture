@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Epc.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 

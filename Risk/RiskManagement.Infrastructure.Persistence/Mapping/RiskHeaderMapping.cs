@@ -4,34 +4,31 @@ using RiskManagement.Domain.RiskHeaderAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class RiskHeaderMapping : IEntityTypeConfiguration<RiskHeader>
+public class RiskHeaderMapping : IEntityTypeConfiguration<RiskHeader>
 {
-    public void Configure(EntityTypeBuilder<RiskHeader> b)
+    public void Configure(EntityTypeBuilder<RiskHeader> builder)
     {
-        b.ToTable("RiskHdr");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("RiskHdr_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.Date).HasColumnName("RiskHdr_Date").IsUnicode(false).IsFixedLength().HasMaxLength(10);
-        b.Property(x => x.No).HasColumnName("RiskHdr_No");
-        b.Property(x => x.FlwProcessBoxFkey).HasColumnName("FlwProcessBox_Fkey");
-        b.Property(x => x.ProcessDorehHdrFkey).HasColumnName("ProcessDorehHdr_Fkey");
-        b.Property(x => x.RiskFormsFkey).HasColumnName("RiskForms_Fkey");
-        b.Property(x => x.FormHdrOuterFkey).HasColumnName("FormHdrOuter_Fkey");
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
-        b.HasOne<global::RiskManagement.Domain.FlwProcessBoxAgg.FlwProcessBox>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.FlwProcessBoxFkey })
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Date).IsUnicode(false).IsFixedLength().HasMaxLength(10);
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasOne(x => x.ProcessStep)
+            .WithMany(x => x.RiskHeaders)
+            .HasForeignKey(x => new { x.PositionGuid, x.ProcessStepId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne<global::RiskManagement.Domain.ProcessDorehHdrAgg.ProcessDorehHdr>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.ProcessDorehHdrFkey })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.ProcessPeriod)
+            .WithMany(x => x.RiskHeaders)
+            .HasForeignKey(x => new { x.PositionGuid, x.ProcessPeriodId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        b.HasOne<global::RiskManagement.Domain.RiskFormAgg.RiskForm>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.RiskFormsFkey })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.RiskAssessmentForm)
+            .WithMany(x => x.RiskHeaders)
+            .HasForeignKey(x => new { x.PositionGuid, x.RiskAssessmentFormId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

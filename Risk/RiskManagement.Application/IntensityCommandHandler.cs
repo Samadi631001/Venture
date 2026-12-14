@@ -12,13 +12,12 @@ public class IntensityCommandHandler(IPositionContext current, IIntensityReposit
 {
     public async Task<Result<Guid>> Handle(CreateIntensityDto command)
     {
-        var item = new Intensity
+        var item = new Intensity(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
             IntensityFactor = command.IntensityFactor,
             IntensityTitle = command.IntensityTitle?.Trim(),
             IntensityRange = command.IntensityRange?.Trim(),
-            VentureColumnNameId = command.VentureColumnNameId,
+            VentureColumnId = command.VentureColumnId,
             VentureType = command.VentureType
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
@@ -28,33 +27,27 @@ public class IntensityCommandHandler(IPositionContext current, IIntensityReposit
 
     public async Task<Result<bool>> Handle(EditIntensityDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new Intensity
+        var candidate = new Intensity(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
             IntensityFactor = command.IntensityFactor,
             IntensityTitle = command.IntensityTitle?.Trim(),
             IntensityRange = command.IntensityRange?.Trim(),
-            VentureColumnNameId = command.VentureColumnNameId,
+            VentureColumnId = command.VentureColumnId,
             VentureType = command.VentureType
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.IntensityFactor = candidate.IntensityFactor;
-        item.IntensityTitle = candidate.IntensityTitle;
-        item.IntensityRange = candidate.IntensityRange;
-        item.VentureColumnNameId = candidate.VentureColumnNameId;
-        item.VentureType = candidate.VentureType;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteIntensityDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

@@ -13,15 +13,14 @@ public class WorkflowCommandHandler(IPositionContext current, IWorkflowRepositor
     {
         var now = DateTime.Now;
         var culture = System.Globalization.CultureInfo.GetCultureInfo("fa-IR");
-        var item = new Workflow
+        var item = new Workflow(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            TblFormsFkey = command.TblFormsFkey,
-            TblMasterFkey = command.TblMasterFkey,
-            TblDetailFkey = command.TblDetailFkey,
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
+            FormDefinitionId = command.FormDefinitionId,
+            MasterId = command.MasterId,
+            DetailId = command.DetailId,
+            ProcessStepId = command.ProcessStepId,
             Comment = command.Comment?.Trim(),
-            TypeSend = command.TypeSend,
+            SendType = command.SendType,
             ReceiverPositionGuid = command.ReceiverPositionGuid,
             SenderPositionGuid = current.PositionGuid,
             IsRead = false,

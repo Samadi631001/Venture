@@ -12,12 +12,11 @@ public class VentureStrategyImpactCommandHandler(IPositionContext current, IVent
 {
     public async Task<Result<Guid>> Handle(CreateVentureStrategyImpactDto command)
     {
-        var item = new VentureStrategyImpact
+        var item = new VentureStrategyImpact(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
             VentureId = command.VentureId,
-            StrategyId = command.StrategyId,
-            ImpactItemId = command.ImpactItemId
+            RiskStrategyId = command.RiskStrategyId,
+            StrategyImpactItemId = command.StrategyImpactItemId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -26,29 +25,25 @@ public class VentureStrategyImpactCommandHandler(IPositionContext current, IVent
 
     public async Task<Result<bool>> Handle(EditVentureStrategyImpactDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VentureStrategyImpact
+        var candidate = new VentureStrategyImpact(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
             VentureId = command.VentureId,
-            StrategyId = command.StrategyId,
-            ImpactItemId = command.ImpactItemId
+            RiskStrategyId = command.RiskStrategyId,
+            StrategyImpactItemId = command.StrategyImpactItemId
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.VentureId = candidate.VentureId;
-        item.StrategyId = candidate.StrategyId;
-        item.ImpactItemId = candidate.ImpactItemId;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureStrategyImpactDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

@@ -17,6 +17,6 @@ public class VentureProbabilityCommandFacade(IResponsiveCommandBusAsync responsi
 
     [RequirePermission(Permissions.VentureProbabilityDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteVentureProbabilityDto, Result<bool>>(new DeleteVentureProbabilityDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteVentureProbabilityDto, Result<bool>>(new DeleteVentureProbabilityDto { Guid = guid, Revision = revision });
 
 }

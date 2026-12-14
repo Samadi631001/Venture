@@ -1,2 +1,10 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Complexity;
-public record ComplexityListDto(int Id, Guid Guid, long Revision, string? ComplexityDesc, int? ComplexityNo);
+
+public class ComplexityListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? ComplexityDescription { get; set; }
+    public int? ComplexityNumber { get; set; }
+}

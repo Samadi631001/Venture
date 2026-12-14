@@ -17,6 +17,6 @@ public class HazardTypeCommandFacade(IResponsiveCommandBusAsync responsiveComman
 
     [RequirePermission(Permissions.HazardTypeDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteHazardTypeDto, Result<bool>>(new DeleteHazardTypeDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteHazardTypeDto, Result<bool>>(new DeleteHazardTypeDto { Guid = guid, Revision = revision });
 
 }

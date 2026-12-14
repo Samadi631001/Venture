@@ -1,2 +1,13 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Intensity;
-public record IntensityListDto(int Id, Guid Guid, long Revision, int? IntensityFactor, string? IntensityTitle, string? IntensityRange, int? VentureColumnNameId, short? VentureType);
+
+public class IntensityListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public int? IntensityFactor { get; set; }
+    public string? IntensityTitle { get; set; }
+    public string? IntensityRange { get; set; }
+    public int? VentureColumnId { get; set; }
+    public short? VentureType { get; set; }
+}

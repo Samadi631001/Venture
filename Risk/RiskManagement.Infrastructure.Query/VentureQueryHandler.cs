@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Epc.Company.Query;
 using RiskManagement.Infrastructure.Query.Contracts.Venture;
 using RiskManagement.Domain.VentureAgg;
@@ -9,19 +10,66 @@ public class VentureQueryHandler(RiskManagementQueryContext context, IPositionCo
       IQueryHandlerAsync<Result<VentureDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<VentureComboDto>>>
 {
-    private IQueryable<Venture> Items => context.VentureRows.Where(x => x.PositionGuid == current.PositionGuid);
+    private IQueryable<Venture> Items => context.Ventures.Where(x => x.PositionGuid == current.PositionGuid);
     public async Task<Result<List<VentureListDto>>> Handle() =>
         Result<List<VentureListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new VentureListDto(x.Id, x.Guid, x.Revision, x.RiskTypeInsideFkey, x.FormNumber, x.Vtype, x.Descript, x.VentureIdentity, x.CreationDate, x.DateWrite, x.FlwProcessBoxFkey, x.ProcessDorehHdrFkey, x.ImpactFkey, x.TypeSend, x.PeriodFkey, x.VentureResponseFkey, x.TopReport, x.ManageChangeNo, x.UnitGuid)).ToListAsync());
+            .Select(x => new VentureListDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                InternalRiskTypeId = x.InternalRiskTypeId,
+                FormNumber = x.FormNumber,
+                VentureType = x.VentureType,
+                Description = x.Description,
+                VentureIdentity = x.VentureIdentity,
+                CreationDate = x.CreationDate,
+                DateWrite = x.DateWrite,
+                ProcessStepId = x.ProcessStepId,
+                ProcessPeriodId = x.ProcessPeriodId,
+                ImpactId = x.ImpactId,
+                SendType = x.SendType,
+                PeriodId = x.PeriodId,
+                VentureResponseId = x.VentureResponseId,
+                TopReport = x.TopReport,
+                ManageChangeNo = x.ManageChangeNo,
+                UnitGuid = x.UnitGuid
+            }).ToListAsync());
 
     public async Task<Result<VentureDetailDto>> Handle(Guid guid)
     {
         var dto = await Items.Where(x => x.Guid == guid)
-            .Select(x => new VentureDetailDto(x.Id, x.Guid, x.Revision, x.RiskTypeInsideFkey, x.FormNumber, x.Vtype, x.Descript, x.VentureIdentity, x.CreationDate, x.DateWrite, x.FlwProcessBoxFkey, x.ProcessDorehHdrFkey, x.ImpactFkey, x.TypeSend, x.PeriodFkey, x.VentureResponseFkey, x.TopReport, x.ManageChangeNo, x.UnitGuid)).SingleOrDefaultAsync();
+            .Select(x => new VentureDetailDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                InternalRiskTypeId = x.InternalRiskTypeId,
+                FormNumber = x.FormNumber,
+                VentureType = x.VentureType,
+                Description = x.Description,
+                VentureIdentity = x.VentureIdentity,
+                CreationDate = x.CreationDate,
+                DateWrite = x.DateWrite,
+                ProcessStepId = x.ProcessStepId,
+                ProcessPeriodId = x.ProcessPeriodId,
+                ImpactId = x.ImpactId,
+                SendType = x.SendType,
+                PeriodId = x.PeriodId,
+                VentureResponseId = x.VentureResponseId,
+                TopReport = x.TopReport,
+                ManageChangeNo = x.ManageChangeNo,
+                UnitGuid = x.UnitGuid
+            }).SingleOrDefaultAsync();
         return dto == null ? Result<VentureDetailDto>.Failure(null!, "رکورد یافت نشد.") : Result<VentureDetailDto>.EmptyMessage(dto);
     }
 
     async Task<Result<List<VentureComboDto>>> IQueryHandlerAsync<Result<List<VentureComboDto>>>.Handle() =>
         Result<List<VentureComboDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new VentureComboDto(x.Id, x.Guid, x.Descript ?? x.Id.ToString())).ToListAsync());
+            .Select(x => new VentureComboDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Title = x.Description ?? x.Id.ToString()
+            }).ToListAsync());
 }

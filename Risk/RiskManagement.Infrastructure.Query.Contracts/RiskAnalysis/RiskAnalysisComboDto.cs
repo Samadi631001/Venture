@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.RiskAnalysis;
-public record RiskAnalysisComboDto(int Id, Guid Guid, string Title);
+
+public class RiskAnalysisComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

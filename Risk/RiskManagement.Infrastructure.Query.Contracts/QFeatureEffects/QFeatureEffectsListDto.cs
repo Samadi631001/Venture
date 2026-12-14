@@ -1,2 +1,0 @@
-namespace RiskManagement.Infrastructure.Query.Contracts.QFeatureEffects;
-public record QFeatureEffectsListDto(int Id, Guid Guid, long Revision, int? ParameterFeatureEffectsId, int? ParameterQtyFeatureEffectsId, int? EnvFeatureAndEffectsDtlId, double? Amount, string? ParameterFeatureEffectsGuid);

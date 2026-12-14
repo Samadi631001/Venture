@@ -17,6 +17,6 @@ public class RiskHeaderCommandFacade(IResponsiveCommandBusAsync responsiveComman
 
     [RequirePermission(Permissions.RiskHeaderDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteRiskHeaderDto, Result<bool>>(new DeleteRiskHeaderDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteRiskHeaderDto, Result<bool>>(new DeleteRiskHeaderDto { Guid = guid, Revision = revision });
 
 }

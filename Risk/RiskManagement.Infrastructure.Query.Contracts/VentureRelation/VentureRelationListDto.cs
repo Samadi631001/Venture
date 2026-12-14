@@ -1,2 +1,10 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VentureRelation;
-public record VentureRelationListDto(int Id, Guid Guid, long Revision, string? VRName, Guid? UnitGuid);
+
+public class VentureRelationListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? RelationName { get; set; }
+    public Guid? UnitGuid { get; set; }
+}

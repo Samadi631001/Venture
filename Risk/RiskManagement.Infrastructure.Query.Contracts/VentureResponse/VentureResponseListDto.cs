@@ -1,2 +1,10 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VentureResponse;
-public record VentureResponseListDto(int Id, Guid Guid, long Revision, string? ResponseDesc, short? ResponseType);
+
+public class VentureResponseListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? ResponseDescription { get; set; }
+    public short? ResponseType { get; set; }
+}

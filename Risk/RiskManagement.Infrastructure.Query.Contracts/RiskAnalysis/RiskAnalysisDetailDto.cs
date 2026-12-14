@@ -1,2 +1,16 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.RiskAnalysis;
-public record RiskAnalysisDetailDto(int Id, Guid Guid, long Revision, string? Date, string? No, int? RiskMainFkey, int? ConsequenceFkey, int? ProbabilityFkey, string? ApproachListFkey, int? FlwProcessBoxFkey, int? ProcessDorehHdrFkey);
+
+public class RiskAnalysisDetailDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? Date { get; set; }
+    public string? Number { get; set; }
+    public int? RiskRecordId { get; set; }
+    public int? ConsequenceId { get; set; }
+    public int? ProbabilityId { get; set; }
+    public string? ApproachIds { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
+}

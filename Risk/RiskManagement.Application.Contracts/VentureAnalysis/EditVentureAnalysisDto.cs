@@ -1,21 +1,26 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.VentureAnalysis;
-public record EditVentureAnalysisDto(
-    Guid Guid,
-    long Revision,
-    [Required] int? VentureFkey,
-    [MaxLength(10)] string? CreationDate,
-    int? TblProbabilityFkey,
-    int? IntensityFkey,
-    int? CompatibilityFkey,
-    int? ComplexityFkey,
-    int? ImediacyFkey,
-    int? DuranceFkey,
-    int? ImpactFkey,
-    int? VenturePeriodFkey,
-    int? FlwProcessBoxFkey,
-    int? ProcessDorehHdrFkey,
-    short? TypeSend,
-    int? AffectDomainId,
-    int? DominoAffectId) : ICommand;
+
+public class EditVentureAnalysisDto : ICommand
+{
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    [Required]
+    public int? VentureId { get; set; }
+    [MaxLength(10)]
+    public string? CreationDate { get; set; }
+    public int? VentureProbabilityId { get; set; }
+    public int? IntensityId { get; set; }
+    public int? CompatibilityId { get; set; }
+    public int? ComplexityId { get; set; }
+    public int? UrgencyId { get; set; }
+    public int? DurationId { get; set; }
+    public int? ImpactId { get; set; }
+    public int? VenturePeriodId { get; set; }
+    public int? ProcessStepId { get; set; }
+    public int? ProcessPeriodId { get; set; }
+    public short? SendType { get; set; }
+    public int? ImpactScopeId { get; set; }
+    public int? DominoEffectId { get; set; }
+}

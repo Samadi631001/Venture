@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.HazardType;
-public record HazardTypeComboDto(int Id, Guid Guid, string Title);
+
+public class HazardTypeComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

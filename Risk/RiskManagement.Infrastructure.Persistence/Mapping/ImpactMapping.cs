@@ -4,17 +4,16 @@ using RiskManagement.Domain.ImpactAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class ImpactMapping : IEntityTypeConfiguration<Impact>
+public class ImpactMapping : IEntityTypeConfiguration<Impact>
 {
-    public void Configure(EntityTypeBuilder<Impact> b)
+    public void Configure(EntityTypeBuilder<Impact> builder)
     {
-        b.ToTable("Impact");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("Impact_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.Desc).HasColumnName("Impact_Desc").HasMaxLength(50);
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Description).HasMaxLength(50);
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
     }
 }

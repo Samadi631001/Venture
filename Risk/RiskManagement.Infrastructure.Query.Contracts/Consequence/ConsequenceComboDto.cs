@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Consequence;
-public record ConsequenceComboDto(Guid Guid, string Title) { public int Id { get; init; } }
+
+public class ConsequenceComboDto
+{
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+    public int Id { get; set; }
+}

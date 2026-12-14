@@ -4,25 +4,22 @@ using RiskManagement.Domain.IntensityAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class IntensityMapping : IEntityTypeConfiguration<Intensity>
+public class IntensityMapping : IEntityTypeConfiguration<Intensity>
 {
-    public void Configure(EntityTypeBuilder<Intensity> b)
+    public void Configure(EntityTypeBuilder<Intensity> builder)
     {
-        b.ToTable("Intensity");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("Intensity_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.IntensityFactor).HasColumnName("IntensityFactor");
-        b.Property(x => x.IntensityTitle).HasColumnName("IntensityTitle").HasMaxLength(20);
-        b.Property(x => x.IntensityRange).HasColumnName("IntensityRange").HasMaxLength(50);
-        b.Property(x => x.VentureColumnNameId).HasColumnName("VentureColumnNameId");
-        b.Property(x => x.VentureType).HasColumnName("VentureType");
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
-        b.HasOne<global::RiskManagement.Domain.VentureColumnNameAgg.VentureColumnName>().WithMany()
-            .HasForeignKey(x => new { x.PositionGuid, x.VentureColumnNameId })
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.IntensityTitle).HasMaxLength(20);
+        builder.Property(x => x.IntensityRange).HasMaxLength(50);
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasOne(x => x.VentureColumn)
+            .WithMany(x => x.Intensities)
+            .HasForeignKey(x => new { x.PositionGuid, x.VentureColumnId })
             .HasPrincipalKey(x => new { x.PositionGuid, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

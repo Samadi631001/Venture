@@ -1,2 +1,21 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Workflow;
-public record WorkflowListDto(int Id, Guid Guid, long Revision, int? TblFormsFkey, int? TblMasterFkey, int? TblDetailFkey, int? FlwProcessBoxFkey, string? Date, string? Time, string? Comment, bool? IsRead, short? TypeSend, string? GetDate, string? GetTime, Guid SenderPositionGuid, Guid ReceiverPositionGuid);
+
+public class WorkflowListDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public int? FormDefinitionId { get; set; }
+    public int? MasterId { get; set; }
+    public int? DetailId { get; set; }
+    public int? ProcessStepId { get; set; }
+    public string? Date { get; set; }
+    public string? Time { get; set; }
+    public string? Comment { get; set; }
+    public bool? IsRead { get; set; }
+    public short? SendType { get; set; }
+    public string? ReceivedDate { get; set; }
+    public string? ReceivedTime { get; set; }
+    public Guid SenderPositionGuid { get; set; }
+    public Guid ReceiverPositionGuid { get; set; }
+}

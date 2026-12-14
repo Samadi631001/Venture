@@ -1,2 +1,0 @@
-namespace RiskManagement.Infrastructure.Query.Contracts.VentureControli;
-public record VentureControliListDto(int Id, Guid Guid, long Revision, int? VentureFkey, string? Desc, string? Comment, int? VentureControliStateFkey, string? Number, string? VentureControliStateDesc, string? CreationDate, int? VentureControliTypeFkey, string? VentureRelationList, int? DuplicatedFkey, string? DateAction, int? TblFormsId, Guid? LeadUnitGuid);

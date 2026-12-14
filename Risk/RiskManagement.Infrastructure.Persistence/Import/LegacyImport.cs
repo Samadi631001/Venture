@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using RiskManagement.Domain.ConsequenceAgg;
 using RiskManagement.Domain.ProbabilityAgg;
 using RiskManagement.Domain.RiskTypeAgg;

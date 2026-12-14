@@ -4,17 +4,16 @@ using RiskManagement.Domain.HazardTypeAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class HazardTypeMapping : IEntityTypeConfiguration<HazardType>
+public class HazardTypeMapping : IEntityTypeConfiguration<HazardType>
 {
-    public void Configure(EntityTypeBuilder<HazardType> b)
+    public void Configure(EntityTypeBuilder<HazardType> builder)
     {
-        b.ToTable("HazarsType");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("Id").ValueGeneratedOnAdd();
-        b.Property(x => x.Title).HasColumnName("Title").HasMaxLength(50);
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Title).HasMaxLength(50);
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
     }
 }

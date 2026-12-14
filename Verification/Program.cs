@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using RiskManagement.Presentation.Api;
 using RiskManagement.Domain.Shared.Notifications;
 using RiskManagement.Infrastructure.Configuration.Notifications;
@@ -63,13 +64,13 @@ async Task Request(Guid position,Func<ILifetimeScope,Task> action)
 Guid id=default;
 await Request(own,async scope=>{
     var cmd=scope.Resolve<IRiskTypeCommandFacade>();
-    Check(!(await cmd.Create(new("عنوان",Guid.Empty))).IsSuccess);
-    id=(await cmd.Create(new("عنوان",unit))).Data;
+    Check(!(await cmd.Create(new() { Title = "عنوان", UnitGuid = Guid.Empty })).IsSuccess);
+    id=(await cmd.Create(new() { Title = "عنوان", UnitGuid = unit })).Data;
     Check(id!=Guid.Empty);
-    Check(!(await cmd.Create(new("عنوان",unit))).IsSuccess);
-    Check((await scope.Resolve<IProbabilityCommandFacade>().Create(new("کم","A",null,null))).IsSuccess);
-    Check(!(await scope.Resolve<IProbabilityCommandFacade>().Create(new("زیاد","A",null,null))).IsSuccess);
-    Check((await scope.Resolve<IConsequenceCommandFacade>().Create(new("متوسط",2,null,null))).IsSuccess);
+    Check(!(await cmd.Create(new() { Title = "عنوان", UnitGuid = unit })).IsSuccess);
+    Check((await scope.Resolve<IProbabilityCommandFacade>().Create(new() { Title = "کم", Abbreviation = "A" })).IsSuccess);
+    Check(!(await scope.Resolve<IProbabilityCommandFacade>().Create(new() { Title = "زیاد", Abbreviation = "A" })).IsSuccess);
+    Check((await scope.Resolve<IConsequenceCommandFacade>().Create(new() { Title = "متوسط", Number = 2 })).IsSuccess);
 });
 await Request(other,async scope=>{
     Check((await scope.Resolve<IRiskTypeQueryFacade>().List()).Data.Count==0);
@@ -83,8 +84,8 @@ await Request(own,async scope=>{
     var cmd=scope.Resolve<IRiskTypeCommandFacade>();
     var query=scope.Resolve<IRiskTypeQueryFacade>();
     Check((await query.GetDetails(id)).Data.UnitGuid==unit);
-    Check((await cmd.Edit(new(id,1,"ویرایش",unit))).IsSuccess);
-    Check(!(await cmd.Edit(new(id,1,"قدیمی",unit))).IsSuccess);
+    Check((await cmd.Edit(new() { Guid = id, Revision = 1, Title = "ویرایش", UnitGuid = unit })).IsSuccess);
+    Check(!(await cmd.Edit(new() { Guid = id, Revision = 1, Title = "قدیمی", UnitGuid = unit })).IsSuccess);
     Check((await query.GetForCombo()).Data.Single().Title=="ویرایش");
     Check(!(await cmd.Delete(id,1)).IsSuccess);
     Check((await cmd.Delete(id,2)).IsSuccess);
@@ -101,19 +102,19 @@ Check(await resolver.Resolve(actor,Guid.Empty,delegated,delegatePosition,"RiskTy
 Check(await resolver.Resolve(actor,own,delegated,Guid.Empty,"RiskType.Read",default)==null);
 await Request(own,async scope=>{
     var cmd=scope.Resolve<IProbabilityCommandFacade>();
-    Check(!(await cmd.Create(new("مورد","AB",null,null))).IsSuccess);
-    Check(!(await cmd.Create(new("مورد"," ",null,null))).IsSuccess);
-    Check(!(await cmd.Create(new(" ","Q",null,null))).IsSuccess);
-    Check(!(await cmd.Create(new("مورد","Q",new string('a',51),null))).IsSuccess);
+    Check(!(await cmd.Create(new() { Title = "مورد", Abbreviation = "AB" })).IsSuccess);
+    Check(!(await cmd.Create(new() { Title = "مورد", Abbreviation = " " })).IsSuccess);
+    Check(!(await cmd.Create(new() { Title = " ", Abbreviation = "Q" })).IsSuccess);
+    Check(!(await cmd.Create(new() { Title = "مورد", Abbreviation = "Q", LatinDesc = new string('a',51) })).IsSuccess);
     var prob=(await scope.Resolve<IProbabilityQueryFacade>().List()).Data.Single();
-    Check((await cmd.Edit(new(prob.Guid,1,"متوسط","B",null,null))).IsSuccess);
+    Check((await cmd.Edit(new() { Guid = prob.Guid, Revision = 1, Title = "متوسط", Abbreviation = "B" })).IsSuccess);
     Check(!(await cmd.Delete(prob.Guid,1)).IsSuccess);
     Check((await cmd.Delete(prob.Guid,2)).IsSuccess);
     var consequence=(await scope.Resolve<IConsequenceQueryFacade>().List()).Data.Single();
     var severity=scope.Resolve<IConsequenceCommandFacade>();
-    Check(!(await severity.Create(new("متوسط",3,null,null))).IsSuccess);
-    Check(!(await severity.Create(new("کم",3,null,new string('x',201)))).IsSuccess);
-    Check((await severity.Edit(new(consequence.Guid,1,"جدید",3,null,null))).IsSuccess);
+    Check(!(await severity.Create(new() { Title = "متوسط", Number = 3 })).IsSuccess);
+    Check(!(await severity.Create(new() { Title = "کم", Number = 3, Comment = new string('x',201) })).IsSuccess);
+    Check((await severity.Edit(new() { Guid = consequence.Guid, Revision = 1, Title = "جدید", Number = 3 })).IsSuccess);
     Check((await severity.Delete(consequence.Guid,2)).IsSuccess);
 });
 await using(var seed=root.BeginLifetimeScope()){

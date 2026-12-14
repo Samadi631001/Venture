@@ -4,17 +4,16 @@ using RiskManagement.Domain.FormDefinitionAgg;
 
 namespace RiskManagement.Infrastructure.Persistence.Mapping;
 
-public sealed class FormDefinitionMapping : IEntityTypeConfiguration<FormDefinition>
+public class FormDefinitionMapping : IEntityTypeConfiguration<FormDefinition>
 {
-    public void Configure(EntityTypeBuilder<FormDefinition> b)
+    public void Configure(EntityTypeBuilder<FormDefinition> builder)
     {
-        b.ToTable("TblForms");
-        b.HasKey(x => x.Id);
-        b.Property(x => x.Id).HasColumnName("TblForms_Pkey").ValueGeneratedOnAdd();
-        b.Property(x => x.Desc).HasColumnName("TblForms_Desc").HasMaxLength(100);
-        b.Property(x => x.PositionGuid).IsConcurrencyToken();
-        b.Property(x => x.Revision).IsConcurrencyToken();
-        b.HasIndex(x => x.Guid).IsUnique();
-        b.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Description).HasMaxLength(100);
+        builder.Property(x => x.PositionGuid).IsConcurrencyToken();
+        builder.Property(x => x.Revision).IsConcurrencyToken();
+        builder.HasIndex(x => x.Guid).IsUnique();
+        builder.HasIndex(x => new { x.PositionGuid, x.LegacyId }).IsUnique();
     }
 }

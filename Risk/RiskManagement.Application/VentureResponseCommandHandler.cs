@@ -12,10 +12,9 @@ public class VentureResponseCommandHandler(IPositionContext current, IVentureRes
 {
     public async Task<Result<Guid>> Handle(CreateVentureResponseDto command)
     {
-        var item = new VentureResponse
+        var item = new VentureResponse(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            ResponseDesc = command.ResponseDesc?.Trim(),
+            ResponseDescription = command.ResponseDescription?.Trim(),
             ResponseType = command.ResponseType
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
@@ -25,27 +24,24 @@ public class VentureResponseCommandHandler(IPositionContext current, IVentureRes
 
     public async Task<Result<bool>> Handle(EditVentureResponseDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VentureResponse
+        var candidate = new VentureResponse(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            ResponseDesc = command.ResponseDesc?.Trim(),
+            ResponseDescription = command.ResponseDescription?.Trim(),
             ResponseType = command.ResponseType
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.ResponseDesc = candidate.ResponseDesc;
-        item.ResponseType = candidate.ResponseType;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureResponseDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

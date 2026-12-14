@@ -17,6 +17,6 @@ public class CompatibilityCommandFacade(IResponsiveCommandBusAsync responsiveCom
 
     [RequirePermission(Permissions.CompatibilityDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteCompatibilityDto, Result<bool>>(new DeleteCompatibilityDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteCompatibilityDto, Result<bool>>(new DeleteCompatibilityDto { Guid = guid, Revision = revision });
 
 }

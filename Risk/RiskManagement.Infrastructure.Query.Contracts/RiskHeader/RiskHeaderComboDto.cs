@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.RiskHeader;
-public record RiskHeaderComboDto(int Id, Guid Guid, string Title);
+
+public class RiskHeaderComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

@@ -4,12 +4,24 @@
 
 [فهرست مسیرها و مجوزها](ApiRoutes.csv) از ۴۲۵ مسیر Swagger و ویژگی‌های مجوز کنترلرها استخراج شده است. مجوزهای RiskManagement.Common/Security/Permissions.cs باید در UserManagement برای client و سمت‌های مجاز تعریف شوند. ثبت یا تغییر مجوز روی سرور سازمان انجام نشده است.
 
-- GradeRisk/GetMatrix از روی احتمال، پیامد و شدت ریسک با LINQ ساخته می‌شود.
+- RiskGrade/GetMatrix از روی احتمال، پیامد و شدت ریسک با LINQ ساخته می‌شود.
 - Workflow/Create سمت فرستنده را از سرور می‌گیرد. فقط گیرنده می‌تواند با MarkRead و نسخهٔ صحیح، زمان دریافت را ثبت کند. اعلان به گروه سمت در SignalR فرستاده می‌شود. ارجاع به‌تنهایی دسترسی به پروندهٔ مبدأ نمی‌دهد.
-- RelationPersVenture به سمت جاری وابسته است و فیلد قابل ویرایش دیگری ندارد.
+- VentureResponsibility به سمت جاری وابسته است و فیلد قابل ویرایش دیگری ندارد.
 - در محیط Development مستندات در /swagger و وضعیت سرویس در /service-status قرار دارند. نمونهٔ appsettings.json فاقد اسرار و نشانی‌های سازمانی است. تنظیمات الزامی را با متغیرهای محیطی بخش اجرا وارد کنید. AllowedOrigins برای فرانت با مبدأ جدا و Realtime__Sso__Url و Realtime__Sso__SharedSecret برای اتصال اختیاری به درگاه اعلان هستند. پیام‌های صرفاً سمت‌محور در هاب داخلی ارسال می‌شوند.
 
 دامنهٔ این نسخه بک‌اند است. فرم‌های Angular و انتقال آفلاین برای نوع ریسک، احتمال و پیامد موجودند. پوشش مسیرهای داده به معنی تکمیل تمام عملیات فرم‌های دلفی، گردش کار، گزارش‌ها و امکانات عمومی مرجع نیست. برخی الزامات فیلدها از وابستگی‌های مدل استنباط شده‌اند. برای هم‌ارزی عملیاتی، رفتار فرم‌ها با داده و دسترسی سازمانی باید جداگانه بررسی شود.
+
+## تغییر نام‌ها و ارتقا از نسخهٔ 22c159f
+
+نام جدول از نام جمع DbSet در هر دو Context به دست می‌آید. برای نمونه RiskHdr به RiskHeaders و RiskDtl به RiskDetails تغییر کرده‌اند. کلید اصلی Id و ارجاع سطر جزئیات به سربرگ RiskHeaderId است. نام‌های مبدأ در سابقهٔ Migration، گزارش تطبیق و کد خواندن بانک دلفی باقی مانده‌اند.
+
+- [نگاشت جدول‌ها](SchemaTables.csv) نام مبدأ، نام مقصد و کلاس را کنار هم نشان می‌دهد. ستون Source در [گزارش کاربرد](TableUsage.csv) نام دلفی است.
+- پس از RiskDomainTables، مهاجرت StandardizeRiskNames جدول‌ها، ستون‌ها و ایندکس‌ها را تغییر نام می‌دهد. SQL Server برای تغییر نام از دستور سیستمی sp_rename تولیدشده توسط EF استفاده می‌کند. هیچ رویهٔ کاربردی برای عملیات ریسک ساخته نمی‌شود.
+- AlignAggregateAuditing فیلدهای استاندارد EPC را اضافه می‌کند. در سوابق پیشین شناسهٔ ثبت‌کننده در صورت وجود حفظ می‌شود. در نبود اطلاعات، Guid.Empty و DateTime.MinValue نشانگر دادهٔ نامعلوم هستند. این مقادیر تاریخ و هویت واقعی نیستند.
+- پیش از ارتقای عملیاتی، نسخهٔ پشتیبان بگیرید و ابتدا روی کپی بانک آزمایش کنید. اسکریپت رو‌به‌جلو از RiskDomainTables بررسی شده و فاقد DROP TABLE و DROP COLUMN است. بازگشت از مهاجرت ممیزی فیلدهای جدید را حذف می‌کند.
+- نام قراردادها، مسیرها و مجوزها نیز تغییر کرده است. مثلاً مسیر GradeRisk/GetMatrix به RiskGrade/GetMatrix و مجوز GradeRisk.Read به RiskGrade.Read تبدیل شده است. برای تطبیق کلاینت‌ها و مجوزهای سازمان از [فهرست API](ApiRoutes.csv) استفاده کنید. سه فرم فعلی Angular همچنان از مسیرهای RiskType و Probability و Consequence استفاده می‌کنند.
+
+الگوی نام‌گذاری از MeetingManagementCommandContext و LabelMapping و الگوی ممیزی از Label گرفته شده است. سرویس دامنه کنار موجودیت در Agg/Service است و اعتبارسنجی ارجاع‌ها از طریق Repository انجام می‌شود. ترکیب PositionGuid و Id در رابطه‌ها مانع ارجاع بین دو سمت است. برای مجوز Facade از PermissionGuardedProxy و UserManagement استفاده می‌شود. SecurityInterceptor بستهٔ EPC برای مجوز به spGetPermission وابسته است و در پروژهٔ ریسک فعال نشده است.
 
 ## انتخاب جدول‌ها بر اساس کاربرد در دلفی
 
@@ -19,13 +31,13 @@
 
 SYSTEM20، SYSTEM21، Tbl_Personel و Tbl_Office در بانک ریسک ساخته نمی‌شوند. دسترسی با سمت فعال تأیید می‌شود. شناسهٔ کاربر ایجادکننده فقط برای ممیزی است. در Risk_U_RelationVenture.pas رابطهٔ مسئول و اداره به ریسک تعلق دارد و با شناسهٔ سمت و واحد نگهداری می‌شود. مطابق Frame_U_ControlMeasures.pas پیگیر اصلی یک واحد است.
 
-Migration جدید RiskDomainTables پس از CatalogAggregates اجرا می‌شود. خروجی SQL شامل ۷۱ جدول منتخب، دو جدول زیرساختی OperationLog و __EFMigrationsHistory و ۱۰۰ کلید خارجی است. روابط استنباط‌شده باید پیش از انتقال دادهٔ واقعی بررسی شوند. انتقال آفلاین فقط سه فرم اولیه را پوشش می‌دهد.
+در مدل فعلی ۷۱ جدول منتخب، دو جدول زیرساختی OperationLogs و __EFMigrationsHistory و ۱۰۰ کلید خارجی وجود دارد. روابط استنباط‌شده باید پیش از انتقال دادهٔ واقعی بررسی شوند. انتقال آفلاین فقط سه فرم اولیه را پوشش می‌دهد.
 
 **هشدار ارتقا** اگر CompleteRiskTables نسخهٔ 21a538e اجرا شده است، روی همان بانک database update اجرا نکنید. این نسخه آن Migration را جایگزین کرده و ایجاد مجدد جدول‌های مشترک خطا می‌دهد. برای آزمایش از بانک جدید استفاده کنید. ارتقای بانک قبلی با حفظ داده به مهاجرت جداگانه نیاز دارد.
 
 ## مسیر اجرای یک درخواست
 
-برای نمونه، ثبت نوع ریسک از RiskTypeComponent و RiskTypeService به مسیر POST /api/RiskType/Create می‌رسد. پس از بررسی سمت در فیلتر API و کنترل مجوز در PermissionGuardedProxy، کلاس RiskTypeCommandFacade فرمان CreateRiskTypeDto را از طریق IResponsiveCommandBusAsync به RiskTypeCommandHandler می‌فرستد. RiskTypeService در لایه Configuration تکراری بودن عنوان را بررسی می‌کند. مخزن از BaseRepository ارث می‌برد و ذخیره و تراکنش با تزئین‌کنندهٔ EPC انجام می‌شود. خروجی Result<Guid> است. پرس‌وجوهای GetList و GetForEdit و GetForCombo از IQueryBusAsync و Context خواندن استفاده می‌کنند.
+برای نمونه، ثبت نوع ریسک از RiskTypeComponent و RiskTypeService به مسیر POST /api/RiskType/Create می‌رسد. پس از بررسی سمت در فیلتر API و کنترل مجوز در PermissionGuardedProxy، کلاس RiskTypeCommandFacade فرمان CreateRiskTypeDto را از طریق IResponsiveCommandBusAsync به RiskTypeCommandHandler می‌فرستد. RiskTypeService در Domain/RiskTypeAgg/Service تکراری بودن عنوان را بررسی می‌کند. مخزن از BaseRepository ارث می‌برد و ذخیره و تراکنش با تزئین‌کنندهٔ EPC انجام می‌شود. خروجی Result<Guid> است. پرس‌وجوهای GetList و GetForEdit و GetForCombo از IQueryBusAsync و Context خواندن استفاده می‌کنند.
 
 برای ویرایش از Edit و برای حذف از Delete/{guid}?revision=... استفاده می‌شود. شماره نسخه برای جلوگیری از بازنویسی و حذف تغییرات هم‌زمان نگه داشته شده است. CreatedBy و LastModifiedBy برای ثبت عامل عملیات هستند. مالکیت در PositionGuid باقی می‌ماند.
 

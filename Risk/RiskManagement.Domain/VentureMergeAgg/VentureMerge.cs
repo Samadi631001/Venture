@@ -1,15 +1,35 @@
+using RiskManagement.Domain.ProcessStepAgg;
+using RiskManagement.Domain.VentureAgg;
+using Epc.Domain;
+
 namespace RiskManagement.Domain.VentureMergeAgg;
 
-public sealed class VentureMerge : IPositionRecord
+public class VentureMerge : AuditableAggregateRootBase<int>, IAggregateRoot, IPositionRecord
 {
-    public int Id { get; set; }
-    public int? VentureFkey { get; set; }
-    public int? Fkey { get; set; }
+    public VentureMerge() { }
+
+    public VentureMerge(Guid creator, Guid positionGuid) : base(creator)
+    {
+        PositionGuid = positionGuid;
+    }
+
+    public void Edit(Guid creator, VentureMerge values)
+    {
+        VentureId = values.VentureId;
+        RelatedId = values.RelatedId;
+        CreationDate = values.CreationDate;
+        LastProcessStepId = values.LastProcessStepId;
+        Modified(creator);
+    }
+
+    public int? VentureId { get; set; }
+    public int? RelatedId { get; set; }
     public string? CreationDate { get; set; }
-    public int? LastFlwProcBoxFkey { get; set; }
+    public int? LastProcessStepId { get; set; }
     public Guid PositionGuid { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
-    public Guid? CreatedByUserGuid { get; set; }
+    public Venture? Related { get; set; }
+    public Venture? Venture { get; set; }
+    public ProcessStep? LastProcessStep { get; set; }
 }

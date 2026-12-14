@@ -1,12 +1,28 @@
+using RiskManagement.Domain.VentureAnalysisAgg;
+using Epc.Domain;
+
 namespace RiskManagement.Domain.ComplexityAgg;
 
-public sealed class Complexity : IPositionRecord
+public class Complexity : AuditableAggregateRootBase<int>, IAggregateRoot, IPositionRecord
 {
-    public int Id { get; set; }
-    public string? ComplexityDesc { get; set; }
-    public int? ComplexityNo { get; set; }
+    public Complexity() { }
+
+    public Complexity(Guid creator, Guid positionGuid) : base(creator)
+    {
+        PositionGuid = positionGuid;
+    }
+
+    public void Edit(Guid creator, Complexity values)
+    {
+        ComplexityDescription = values.ComplexityDescription;
+        ComplexityNumber = values.ComplexityNumber;
+        Modified(creator);
+    }
+
+    public string? ComplexityDescription { get; set; }
+    public int? ComplexityNumber { get; set; }
     public Guid PositionGuid { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
+    public List<VentureAnalysis> VentureAnalyses { get; set; } = [];
 }

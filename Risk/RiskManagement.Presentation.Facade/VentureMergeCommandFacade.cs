@@ -17,6 +17,6 @@ public class VentureMergeCommandFacade(IResponsiveCommandBusAsync responsiveComm
 
     [RequirePermission(Permissions.VentureMergeDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteVentureMergeDto, Result<bool>>(new DeleteVentureMergeDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteVentureMergeDto, Result<bool>>(new DeleteVentureMergeDto { Guid = guid, Revision = revision });
 
 }

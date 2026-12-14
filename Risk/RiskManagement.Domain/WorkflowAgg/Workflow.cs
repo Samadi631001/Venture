@@ -1,23 +1,34 @@
+using RiskManagement.Domain.FormDefinitionAgg;
+using RiskManagement.Domain.ProcessStepAgg;
+using Epc.Domain;
+
 namespace RiskManagement.Domain.WorkflowAgg;
 
-public sealed class Workflow : IPositionRecord
+public class Workflow : AuditableAggregateRootBase<int>, IAggregateRoot, IPositionRecord
 {
-    public int Id { get; set; }
-    public int? TblFormsFkey { get; set; }
-    public int? TblMasterFkey { get; set; }
-    public int? TblDetailFkey { get; set; }
-    public int? FlwProcessBoxFkey { get; set; }
+    public Workflow() { }
+
+    public Workflow(Guid creator, Guid positionGuid) : base(creator)
+    {
+        PositionGuid = positionGuid;
+    }
+
+    public int? FormDefinitionId { get; set; }
+    public int? MasterId { get; set; }
+    public int? DetailId { get; set; }
+    public int? ProcessStepId { get; set; }
     public string? Date { get; set; }
     public string? Time { get; set; }
     public string? Comment { get; set; }
     public bool? IsRead { get; set; }
-    public short? TypeSend { get; set; }
-    public string? GetDate { get; set; }
-    public string? GetTime { get; set; }
+    public short? SendType { get; set; }
+    public string? ReceivedDate { get; set; }
+    public string? ReceivedTime { get; set; }
     public Guid PositionGuid { get; set; }
-    public Guid Guid { get; set; } = Guid.NewGuid();
     public long Revision { get; set; } = 1;
     public int? LegacyId { get; set; }
     public Guid SenderPositionGuid { get; set; }
     public Guid ReceiverPositionGuid { get; set; }
+    public FormDefinition? FormDefinition { get; set; }
+    public ProcessStep? ProcessStep { get; set; }
 }

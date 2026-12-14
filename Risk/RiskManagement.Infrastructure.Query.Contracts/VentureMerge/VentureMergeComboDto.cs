@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VentureMerge;
-public record VentureMergeComboDto(int Id, Guid Guid, string Title);
+
+public class VentureMergeComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

@@ -12,25 +12,23 @@ public class VentureAnalysisCommandHandler(IPositionContext current, IVentureAna
 {
     public async Task<Result<Guid>> Handle(CreateVentureAnalysisDto command)
     {
-        var item = new VentureAnalysis
+        var item = new VentureAnalysis(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            VentureFkey = command.VentureFkey,
+            VentureId = command.VentureId,
             CreationDate = command.CreationDate?.Trim(),
-            TblProbabilityFkey = command.TblProbabilityFkey,
-            IntensityFkey = command.IntensityFkey,
-            CompatibilityFkey = command.CompatibilityFkey,
-            ComplexityFkey = command.ComplexityFkey,
-            ImediacyFkey = command.ImediacyFkey,
-            DuranceFkey = command.DuranceFkey,
-            ImpactFkey = command.ImpactFkey,
-            VenturePeriodFkey = command.VenturePeriodFkey,
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
-            TypeSend = command.TypeSend,
-            AffectDomainId = command.AffectDomainId,
-            DominoAffectId = command.DominoAffectId
+            VentureProbabilityId = command.VentureProbabilityId,
+            IntensityId = command.IntensityId,
+            CompatibilityId = command.CompatibilityId,
+            ComplexityId = command.ComplexityId,
+            UrgencyId = command.UrgencyId,
+            DurationId = command.DurationId,
+            ImpactId = command.ImpactId,
+            VenturePeriodId = command.VenturePeriodId,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
+            SendType = command.SendType,
+            ImpactScopeId = command.ImpactScopeId,
+            DominoEffectId = command.DominoEffectId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -39,54 +37,37 @@ public class VentureAnalysisCommandHandler(IPositionContext current, IVentureAna
 
     public async Task<Result<bool>> Handle(EditVentureAnalysisDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VentureAnalysis
+        var candidate = new VentureAnalysis(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
-            VentureFkey = command.VentureFkey,
+            VentureId = command.VentureId,
             CreationDate = command.CreationDate?.Trim(),
-            TblProbabilityFkey = command.TblProbabilityFkey,
-            IntensityFkey = command.IntensityFkey,
-            CompatibilityFkey = command.CompatibilityFkey,
-            ComplexityFkey = command.ComplexityFkey,
-            ImediacyFkey = command.ImediacyFkey,
-            DuranceFkey = command.DuranceFkey,
-            ImpactFkey = command.ImpactFkey,
-            VenturePeriodFkey = command.VenturePeriodFkey,
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey,
-            TypeSend = command.TypeSend,
-            AffectDomainId = command.AffectDomainId,
-            DominoAffectId = command.DominoAffectId
+            VentureProbabilityId = command.VentureProbabilityId,
+            IntensityId = command.IntensityId,
+            CompatibilityId = command.CompatibilityId,
+            ComplexityId = command.ComplexityId,
+            UrgencyId = command.UrgencyId,
+            DurationId = command.DurationId,
+            ImpactId = command.ImpactId,
+            VenturePeriodId = command.VenturePeriodId,
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId,
+            SendType = command.SendType,
+            ImpactScopeId = command.ImpactScopeId,
+            DominoEffectId = command.DominoEffectId
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.VentureFkey = candidate.VentureFkey;
-        item.CreationDate = candidate.CreationDate;
-        item.TblProbabilityFkey = candidate.TblProbabilityFkey;
-        item.IntensityFkey = candidate.IntensityFkey;
-        item.CompatibilityFkey = candidate.CompatibilityFkey;
-        item.ComplexityFkey = candidate.ComplexityFkey;
-        item.ImediacyFkey = candidate.ImediacyFkey;
-        item.DuranceFkey = candidate.DuranceFkey;
-        item.ImpactFkey = candidate.ImpactFkey;
-        item.VenturePeriodFkey = candidate.VenturePeriodFkey;
-        item.FlwProcessBoxFkey = candidate.FlwProcessBoxFkey;
-        item.ProcessDorehHdrFkey = candidate.ProcessDorehHdrFkey;
-        item.TypeSend = candidate.TypeSend;
-        item.AffectDomainId = candidate.AffectDomainId;
-        item.DominoAffectId = candidate.DominoAffectId;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVentureAnalysisDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Epc.Company.Query;
 using RiskManagement.Infrastructure.Query.Contracts.ControlDetail;
 using RiskManagement.Domain.ControlDetailAgg;
@@ -9,19 +10,48 @@ public class ControlDetailQueryHandler(RiskManagementQueryContext context, IPosi
       IQueryHandlerAsync<Result<ControlDetailDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<ControlDetailComboDto>>>
 {
-    private IQueryable<ControlDetail> Items => context.ControlDetailRows.Where(x => x.PositionGuid == current.PositionGuid);
+    private IQueryable<ControlDetail> Items => context.ControlDetails.Where(x => x.PositionGuid == current.PositionGuid);
     public async Task<Result<List<ControlDetailListDto>>> Handle() =>
         Result<List<ControlDetailListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new ControlDetailListDto(x.Id, x.Guid, x.Revision, x.ControlHdrFkey, x.StartDate, x.EndDate, x.ProjectDtlFkey, x.Desc, x.Manabe, x.ExecutorPositionGuid)).ToListAsync());
+            .Select(x => new ControlDetailListDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                ControlHeaderId = x.ControlHeaderId,
+                StartDate = x.StartDate,
+                EndDate = x.EndDate,
+                ProjectDetailId = x.ProjectDetailId,
+                Description = x.Description,
+                Resources = x.Resources,
+                ExecutorPositionGuid = x.ExecutorPositionGuid
+            }).ToListAsync());
 
     public async Task<Result<ControlDetailDetailDto>> Handle(Guid guid)
     {
         var dto = await Items.Where(x => x.Guid == guid)
-            .Select(x => new ControlDetailDetailDto(x.Id, x.Guid, x.Revision, x.ControlHdrFkey, x.StartDate, x.EndDate, x.ProjectDtlFkey, x.Desc, x.Manabe, x.ExecutorPositionGuid)).SingleOrDefaultAsync();
+            .Select(x => new ControlDetailDetailDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                ControlHeaderId = x.ControlHeaderId,
+                StartDate = x.StartDate,
+                EndDate = x.EndDate,
+                ProjectDetailId = x.ProjectDetailId,
+                Description = x.Description,
+                Resources = x.Resources,
+                ExecutorPositionGuid = x.ExecutorPositionGuid
+            }).SingleOrDefaultAsync();
         return dto == null ? Result<ControlDetailDetailDto>.Failure(null!, "رکورد یافت نشد.") : Result<ControlDetailDetailDto>.EmptyMessage(dto);
     }
 
     async Task<Result<List<ControlDetailComboDto>>> IQueryHandlerAsync<Result<List<ControlDetailComboDto>>>.Handle() =>
         Result<List<ControlDetailComboDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new ControlDetailComboDto(x.Id, x.Guid, x.Desc ?? x.Id.ToString())).ToListAsync());
+            .Select(x => new ControlDetailComboDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Title = x.Description ?? x.Id.ToString()
+            }).ToListAsync());
 }

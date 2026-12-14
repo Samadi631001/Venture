@@ -1,2 +1,12 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.Compatibility;
-public record CompatibilityDetailDto(int Id, Guid Guid, long Revision, string? CompatibilityDesc, int? CompatibilityNo, int? VentureColumnNameId, short? VentureType);
+
+public class CompatibilityDetailDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    public string? CompatibilityDescription { get; set; }
+    public int? CompatibilityNumber { get; set; }
+    public int? VentureColumnId { get; set; }
+    public short? VentureType { get; set; }
+}

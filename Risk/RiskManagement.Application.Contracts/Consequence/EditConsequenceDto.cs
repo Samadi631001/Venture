@@ -1,9 +1,17 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.Consequence;
-public record EditConsequenceDto(
-    Guid Guid, long Revision,
-    [Required, MaxLength(50)] string Title,
-    [property: System.Text.Json.Serialization.JsonRequired] int Number,
-    [MaxLength(50)] string? LatinDesc,
-    [MaxLength(200)] string? Comment) : ICommand;
+
+public class EditConsequenceDto : ICommand
+{
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+    [Required, MaxLength(50)]
+    public string Title { get; set; } = null!;
+    [System.Text.Json.Serialization.JsonRequired]
+    public int Number { get; set; }
+    [MaxLength(50)]
+    public string? LatinDesc { get; set; }
+    [MaxLength(200)]
+    public string? Comment { get; set; }
+}

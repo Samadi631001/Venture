@@ -12,15 +12,14 @@ public class VenturePeriodCommandHandler(IPositionContext current, IVenturePerio
 {
     public async Task<Result<Guid>> Handle(CreateVenturePeriodDto command)
     {
-        var item = new VenturePeriod
+        var item = new VenturePeriod(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
             StartDate = command.StartDate?.Trim(),
             EndDate = command.EndDate?.Trim(),
             ClosePeriod = command.ClosePeriod,
-            PeriodDesc = command.PeriodDesc?.Trim(),
-            IsDisplay = command.IsDisplay,
-            Fkey = command.Fkey
+            PeriodDescription = command.PeriodDescription?.Trim(),
+            IsVisible = command.IsVisible,
+            RelatedId = command.RelatedId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -29,35 +28,28 @@ public class VenturePeriodCommandHandler(IPositionContext current, IVenturePerio
 
     public async Task<Result<bool>> Handle(EditVenturePeriodDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new VenturePeriod
+        var candidate = new VenturePeriod(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
             StartDate = command.StartDate?.Trim(),
             EndDate = command.EndDate?.Trim(),
             ClosePeriod = command.ClosePeriod,
-            PeriodDesc = command.PeriodDesc?.Trim(),
-            IsDisplay = command.IsDisplay,
-            Fkey = command.Fkey
+            PeriodDescription = command.PeriodDescription?.Trim(),
+            IsVisible = command.IsVisible,
+            RelatedId = command.RelatedId
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.StartDate = candidate.StartDate;
-        item.EndDate = candidate.EndDate;
-        item.ClosePeriod = candidate.ClosePeriod;
-        item.PeriodDesc = candidate.PeriodDesc;
-        item.IsDisplay = candidate.IsDisplay;
-        item.Fkey = candidate.Fkey;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteVenturePeriodDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

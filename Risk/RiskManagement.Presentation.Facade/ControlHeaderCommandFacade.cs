@@ -17,6 +17,6 @@ public class ControlHeaderCommandFacade(IResponsiveCommandBusAsync responsiveCom
 
     [RequirePermission(Permissions.ControlHeaderDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteControlHeaderDto, Result<bool>>(new DeleteControlHeaderDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteControlHeaderDto, Result<bool>>(new DeleteControlHeaderDto { Guid = guid, Revision = revision });
 
 }

@@ -37,8 +37,8 @@ internal static class RouteChecks
             throw new Exception("AntiXss middleware");
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "SchemaTables.csv"))
             .Skip(1).Select(l => l.Split(',')).Where(a => a[4] == "position").Select(a => a[2]).ToList();
-        string[] first = ["RiskForm","RiskHeader","RiskMain","Venture","Strategy","StraImpactItem",
-            "IdentityHeader","RiskDetail","ControlHeader","JobHazardsHeader","EnvFeatureAndEffectsHdr","RelationPersVenture","Approach","ForceRisk"];
+        string[] first = ["RiskAssessmentForm","RiskHeader","RiskRecord","Venture","RiskStrategy","StrategyImpactItem",
+            "RiskIdentification","RiskDetail","ControlHeader","JobHazard","EnvironmentalAssessment","VentureResponsibility","Approach","RiskSeverity"];
         await Call("Probability/Create", new { title="P", abbreviation="P" });
         var probability = (await Call("Probability/GetForCombo"))[0].GetProperty("id").GetInt32();
         var consequence = (await Call("Consequence/GetForCombo"))[0].GetProperty("id").GetInt32();
@@ -48,20 +48,20 @@ internal static class RouteChecks
             var fields = new Dictionary<string,object>();
             var dto = typeof(RiskManagement.Application.Contracts.Probability.CreateProbabilityDto).Assembly
                 .GetType($"RiskManagement.Application.Contracts.{name}.Create{name}Dto",true)!;
-            foreach (var p in dto.GetConstructors().Single().GetParameters())
+            foreach (var p in dto.GetProperties())
             {
-                var t = Nullable.GetUnderlyingType(p.ParameterType) ?? p.ParameterType;
-                if (t == typeof(string)) fields[p.Name!] = "A";
-                else if (t == typeof(Guid)) fields[p.Name!] = p.Name! == "UnitGuid" || p.Name! == "LeadUnitGuid" ? unit : other;
-                else if (t == typeof(bool)) fields[p.Name!] = false;
+                var t = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+                if (t == typeof(string)) fields[p.Name] = "A";
+                else if (t == typeof(Guid)) fields[p.Name] = p.Name == "UnitGuid" || p.Name == "LeadUnitGuid" ? unit : other;
+                else if (t == typeof(bool)) fields[p.Name] = false;
                 else if (p.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.RequiredAttribute), true).Length > 0 ||
-                    !p.Name!.EndsWith("Fkey") && !p.Name!.EndsWith("Id")) fields[p.Name!] = 1;
+                    !p.Name.EndsWith("RelatedId") && !p.Name.EndsWith("Id")) fields[p.Name] = 1;
             }
-            if (name == "GradeRisk") { fields["ProbabilityFkey"]=probability; fields["ConsequenceFkey"]=consequence; }
-            if (name == "EnvTemplateActivity") fields["UnitGuid"] = unit;
+            if (name == "RiskGrade") { fields["ProbabilityId"]=probability; fields["ConsequenceId"]=consequence; }
+            if (name == "EnvironmentalTemplateActivity") fields["UnitGuid"] = unit;
             var guid = (await Call(name+"/Create",fields)).GetGuid();
-            if (name is "ControlDetail" or "RiskHeader" or "ControlHeader" or "Approach" or "ForceRisk" or
-                "EnvActivity" or "EnvEffects" or "EnvFeature" or "GradeRisk")
+            if (name is "ControlDetail" or "RiskHeader" or "ControlHeader" or "Approach" or "RiskSeverity" or
+                "EnvironmentalActivity" or "EnvironmentalEffect" or "EnvironmentalAspect" or "RiskGrade")
             {
                 var duplicate = await client.PostAsJsonAsync("/api/"+name+"/Create", fields);
                 if ((await duplicate.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isSuccess").GetBoolean())
@@ -72,14 +72,14 @@ internal static class RouteChecks
             if (row.GetProperty("revision").GetInt64()!=1 ||
                 (await Call(name+"/GetList")).GetArrayLength()==0 ||
                 (await Call(name+"/GetForCombo")).GetArrayLength()==0) throw new Exception(name);
-            if (name is "Workflow" or "RelationPersVenture") continue;
+            if (name is "Workflow" or "VentureResponsibility") continue;
             fields["Guid"] = guid;
             fields["Revision"] = 1;
             await Call(name+"/Edit",fields);
             if ((await Call(name+"/GetForEdit/"+guid)).GetProperty("revision").GetInt64()!=2)
                 throw new Exception("Revision "+name);
         }
-        if ((await Call("GradeRisk/GetMatrix")).GetArrayLength()!=1) throw new Exception("Matrix");
+        if ((await Call("RiskGrade/GetMatrix")).GetArrayLength()!=1) throw new Exception("Matrix");
         var read = "Workflow/MarkRead/" + keys["Workflow"] + "?revision=1";
         var denied = await client.PostAsJsonAsync("/api/"+read,new{});
         if ((await denied.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isSuccess").GetBoolean()) throw new Exception("Sender acknowledged");
@@ -91,15 +91,15 @@ internal static class RouteChecks
         if (TestBroadcast.Recipient != other || (await Call("Workflow/GetList")).GetArrayLength()!=1)
             throw new Exception("Inbox");
         await Call(read, new{});
-        if (!(await Call("Workflow/GetList"))[0].GetProperty("isRead").GetBoolean() || (await Call("GradeRisk/GetMatrix")).GetArrayLength()!=0) throw new Exception("Recipient scope");
+        if (!(await Call("Workflow/GetList"))[0].GetProperty("isRead").GetBoolean() || (await Call("RiskGrade/GetMatrix")).GetArrayLength()!=0) throw new Exception("Recipient scope");
         foreach (var name in rows.Where(x => x != "Workflow"))
             if ((await Call(name+"/GetList")).GetArrayLength()!=0) throw new Exception("Position leak "+name);
         client.DefaultRequestHeaders.Remove("X-Position-Guid");
         client.DefaultRequestHeaders.Add("X-Position-Guid",own.ToString());
         foreach (var (name,key) in keys.Reverse())
         {
-            if (name is "RiskAnalysis" or "RiskMain" or "Workflow") continue;
-            var revision = name == "RelationPersVenture" ? 1 : 2;
+            if (name is "RiskAnalysis" or "RiskRecord" or "Workflow") continue;
+            var revision = name == "VentureResponsibility" ? 1 : 2;
             await Call(name+"/Delete/"+key+"?revision="+revision,new{});
         }
         Console.WriteLine($"Verified {rows.Count} additional controllers across positions");

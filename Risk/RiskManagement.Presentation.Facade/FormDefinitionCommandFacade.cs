@@ -17,6 +17,6 @@ public class FormDefinitionCommandFacade(IResponsiveCommandBusAsync responsiveCo
 
     [RequirePermission(Permissions.FormDefinitionDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteFormDefinitionDto, Result<bool>>(new DeleteFormDefinitionDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteFormDefinitionDto, Result<bool>>(new DeleteFormDefinitionDto { Guid = guid, Revision = revision });
 
 }

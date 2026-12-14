@@ -1,5 +1,9 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.Intensity;
-public record DeleteIntensityDto(
-    Guid Guid, long Revision) : ICommand;
+
+public class DeleteIntensityDto : ICommand
+{
+    public Guid Guid { get; set; }
+    public long Revision { get; set; }
+}

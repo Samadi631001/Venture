@@ -17,6 +17,6 @@ public class ApproachCommandFacade(IResponsiveCommandBusAsync responsiveCommandB
 
     [RequirePermission(Permissions.ApproachDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteApproachDto, Result<bool>>(new DeleteApproachDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteApproachDto, Result<bool>>(new DeleteApproachDto { Guid = guid, Revision = revision });
 
 }

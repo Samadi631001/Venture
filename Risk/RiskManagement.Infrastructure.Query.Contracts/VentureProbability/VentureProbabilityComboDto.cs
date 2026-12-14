@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VentureProbability;
-public record VentureProbabilityComboDto(int Id, Guid Guid, string Title);
+
+public class VentureProbabilityComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

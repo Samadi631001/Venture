@@ -17,6 +17,6 @@ public class IntensityCommandFacade(IResponsiveCommandBusAsync responsiveCommand
 
     [RequirePermission(Permissions.IntensityDelete)]
     public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteIntensityDto, Result<bool>>(new DeleteIntensityDto(guid, revision));
+        responsiveCommandBusAsync.Dispatch<DeleteIntensityDto, Result<bool>>(new DeleteIntensityDto { Guid = guid, Revision = revision });
 
 }

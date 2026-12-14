@@ -1,7 +1,12 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.VentureAgent;
-public record CreateVentureAgentDto(
-    [Required, MaxLength(1000)] string? Desc,
-    [Required] int? VentureFkey,
-    int? AgentRiskTypeInsideId) : ICommand;
+
+public class CreateVentureAgentDto : ICommand
+{
+    [Required, MaxLength(1000)]
+    public string? Description { get; set; }
+    [Required]
+    public int? VentureId { get; set; }
+    public int? AgentRiskTypeInsideId { get; set; }
+}

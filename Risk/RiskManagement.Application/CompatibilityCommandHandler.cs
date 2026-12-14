@@ -12,12 +12,11 @@ public class CompatibilityCommandHandler(IPositionContext current, ICompatibilit
 {
     public async Task<Result<Guid>> Handle(CreateCompatibilityDto command)
     {
-        var item = new Compatibility
+        var item = new Compatibility(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CompatibilityDesc = command.CompatibilityDesc?.Trim(),
-            CompatibilityNo = command.CompatibilityNo,
-            VentureColumnNameId = command.VentureColumnNameId,
+            CompatibilityDescription = command.CompatibilityDescription?.Trim(),
+            CompatibilityNumber = command.CompatibilityNumber,
+            VentureColumnId = command.VentureColumnId,
             VentureType = command.VentureType
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
@@ -27,31 +26,26 @@ public class CompatibilityCommandHandler(IPositionContext current, ICompatibilit
 
     public async Task<Result<bool>> Handle(EditCompatibilityDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new Compatibility
+        var candidate = new Compatibility(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CompatibilityDesc = command.CompatibilityDesc?.Trim(),
-            CompatibilityNo = command.CompatibilityNo,
-            VentureColumnNameId = command.VentureColumnNameId,
+            CompatibilityDescription = command.CompatibilityDescription?.Trim(),
+            CompatibilityNumber = command.CompatibilityNumber,
+            VentureColumnId = command.VentureColumnId,
             VentureType = command.VentureType
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        item.CompatibilityDesc = candidate.CompatibilityDesc;
-        item.CompatibilityNo = candidate.CompatibilityNo;
-        item.VentureColumnNameId = candidate.VentureColumnNameId;
-        item.VentureType = candidate.VentureType;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteCompatibilityDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

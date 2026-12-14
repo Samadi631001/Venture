@@ -1,8 +1,15 @@
 using Epc.Application.Command;
 using System.ComponentModel.DataAnnotations;
 namespace RiskManagement.Application.Contracts.Probability;
-public record CreateProbabilityDto(
-    [Required, MaxLength(50)] string Title,
-    [Required, StringLength(1, MinimumLength = 1)] string Abbreviation,
-    [MaxLength(50)] string? LatinDesc,
-    [MaxLength(200)] string? Comment) : ICommand;
+
+public class CreateProbabilityDto : ICommand
+{
+    [Required, MaxLength(50)]
+    public string Title { get; set; } = null!;
+    [Required, StringLength(1, MinimumLength = 1)]
+    public string Abbreviation { get; set; } = null!;
+    [MaxLength(50)]
+    public string? LatinDesc { get; set; }
+    [MaxLength(200)]
+    public string? Comment { get; set; }
+}

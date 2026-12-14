@@ -12,18 +12,16 @@ public class RiskAnalysisCommandHandler(IPositionContext current, IRiskAnalysisR
 {
     public async Task<Result<Guid>> Handle(CreateRiskAnalysisDto command)
     {
-        var item = new RiskAnalysis
+        var item = new RiskAnalysis(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
             Date = command.Date?.Trim(),
-            No = command.No?.Trim(),
-            RiskMainFkey = command.RiskMainFkey,
-            ConsequenceFkey = command.ConsequenceFkey,
-            ProbabilityFkey = command.ProbabilityFkey,
-            ApproachListFkey = command.ApproachListFkey?.Trim(),
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey
+            Number = command.Number?.Trim(),
+            RiskRecordId = command.RiskRecordId,
+            ConsequenceId = command.ConsequenceId,
+            ProbabilityId = command.ProbabilityId,
+            ApproachIds = command.ApproachIds?.Trim(),
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId
         };
         if (!await service.IsValidAsync(item)) return Result<Guid>.Failure(Guid.Empty, "اطلاعات یا ارتباطات معتبر نیستند.");
         await repository.CreateAsync(item);
@@ -32,51 +30,40 @@ public class RiskAnalysisCommandHandler(IPositionContext current, IRiskAnalysisR
 
     public async Task<Result<bool>> Handle(EditRiskAnalysisDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
-        var candidate = new RiskAnalysis
+        var candidate = new RiskAnalysis(current.UserGuid, current.PositionGuid)
         {
-            Id = item.Id,
-            PositionGuid = current.PositionGuid,
-            CreatedByUserGuid = current.UserGuid,
             Date = command.Date?.Trim(),
-            No = command.No?.Trim(),
-            RiskMainFkey = command.RiskMainFkey,
-            ConsequenceFkey = command.ConsequenceFkey,
-            ProbabilityFkey = command.ProbabilityFkey,
-            ApproachListFkey = command.ApproachListFkey?.Trim(),
-            FlwProcessBoxFkey = command.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = command.ProcessDorehHdrFkey
+            Number = command.Number?.Trim(),
+            RiskRecordId = command.RiskRecordId,
+            ConsequenceId = command.ConsequenceId,
+            ProbabilityId = command.ProbabilityId,
+            ApproachIds = command.ApproachIds?.Trim(),
+            ProcessStepId = command.ProcessStepId,
+            ProcessPeriodId = command.ProcessPeriodId
         };
         if (!await service.IsValidAsync(candidate)) return Result<bool>.Failure(false, "اطلاعات یا ارتباطات معتبر نیستند.");
-        await history.CreateAsync(new Domain.RiskAnalysisLogAgg.RiskAnalysisLog
+        await history.CreateAsync(new Domain.RiskAnalysisLogAgg.RiskAnalysisLog(current.UserGuid, current.PositionGuid)
         {
-            PositionGuid = current.PositionGuid, CreatedByUserGuid = current.UserGuid,
-            RiskAnalizeFkey = item.Id, RiskMainFkey = item.RiskMainFkey,
+            RiskAnalysisId = item.Id, RiskRecordId = item.RiskRecordId,
             Date = DateTime.Now.ToString("yyyy/MM/dd", System.Globalization.CultureInfo.GetCultureInfo("fa-IR")),
-            RiskAnalizeBeforeDate = item.Date, RiskAnalizeAfterDate = candidate.Date,
-            ConsequenceBeforeFkey = item.ConsequenceFkey, ConsequenceAfterFkey = candidate.ConsequenceFkey,
-            ProbabilityBeforeFkey = item.ProbabilityFkey, ApproachBeforeListFkey = item.ApproachListFkey,
-            ApproachAfterListFkey = candidate.ApproachListFkey, FlwProcessBoxFkey = item.FlwProcessBoxFkey,
-            ProcessDorehHdrFkey = item.ProcessDorehHdrFkey
+            PreviousAnalysisDate = item.Date, NewAnalysisDate = candidate.Date,
+            ConsequenceBeforeId = item.ConsequenceId, ConsequenceAfterId = candidate.ConsequenceId,
+            ProbabilityBeforeId = item.ProbabilityId, PreviousApproachIds = item.ApproachIds,
+            NewApproachIds = candidate.ApproachIds, ProcessStepId = item.ProcessStepId,
+            ProcessPeriodId = item.ProcessPeriodId
         });
-        item.Date = candidate.Date;
-        item.No = candidate.No;
-        item.RiskMainFkey = candidate.RiskMainFkey;
-        item.ConsequenceFkey = candidate.ConsequenceFkey;
-        item.ProbabilityFkey = candidate.ProbabilityFkey;
-        item.ApproachListFkey = candidate.ApproachListFkey;
-        item.FlwProcessBoxFkey = candidate.FlwProcessBoxFkey;
-        item.ProcessDorehHdrFkey = candidate.ProcessDorehHdrFkey;
+        item.Edit(current.UserGuid, candidate);
         repository.Update(item);
         return Result<bool>.Success(true);
     }
 
     public async Task<Result<bool>> Handle(DeleteRiskAnalysisDto command)
     {
-        var item = (await repository.FilterAsync(x => x!.Guid == command.Guid && x.PositionGuid == current.PositionGuid)).SingleOrDefault();
-        if (item == null || item.Revision != command.Revision)
+        var item = await repository.LoadAsync(command.Guid);
+        if (item == null || item.PositionGuid != current.PositionGuid || item.Revision != command.Revision)
             return Result<bool>.Failure(false, "رکورد تغییر کرده یا در دسترس نیست.");
         repository.Delete(item);
         return Result<bool>.Success(true);

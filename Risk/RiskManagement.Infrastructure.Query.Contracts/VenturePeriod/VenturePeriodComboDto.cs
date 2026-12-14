@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.VenturePeriod;
-public record VenturePeriodComboDto(int Id, Guid Guid, string Title);
+
+public class VenturePeriodComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}

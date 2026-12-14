@@ -1,3 +1,4 @@
+using RiskManagement.Infrastructure.Persistence;
 using Epc.Company.Query;
 using RiskManagement.Infrastructure.Query.Contracts.VentureProbability;
 using RiskManagement.Domain.VentureProbabilityAgg;
@@ -9,19 +10,42 @@ public class VentureProbabilityQueryHandler(RiskManagementQueryContext context, 
       IQueryHandlerAsync<Result<VentureProbabilityDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<VentureProbabilityComboDto>>>
 {
-    private IQueryable<VentureProbability> Items => context.VentureProbabilityRows.Where(x => x.PositionGuid == current.PositionGuid);
+    private IQueryable<VentureProbability> Items => context.VentureProbabilities.Where(x => x.PositionGuid == current.PositionGuid);
     public async Task<Result<List<VentureProbabilityListDto>>> Handle() =>
         Result<List<VentureProbabilityListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new VentureProbabilityListDto(x.Id, x.Guid, x.Revision, x.ProbabilityDesc, x.ProbabilityNo, x.VentureColumnNameId, x.VentureType)).ToListAsync());
+            .Select(x => new VentureProbabilityListDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                ProbabilityDescription = x.ProbabilityDescription,
+                ProbabilityNumber = x.ProbabilityNumber,
+                VentureColumnId = x.VentureColumnId,
+                VentureType = x.VentureType
+            }).ToListAsync());
 
     public async Task<Result<VentureProbabilityDetailDto>> Handle(Guid guid)
     {
         var dto = await Items.Where(x => x.Guid == guid)
-            .Select(x => new VentureProbabilityDetailDto(x.Id, x.Guid, x.Revision, x.ProbabilityDesc, x.ProbabilityNo, x.VentureColumnNameId, x.VentureType)).SingleOrDefaultAsync();
+            .Select(x => new VentureProbabilityDetailDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Revision = x.Revision,
+                ProbabilityDescription = x.ProbabilityDescription,
+                ProbabilityNumber = x.ProbabilityNumber,
+                VentureColumnId = x.VentureColumnId,
+                VentureType = x.VentureType
+            }).SingleOrDefaultAsync();
         return dto == null ? Result<VentureProbabilityDetailDto>.Failure(null!, "رکورد یافت نشد.") : Result<VentureProbabilityDetailDto>.EmptyMessage(dto);
     }
 
     async Task<Result<List<VentureProbabilityComboDto>>> IQueryHandlerAsync<Result<List<VentureProbabilityComboDto>>>.Handle() =>
         Result<List<VentureProbabilityComboDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new VentureProbabilityComboDto(x.Id, x.Guid, x.ProbabilityDesc ?? x.Id.ToString())).ToListAsync());
+            .Select(x => new VentureProbabilityComboDto
+            {
+                Id = x.Id,
+                Guid = x.Guid,
+                Title = x.ProbabilityDescription ?? x.Id.ToString()
+            }).ToListAsync());
 }

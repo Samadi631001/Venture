@@ -1,2 +1,8 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.FormDefinition;
-public record FormDefinitionComboDto(int Id, Guid Guid, string Title);
+
+public class FormDefinitionComboDto
+{
+    public int Id { get; set; }
+    public Guid Guid { get; set; }
+    public string Title { get; set; } = null!;
+}
