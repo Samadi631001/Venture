@@ -1,0 +1,2 @@
+namespace RiskManagement.Infrastructure.Query.Contracts.RiskAnalysisLog;
+public record RiskAnalysisLogListDto(int Id, Guid Guid, long Revision, string? Date, int? RiskAnalizeFkey, int? RiskMainFkey, string? RiskAnalizeBeforeDate, int? ConsequenceBeforeFkey, int? ProbabilityBeforeFkey, string? ApproachBeforeListFkey, int? FlwProcessBoxFkey, int? ProcessDorehHdrFkey, string? RiskAnalizeAfterDate, int? ConsequenceAfterFkey, string? ApproachAfterListFkey);

@@ -23,5 +23,5 @@ public class ProbabilityQueryHandler(RiskManagementQueryContext context, IPositi
 
     async Task<Result<List<ProbabilityComboDto>>> IQueryHandlerAsync<Result<List<ProbabilityComboDto>>>.Handle() =>
         Result<List<ProbabilityComboDto>>.EmptyMessage(await Items.Where(x => x.IsActive == 1).OrderBy(x => x.Title)
-            .Select(x => new ProbabilityComboDto(x.Guid, x.Title)).ToListAsync());
+            .Select(x => new ProbabilityComboDto(x.Guid, x.Title) { Id = x.Id }).ToListAsync());
 }

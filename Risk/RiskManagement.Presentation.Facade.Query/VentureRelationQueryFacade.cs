@@ -1,0 +1,22 @@
+using RiskManagement.Common.Security;
+using Epc.Company.Query;
+using RiskManagement.Infrastructure.Query.Contracts.VentureRelation;
+using RiskManagement.Presentation.Facade.Contracts.Security;
+using RiskManagement.Presentation.Facade.Contracts.VentureRelation;
+using Epc.Application.Query;
+namespace RiskManagement.Presentation.Facade.Query;
+public class VentureRelationQueryFacade(IQueryBusAsync queryBusAsync) : IVentureRelationQueryFacade
+{
+    [RequirePermission(Permissions.VentureRelationRead)]
+    public Task<Result<List<VentureRelationListDto>>> List() =>
+        queryBusAsync.Dispatch<Result<List<VentureRelationListDto>>>();
+
+    [RequirePermission(Permissions.VentureRelationRead)]
+    public Task<Result<VentureRelationDetailDto>> GetDetails(Guid guid) =>
+        queryBusAsync.Dispatch<Result<VentureRelationDetailDto>, Guid>(guid);
+
+    [RequirePermission(Permissions.VentureRelationRead)]
+    public Task<Result<List<VentureRelationComboDto>>> GetForCombo() =>
+        queryBusAsync.Dispatch<Result<List<VentureRelationComboDto>>>();
+
+}

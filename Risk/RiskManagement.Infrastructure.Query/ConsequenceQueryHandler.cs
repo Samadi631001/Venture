@@ -23,5 +23,5 @@ public class ConsequenceQueryHandler(RiskManagementQueryContext context, IPositi
 
     async Task<Result<List<ConsequenceComboDto>>> IQueryHandlerAsync<Result<List<ConsequenceComboDto>>>.Handle() =>
         Result<List<ConsequenceComboDto>>.EmptyMessage(await Items.Where(x => x.IsActive == 1).OrderBy(x => x.Title)
-            .Select(x => new ConsequenceComboDto(x.Guid, x.Title)).ToListAsync());
+            .Select(x => new ConsequenceComboDto(x.Guid, x.Title) { Id = x.Id }).ToListAsync());
 }

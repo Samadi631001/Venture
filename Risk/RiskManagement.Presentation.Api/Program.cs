@@ -1,3 +1,9 @@
+using RiskManagement.Presentation.Api;
+using RiskManagement.Presentation.Api.Realtime;
+using RiskManagement.Presentation.Api.Filters;
+using RiskManagement.Domain.Shared.Access;
+using RiskManagement.Domain.Shared.Notifications;
+using RiskManagement.Infrastructure.Configuration.Notifications;
 using RiskManagement.Infrastructure.Acl;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
@@ -27,17 +33,50 @@ services.AddAuthentication("Bearer").AddJwtBearer(o => {
     o.Authority = authority;
     o.Audience = Setting("Auth:Audience");
     o.MapInboundClaims = false;
+    o.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            if (context.Request.Path.StartsWithSegments(NotificationsHub.Path) &&
+                context.Request.Query.TryGetValue("access_token", out var token))
+                context.Token = token.ToString();
+            return Task.CompletedTask;
+        }
+    };
 });
 services.AddAuthorization(o => o.AddPolicy("Risk", p => p.RequireAuthenticatedUser()
     .RequireAssertion(c => c.User.FindAll("scope").Any(x => x.Value.Split(' ').Contains(scope)))));
-services.AddControllers();
+services.AddRazorPages();
+services.AddSwaggerGen();
+services.AddMemoryCache();
+services.AddResponseCompression();
+var origins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
+services.AddCors(options => options.AddPolicy("Risk", policy =>
+{
+    if (origins.Length > 0) policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+}));
+services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
+services.AddSignalR();
+services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
+services.AddSingleton<SsoRealtimeRelay>();
+services.AddSingleton<IRealtimeBroadcaster, RealtimeBroadcaster>();
+services.AddHostedService<SsoRealtimeRelayWorker>();
+services.AddHttpClient(SsoRealtimeRelayWorker.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+services.AddControllers(options =>
+{
+    options.Filters.Add<CallerIdentityFilter>();
+    options.Filters.Add<RealtimeFlushFilter>();
+});
 services.AddHttpContextAccessor();
 services.AddHttpClient("UserManagement", c => { c.BaseAddress = url; c.Timeout = TimeSpan.FromSeconds(8); })
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 services.AddScoped<UserManagementAclService>(sp => {
     var client = sp.GetRequiredService<IHttpClientFactory>().CreateClient("UserManagement");
-    client.DefaultRequestHeaders.Authorization = System.Net.Http.Headers.AuthenticationHeaderValue.Parse(
-        sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request.Headers.Authorization.ToString());
+    var request = sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request;
+    client.DefaultRequestHeaders.Authorization = request.Path.StartsWithSegments(NotificationsHub.Path) &&
+        request.Query.TryGetValue("access_token", out var token)
+        ? new("Bearer", token.ToString())
+        : System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(request.Headers.Authorization.ToString(), out var header) ? header : null;
     return new UserManagementAclService(client, clientId);
 });
 services.AddScoped<IUserManagement>(sp => sp.GetRequiredService<UserManagementAclService>());
@@ -51,8 +90,25 @@ builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 var app = builder.Build();
 ServiceLocator.SetCurrent(new RequestScopedServiceLocator(
     app.Services.GetAutofacRoot(), app.Services.GetRequiredService<IHttpContextAccessor>()));
+app.ConfigureExceptionHandler();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("fa-IR")
+    .AddSupportedCultures("fa-IR", "en-US").AddSupportedUICultures("fa-IR", "en-US"));
+app.UseResponseCompression();
+app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseRouting();
+app.UseCors("Risk");
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseAntiXssMiddleware();
+app.MapRazorPages();
+app.MapHub<NotificationsHub>(NotificationsHub.Path);
 app.Use(async (http,next) =>
 {
     try { await next(); }

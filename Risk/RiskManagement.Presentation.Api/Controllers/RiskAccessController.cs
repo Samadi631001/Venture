@@ -19,12 +19,8 @@ public class RiskAccessController(PositionContext current, IUserManagement direc
     public async Task<string[]> Permissions()
     {
         var granted = new List<string>();
-        foreach (var name in new[]{"RiskType","Probability","Consequence"})
-        foreach (var operation in new[]{"Read","Write","Delete"})
-        {
-            var permission = $"{name}.{operation}";
+        foreach (var permission in Common.Security.Permissions.All)
             if (await current.IsGrantedAsync([permission])) granted.Add(permission);
-        }
         return granted.ToArray();
     }
 }

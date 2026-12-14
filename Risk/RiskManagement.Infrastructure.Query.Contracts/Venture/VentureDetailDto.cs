@@ -1,0 +1,2 @@
+namespace RiskManagement.Infrastructure.Query.Contracts.Venture;
+public record VentureDetailDto(int Id, Guid Guid, long Revision, int? RiskTypeInsideFkey, string? FormNumber, short? Vtype, string? Descript, int? VentureIdentity, string? CreationDate, string? DateWrite, int? FlwProcessBoxFkey, int? ProcessDorehHdrFkey, int? ImpactFkey, short? TypeSend, int? PeriodFkey, int? VentureResponseFkey, int? TopReport, string? ManageChangeNo, Guid? UnitGuid);

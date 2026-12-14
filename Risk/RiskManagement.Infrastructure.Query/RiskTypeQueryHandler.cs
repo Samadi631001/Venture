@@ -23,5 +23,5 @@ public class RiskTypeQueryHandler(RiskManagementQueryContext context, IPositionC
 
     async Task<Result<List<RiskTypeComboDto>>> IQueryHandlerAsync<Result<List<RiskTypeComboDto>>>.Handle() =>
         Result<List<RiskTypeComboDto>>.EmptyMessage(await Items.Where(x => x.IsActive == 1).OrderBy(x => x.Title)
-            .Select(x => new RiskTypeComboDto(x.Guid, x.Title)).ToListAsync());
+            .Select(x => new RiskTypeComboDto(x.Guid, x.Title) { Id = x.Id }).ToListAsync());
 }

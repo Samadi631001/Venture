@@ -1,3 +1,9 @@
+using RiskManagement.Presentation.Api;
+using RiskManagement.Domain.Shared.Notifications;
+using RiskManagement.Infrastructure.Configuration.Notifications;
+using RiskManagement.Presentation.Api.Realtime;
+using RiskManagement.Presentation.Api.Filters;
+using RiskManagement.Domain.Shared.Access;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Autofac.Extensions.DependencyInjection;
@@ -86,7 +92,7 @@ await Request(own,async scope=>{
 });
 var delegated=Guid.NewGuid();
 var delegatePosition=Guid.NewGuid();
-var resolver=new ActingIdentityResolver(new DelegatedDirectory(delegated, delegatePosition));
+var resolver=new RiskManagement.ActingIdentityResolver(new DelegatedDirectory(delegated, delegatePosition));
 Check(await resolver.Resolve(actor,own,delegated,delegatePosition,"RiskType.Read",default)==delegatePosition);
 Check(await resolver.Resolve(actor,own,delegated,delegatePosition,"RiskType.Delete",default)==null);
 Check(await resolver.Resolve(actor,own,actor,delegatePosition,"RiskType.Read",default)==null);
@@ -121,16 +127,20 @@ await using(var seed=root.BeginLifetimeScope()){
 var host = WebApplication.CreateBuilder();
 host.WebHost.UseTestServer();
 host.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
-host.Services.AddControllers().AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
+host.Services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
+host.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
+host.Services.AddSingleton<IRealtimeBroadcaster, TestBroadcast>();
+host.Services.AddSingleton<IOrganizationDirectory>(new TestOrganization(other));
+host.Services.AddControllers(o => { o.Filters.Add<CallerIdentityFilter>(); o.Filters.Add<RealtimeFlushFilter>(); }).AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
 host.Services.AddHttpContextAccessor();
 host.Host.ConfigureContainer<ContainerBuilder>(c=>{
     c.RegisterModule<EpcModule>();
     c.RegisterModule(new RiskManagementModule("unused"));
     c.RegisterInstance(directory).As<IUserManagement>();
-    c.Register(_=>new RiskManagementCommandContext(new DbContextOptionsBuilder<RiskManagementCommandContext>()
-        .UseSqlite(connection).Options)).AsSelf().As<DbContext>().InstancePerLifetimeScope();
-    c.Register(_=>new RiskManagementQueryContext(new DbContextOptionsBuilder<RiskManagementQueryContext>()
-        .UseSqlite(connection).Options)).AsSelf().InstancePerLifetimeScope();
+    c.Register(scope=>new RiskManagementCommandContext(new DbContextOptionsBuilder<RiskManagementCommandContext>()
+        .UseSqlite(connection).Options, scope.Resolve<IPositionContext>())).AsSelf().As<DbContext>().InstancePerLifetimeScope();
+    c.Register(scope=>new RiskManagementQueryContext(new DbContextOptionsBuilder<RiskManagementQueryContext>()
+        .UseSqlite(connection).Options, scope.Resolve<IPositionContext>())).AsSelf().InstancePerLifetimeScope();
 });
 await using var server=host.Build();
 ServiceLocator.SetCurrent(new RequestScopedServiceLocator(server.Services.GetAutofacRoot(),server.Services.GetRequiredService<IHttpContextAccessor>()));
@@ -138,6 +148,8 @@ server.Use(async (ctx,next)=>{
     ctx.User=new(new System.Security.Claims.ClaimsIdentity([new("id",actor.ToString()),new("activatedPosition",own.ToString())],"test"));
     await next();
 });
+server.ConfigureExceptionHandler();
+server.UseAntiXssMiddleware();
 server.MapControllers();
 await server.StartAsync();
 var client=server.GetTestClient();
@@ -160,6 +172,7 @@ foreach (var table in new[]{"RiskType","Probability","Consequence","RiskMain","R
 var referenceColumn = "Consequence_AfterFkey";
 Check(legacy.Rows("RiskAnalizeLog").Select(x=>EF.Property<int?>(x,referenceColumn))
     .Distinct().ToQueryString().Contains(referenceColumn));
+await RouteChecks.Run(client, unit, own, other);
 await SchemaChecks.Run();
 await DirectoryChecks.Run();
 Console.WriteLine($"{count} EPC integration checks passed");
