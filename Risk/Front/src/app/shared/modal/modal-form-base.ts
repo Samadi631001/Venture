@@ -1,5 +1,5 @@
 import {
-  Component,
+  Directive,
   OnInit,
   AfterViewInit,
   OnDestroy,
@@ -32,12 +32,7 @@ interface PermissionSearchModel {
   userClassificationLevelGuid: string;
 }
 
-@Component({
-  selector: 'app-modal-form-base',
-  template: '',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush
-})
+@Directive()
 export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements OnInit, AfterViewInit, OnDestroy {
   // Input signals
   public title = input<string>('');
@@ -47,6 +42,18 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
   public form = signal<FormGroup | null>(null);
   public isModalShow = signal<boolean>(false);
   public records = signal<TModel[]>([]);
+  readonly selections = signal<{guid:string;title:string;id:number}[]>([]);
+  readonly selection = signal('');
+  readonly selectedRows = computed(() => this.records().filter(row =>
+    !this.selection() || (row as {guid:string}).guid === this.selection()));
+  readonly selecting = signal(false);
+  loadSelection() {
+    if (this.selecting() || this.selections().length) return;
+    this.selecting.set(true);
+    this.service.getForCombo<{guid:string;title:string;id:number}>()
+      .pipe(takeUntilDestroyed(this.destroyRef),finalize(()=>this.selecting.set(false)))
+      .subscribe({next:values=>this.selections.set(values),error:()=>this.toastService.error('دریافت فهرست انتخاب ناموفق بود.')});
+  }
   public isLoading = signal<boolean>(false);
   public modalConfig = signal<ModalConfig>(new ModalConfig());
 
@@ -68,8 +75,8 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
   private opsModalComponent = viewChild<ModalComponent>('opsModal');
 
   // Injected services
-  private readonly toastService = inject(ToastService);
-  private readonly destroyRef = inject(DestroyRef);
+  protected readonly toastService = inject(ToastService);
+  protected readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly breadcrumbService = inject(BreadcrumbService);
 
@@ -102,7 +109,7 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
     // Cleanup is handled by takeUntilDestroyed
   }
 
-  private getList(): void {
+  protected getList(): void {
     if (!this.service) {
       console.error('Service not provided to ModalFormBaseComponent');
       return;
@@ -126,13 +133,15 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
 
   private handleListSubscription(data: TModel[]): void {
     this.records.set(data);
+    this.selections.set([]);
+    this.selection.set("");
     this.afterListFetch.emit();
   }
 
   public async delete(id: any): Promise<void> {
     try {
       const result = await Swal.fire({title:'آیا از حذف این رکورد مطمئن هستید؟',icon:'warning',showCancelButton:true,confirmButtonText:'حذف',cancelButtonText:'انصراف'});
-      if (result.value === true) {
+      if (!this.destroyRef.destroyed && result.value === true) {
         this.deleteRecord(id);
       }
     } catch (error) {
@@ -206,7 +215,9 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
     modal.open();
   }
 
+  readonly saving=signal(false);
   public submit(action:string):void {
+    if(this.saving())return;
     if (!this.form()?.valid) {this.form()?.markAllAsTouched();return;}
     this.submitWithJson(action);
   }
@@ -220,12 +231,13 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
       ? this.service.edit(command)
       : this.service.create(command);
 
-    operation$
+    this.saving.set(true);
+    operation$.pipe(finalize(()=>this.saving.set(false)))
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         catchError(error => {
           console.error('Error submitting form:', error);
-          this.toastService.error('خطا در ثبت اطلاعات');
+          if(error.status !== 200) this.toastService.error(error.message || "خطا در ثبت اطلاعات");
           return EMPTY;
         })
       )
@@ -240,7 +252,7 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
     if (action === "new") {
       currentForm?.reset();
       // Remove jQuery dependency - handle select reset differently
-      this.resetSelectElements();
+      this.afterReset.emit();
     } else if (action === "exit") {
       const modal = this.opsModalComponent();
       modal?.close();

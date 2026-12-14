@@ -33,12 +33,16 @@
           </app-label-button>
         </div>
         } @else {
+        <div class="mb-3" style="max-width:20rem"><select class="form-select" aria-label="انتخاب رکورد" (focus)="loadSelection()" [value]="selection()" (change)="selection.set($any($event.target).value)">
+          <option value="">{{selecting()?'دریافت فهرست…':'همه رکوردها'}}</option>
+          @for(option of selections();track option.guid){<option [value]="option.guid">{{option.title}} · {{option.id}}</option>}
+        </select></div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover align-middle">
             <thead class="table-info">
               <tr>
 <th>عنوان فارسی</th><th>شماره</th><th>شرح لاتین</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
-@for(item of records();track item.guid){
+@for(item of selectedRows();track item.guid){
 <tr><td>{{item.title}}</td><td>{{item.number}}</td><td>{{item.latinDesc}}</td><td>{{item.comment}}</td><td>
 <app-icon-button identifier="editBtn{{ $index }}" label="ویرایش" icon="edit" variant="primary" (clicked)="openOpsModal(item.guid)" permission="Consequence.Write"/>
 <app-icon-button identifier="deleteBtn{{ $index }}" label="حذف" icon="trash" variant="danger" (clicked)="delete(item.guid+'?revision='+item.revision)" permission="Consequence.Delete"/>

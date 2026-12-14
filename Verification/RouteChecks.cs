@@ -5,6 +5,8 @@ using RiskManagement.Domain.Shared.Notifications;
 
 internal sealed class TestOrganization(Guid other) : IOrganizationDirectory
 {
+    public Task<PositionUnitHelper[]> GetPositionsAsync(CancellationToken ct) =>
+        Task.FromResult<PositionUnitHelper[]>([new(other, "دوم", null, null)]);
     public Task<UserViewHelper[]> GetUsersByGuidsAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
         Task.FromResult(Array.Empty<UserViewHelper>());
     public Task<PositionHelper[]> GetPositionsByGuidsAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
@@ -35,6 +37,8 @@ internal static class RouteChecks
         }
         if ((await client.GetAsync("/api/Impact/GetList?q=%3CSCRIPT")).StatusCode != System.Net.HttpStatusCode.BadRequest)
             throw new Exception("AntiXss middleware");
+        if ((await Call("RiskAccess/OrganizationPositions"))[0].GetProperty("guid").GetGuid() != other)
+            throw new Exception("Organization recipient lookup");
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "SchemaTables.csv"))
             .Skip(1).Select(l => l.Split(',')).Where(a => a[4] == "position").Select(a => a[2]).ToList();
         string[] first = ["RiskAssessmentForm","RiskHeader","RiskRecord","Venture","RiskStrategy","StrategyImpactItem",

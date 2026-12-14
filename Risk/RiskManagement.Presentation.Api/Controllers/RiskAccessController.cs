@@ -11,7 +11,24 @@ public class RiskAccessController(PositionContext current, IUserManagement direc
         current.UserGuid == Guid.Empty || current.Active == Guid.Empty ? Forbid() :
         Ok(Result<IdentityRow[]>.EmptyMessage(await directory.Positions(current.UserGuid,current.Active,ct)));
 
-    [HttpGet("Units"), RequirePermission("RiskType.Read")]
+    [HttpGet("OrganizationPositions")]
+    [RequirePermission("Workflow.Read", "ControlDetail.Read")]
+    public async Task<Result<PositionUnitHelper[]>> OrganizationPositions(
+        [FromServices] IOrganizationDirectory organization, CancellationToken ct) =>
+        Result<PositionUnitHelper[]>.EmptyMessage(await organization.GetPositionsAsync(ct));
+
+    [HttpGet("Units")]
+    [RequirePermission("EnvironmentalAssessment.Read",
+        "EnvironmentalTemplateActivity.Read",
+        "EnvironmentalTemplateUnit.Read",
+        "JobHazard.Read",
+        "RiskHeader.Read",
+        "RiskRecord.Read",
+        "RiskType.Read",
+        "Venture.Read",
+        "VentureControl.Read",
+        "VentureRelation.Read",
+        "VentureResponsibleUnit.Read")]
     public async Task<Result<UnitView[]>> Units(CancellationToken ct) =>
         Result<UnitView[]>.EmptyMessage(await directory.Units(ct));
 

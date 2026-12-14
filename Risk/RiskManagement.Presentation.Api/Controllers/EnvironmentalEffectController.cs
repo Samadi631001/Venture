@@ -27,7 +27,7 @@ public class EnvironmentalEffectController(IEnvironmentalEffectCommandFacade com
 
     [RequirePermission(Permissions.EnvironmentalEffectRead)]
     [HttpGet("GetList")]
-    public Task<Result<List<EnvironmentalEffectLinkDto>>> List() =>
+    public Task<Result<List<EnvironmentalEffectListDto>>> List() =>
         queryFacade.List();
 
     [RequirePermission(Permissions.EnvironmentalEffectRead)]

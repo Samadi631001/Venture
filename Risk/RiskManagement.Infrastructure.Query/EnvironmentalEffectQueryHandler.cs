@@ -6,14 +6,14 @@ using Epc.Application.Query;
 using Microsoft.EntityFrameworkCore;
 namespace RiskManagement.Infrastructure.Query;
 public class EnvironmentalEffectQueryHandler(RiskManagementQueryContext context, IPositionContext current)
-    : IQueryHandlerAsync<Result<List<EnvironmentalEffectLinkDto>>>,
+    : IQueryHandlerAsync<Result<List<EnvironmentalEffectListDto>>>,
       IQueryHandlerAsync<Result<EnvironmentalEffectDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<EnvironmentalEffectComboDto>>>
 {
     private IQueryable<EnvironmentalEffect> Items => context.EnvironmentalEffects.Where(x => x.PositionGuid == current.PositionGuid);
-    public async Task<Result<List<EnvironmentalEffectLinkDto>>> Handle() =>
-        Result<List<EnvironmentalEffectLinkDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
-            .Select(x => new EnvironmentalEffectLinkDto
+    public async Task<Result<List<EnvironmentalEffectListDto>>> Handle() =>
+        Result<List<EnvironmentalEffectListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
+            .Select(x => new EnvironmentalEffectListDto
             {
                 Id = x.Id,
                 Guid = x.Guid,

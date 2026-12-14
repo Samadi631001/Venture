@@ -8,8 +8,8 @@ namespace RiskManagement.Presentation.Facade.Query;
 public class EnvironmentalEffectQueryFacade(IQueryBusAsync queryBusAsync) : IEnvironmentalEffectQueryFacade
 {
     [RequirePermission(Permissions.EnvironmentalEffectRead)]
-    public Task<Result<List<EnvironmentalEffectLinkDto>>> List() =>
-        queryBusAsync.Dispatch<Result<List<EnvironmentalEffectLinkDto>>>();
+    public Task<Result<List<EnvironmentalEffectListDto>>> List() =>
+        queryBusAsync.Dispatch<Result<List<EnvironmentalEffectListDto>>>();
 
     [RequirePermission(Permissions.EnvironmentalEffectRead)]
     public Task<Result<EnvironmentalEffectDetailDto>> GetDetails(Guid guid) =>

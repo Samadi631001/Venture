@@ -8,6 +8,7 @@ import { operationSuccessful } from '../../shared/app-messages';
 export class ToastService {
   constructor() {
     // تنظیمات پیش‌فرض
+    toastr.options.escapeHtml = true;
     toastr.options.closeButton = true;
     toastr.options.debug = false;
     toastr.options.newestOnTop = true;

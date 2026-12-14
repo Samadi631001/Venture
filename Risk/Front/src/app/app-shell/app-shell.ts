@@ -1,3 +1,5 @@
+import {menu} from './menu';
+import {InboxService} from '../services/inbox.service';
 import {HeaderComponent} from './header/header';
 import {SidebarComponent} from './sidebar/sidebar';
 import {BreadcrumbComponent} from './breadcrumb/breadcrumb';
@@ -16,7 +18,8 @@ export class AppShell {
   private http=inject(HttpClient);
   readonly positions=signal<Position[]>([]);
   readonly message=signal('در حال دریافت سمت‌ها…');
-  readonly menu=[{"name": "RiskType", "path": "risk-type", "title": "انواع ریسک"}, {"name": "Probability", "path": "probability", "title": "احتمال"}, {"name": "Consequence", "path": "consequence", "title": "پیامد"}];
+  readonly menu=menu;
+  readonly inbox=inject(InboxService);
   private version=0;
   private readonly router=inject(Router);
   private readonly breadcrumb=inject(BreadcrumbService);
@@ -25,7 +28,11 @@ export class AppShell {
     const allowed=this.menu.filter(x=>this.session.hasAnyPermission(x.name+'.Read'));
     const page=allowed.find(x=>'/'+x.path===this.router.url.split('?')[0]);
     if(!allowed.length){this.message.set('این سمت دسترسی مشاهده ندارد.');return;}
-    if(!page){void this.router.navigateByUrl('/'+allowed[0].path);return;}
+    if(this.router.url.split('?')[0]==='/dashboard'){
+      this.breadcrumb.setItems([]);this.breadcrumb.setTitle('داشبورد مدیریت ریسک');return;
+    }
+    if(!page){void this.router.navigateByUrl('/dashboard');return;}
+    this.breadcrumb.setTitle(page.title+' | مدیریت ریسک');
     this.breadcrumb.setItems([{label:page.title,routerLink:'/'+page.path}]);
   }
   constructor(){
@@ -37,11 +44,12 @@ export class AppShell {
   }
   choose(position:Position){
     const version=++this.version;
+    this.inbox.disconnect();
     this.session.permissions.set(null);
     this.session.active.set(position);
     this.message.set('در حال بررسی دسترسی‌ها…');
     this.http.get<string[]>('/api/RiskAccess/Permissions').subscribe({
-      next:keys=>{if(version===this.version){this.session.permissions.set(keys);this.message.set(keys.length?'':'این سمت دسترسی ندارد.');this.updateRoute();}},
+      next:keys=>{if(version===this.version){this.session.permissions.set(keys);this.inbox.connect();this.message.set(keys.length?'':'این سمت دسترسی ندارد.');this.updateRoute();}},
       error:()=>{if(version===this.version)this.message.set('بررسی دسترسی ناموفق بود.');}
     });
   }

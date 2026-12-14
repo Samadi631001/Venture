@@ -18,6 +18,9 @@ public sealed class UserManagementAclService(HttpClient client, string clientId)
         return JsonSerializer.Deserialize<T>(response.Content, Json) ?? throw new HttpRequestException("Empty response");
     }
 
+    public Task<PositionUnitHelper[]> GetPositionsAsync(CancellationToken ct) =>
+        ExecuteRequestAsync<PositionUnitHelper[]>(new RestRequest("api/UserManagementAcl/GetPositions"), ct);
+
     public Task<UserViewHelper[]> GetUsersByGuidsAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
         Lookup<UserViewHelper>("GetUsersBy", ids, x => x.Guid, ct);
 

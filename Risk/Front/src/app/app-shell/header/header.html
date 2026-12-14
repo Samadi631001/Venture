@@ -1,8 +1,31 @@
 <header class="top-bar"><div class="top-bar-main">
-@if(sidebar.mode() !== 'desktop'){
-<button class="icon-btn menu-btn" aria-label="منو" (click)="sidebar.toggleSidebar()">☰</button>}
-<div class="top-bar-center"><div class="chip">{{today}}</div></div>
-<div class="top-bar-right"><select class="form-select" aria-label="سمت فعال" [ngModel]="session.active()" (ngModelChange)="changePosition.emit($event)">
-<option [ngValue]="null" disabled>انتخاب سمت</option>
-@for(p of positions();track $index){<option [ngValue]="p">{{p.position}} · {{p.userName}} {{p.isDelegate?'(تفویض)':''}}</option>}</select>
-</div></div></header>
+  @if(sidebar.mode() !== 'desktop'){
+    <button class="icon-btn menu-btn" aria-label="منو" (click)="sidebar.toggleSidebar()"><i class="fa fa-bars"></i></button>
+  }
+  <div class="top-bar-center">
+    <div class="chip d-none d-lg-flex"><i class="fa fa-calendar-days"></i>{{today}}</div>
+    <div class="position-picker"><i class="fa fa-user-tie"></i>
+      <select aria-label="سمت فعال" [ngModel]="session.active()" (ngModelChange)="changePosition.emit($event)">
+        <option [ngValue]="null" disabled>انتخاب سمت</option>
+        @for(p of positions();track $index){<option [ngValue]="p">{{p.position}} · {{p.userName}} {{p.isDelegate?'(تفویض)':''}}</option>}
+      </select>
+    </div>
+  </div>
+  <div class="top-bar-right">
+    @if(session.hasAnyPermission('Workflow.Read')){
+      <a class="icon-btn" routerLink="/workflow" [queryParams]="{unread:1}" title="ارجاعات خوانده‌نشده" aria-label="ارجاعات خوانده‌نشده">
+        <i class="fa fa-bell"></i>@if(inbox.unread().length){<span class="counter">{{inbox.unread().length}}</span>}
+      </a>
+    }
+    <button class="icon-btn" aria-label="راهنما" title="راهنما (F1)" (click)="help.set(!help())"><i class="fa fa-circle-question"></i></button>
+    @if(session.active();as user){<span class="profile" [title]="user.userName">{{user.userName.slice(0,1)}}</span>}
+  </div>
+</div></header>
+@if(help()){
+  <section class="help-box card p-4" role="dialog" aria-label="راهنما">
+    <div class="d-flex justify-content-between"><h5>راهنمای مدیریت ریسک</h5><button class="btn-close" aria-label="بستن" (click)="hide()"></button></div>
+    <p>سمت فعال را در سربرگ انتخاب کنید. منوها و داده‌ها براساس همان سمت نمایش داده می‌شوند.</p>
+    <p>برای یافتن یک فرم، نامش را در منوی سمت راست جست‌وجو کنید. در فهرست‌ها، با انتخاب آیکون چشم می‌توانید جزئیات هر ردیف را ببینید.</p>
+    <p class="mb-0">از منوی مدیریت ریسک به ماتریس احتمال و پیامد بروید. در کارتابل، با علامت دو تیک دریافت ارجاع را ثبت کنید.</p>
+  </section>
+}

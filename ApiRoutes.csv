@@ -253,7 +253,8 @@ VentureResponsibility,GET,/api/VentureResponsibility/GetForEdit/{guid},VentureRe
 VentureResponsibility,GET,/api/VentureResponsibility/GetList,VentureResponsibility.Read,VentureResponsibilityQueryFacade
 RiskAccess,GET,/api/RiskAccess/Permissions,Verified position,
 RiskAccess,GET,/api/RiskAccess/Positions,Authenticated,
-RiskAccess,GET,/api/RiskAccess/Units,RiskType.Read,
+RiskAccess,GET,/api/RiskAccess/Units,EnvironmentalAssessment.Read | EnvironmentalTemplateActivity.Read | EnvironmentalTemplateUnit.Read | JobHazard.Read | RiskHeader.Read | RiskRecord.Read | RiskType.Read | Venture.Read | VentureControl.Read | VentureRelation.Read | VentureResponsibleUnit.Read,
+RiskAccess,GET,/api/RiskAccess/OrganizationPositions,Workflow.Read | ControlDetail.Read,
 RiskMitigationAction,POST,/api/RiskMitigationAction/Create,RiskMitigationAction.Write,RiskMitigationActionCommandFacade
 RiskMitigationAction,POST,/api/RiskMitigationAction/Delete/{guid},RiskMitigationAction.Delete,RiskMitigationActionCommandFacade
 RiskMitigationAction,POST,/api/RiskMitigationAction/Edit,RiskMitigationAction.Write,RiskMitigationActionCommandFacade

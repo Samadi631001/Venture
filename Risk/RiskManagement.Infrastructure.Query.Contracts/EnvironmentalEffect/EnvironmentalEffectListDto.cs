@@ -1,6 +1,6 @@
 namespace RiskManagement.Infrastructure.Query.Contracts.EnvironmentalEffect;
 
-public class EnvironmentalEffectLinkDto
+public class EnvironmentalEffectListDto
 {
     public int Id { get; set; }
     public Guid Guid { get; set; }

@@ -24,6 +24,7 @@ export class ServiceBase {
         return this.httpService.get<T>(path, id)
     }
 
+    getForCombo<T>() { return this.httpService.getAll<T[]>(this.baseUrl + "/GetForCombo"); }
     getList<T>(){
         return this.httpService.getAll<T>(this.baseUrl+'/GetList');
     }

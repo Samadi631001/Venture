@@ -170,5 +170,8 @@ body>.ng-dropdown-panel {
 }
 
 
-.fa-edit:before{content:"✎"}.fa-trash:before{content:"×"}.fa-tags:before{content:"◇"}
-.fa-chevron-left:before{content:"‹"}.fa-chevron-right:before{content:"›"}.fa-times:before{content:"×"}.fa-home:before{content:"⌂"}
+a{text-decoration:none}
+body,button,input,select,textarea{font-family:var(--mm-font)}
+.fa,.fas{font-family:"Font Awesome 6 Free"!important;font-weight:900!important}
+app-root,app-shell{display:block}
+.form-control.ng-invalid.ng-touched,.form-select.ng-invalid.ng-touched{border-color:var(--mm-danger)}

@@ -216,3 +216,10 @@
 
 /* دکمه‌ی منو (فقط زیر ۱۲۰۰ پیکسل نمایش داده می‌شود) */
 .menu-btn { flex: 0 0 auto; }
+.position-picker{display:flex;align-items:center;gap:.55rem;border-radius:22px;background:var(--mm-primary-50);color:var(--mm-primary);padding:.55rem .85rem;min-width:0}
+.position-picker select{background:transparent;color:inherit;border:0;max-width:23rem;min-width:0;font-weight:600;font-size:.86rem}
+.top-bar-center{min-width:0}.icon-btn{position:relative;text-decoration:none}
+.profile{background:var(--mm-primary);color:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:bold}
+.counter{background:var(--mm-accent);color:white;position:absolute;top:-3px;right:-2px;font-size:.68rem;border-radius:15px;padding:0 .32rem}
+.help-box{position:absolute;inset-inline-end:1rem;top:100%;width:min(360px,92vw);line-height:2;font-size:.9rem}
+@media(max-width:600px){.top-bar-main{padding:.45rem;gap:.35rem}.profile{display:none}.position-picker{max-width:50vw}.top-bar-right{gap:.2rem}}

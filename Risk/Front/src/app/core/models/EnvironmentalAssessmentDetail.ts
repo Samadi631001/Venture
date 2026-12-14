@@ -1,0 +1,37 @@
+export interface EnvironmentalAssessmentDetail {
+  id: number;
+  guid: string;
+  revision: number;
+  environmentalAssessmentId: number | null;
+  environmentalActivityId: number | null;
+  physicalScore: number | null;
+  physicalId: number | null;
+  dischargeScore: number | null;
+  dischargeId: number | null;
+  toxicityScore: number | null;
+  toxicityId: number | null;
+  controlScore: number | null;
+  controlId: number | null;
+  degreeScore: number | null;
+  degreeId: number | null;
+  sensitivityScore: number | null;
+  sensitivityId: number | null;
+  lifeCycleScore: number | null;
+  lifeCycleId: number | null;
+  legalRequirementScore: number | null;
+  legalRequirementId: number | null;
+  resourceWasteScore: number | null;
+  resourceWasteId: number | null;
+  quantity: number | null;
+  probabilityScore: number | null;
+  probabilityId: number | null;
+  detectionScore: number | null;
+  detectabilityId: number | null;
+  controlCoefficient: number | null;
+  coefficientId: number;
+  actions: string | null;
+  isNormal: boolean | null;
+  isAbnormal: boolean | null;
+  isEmergency: boolean | null;
+  dangerType: string | null;
+}

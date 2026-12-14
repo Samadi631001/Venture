@@ -42,3 +42,7 @@ body {
     /* اسکرول فقط اینجا فعال می‌شود */
     padding: 1rem;
 }
+.layout-page,.layout-container{min-width:0}
+.layout-wrapper,.layout-page{height:100dvh}
+.content-footer{font-size:.74rem;padding:.4rem;color:var(--mm-muted)}
+@media(max-width:650px){.content-wrapper{padding:.65rem .1rem}.content-footer{display:none}}

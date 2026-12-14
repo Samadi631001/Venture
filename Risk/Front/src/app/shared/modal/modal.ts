@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { ModalConfig } from './modal.config'
-import { Component, EventEmitter, Input, Output, AfterViewChecked, signal } from '@angular/core'
+import { Component, EventEmitter, Input, Output, OnDestroy, signal } from '@angular/core'
 import {Modal} from 'bootstrap';
 
 @Component({
@@ -8,7 +8,7 @@ import {Modal} from 'bootstrap';
     templateUrl: './modal.html',
     standalone: true,
 })
-export class ModalComponent implements AfterViewChecked {
+export class ModalComponent implements OnDestroy {
     @Input() set config(value: ModalConfig) {
         this.modalConfig.set(value)
     }
@@ -18,7 +18,12 @@ export class ModalComponent implements AfterViewChecked {
     @Output() submited = new EventEmitter<any>()
     @Output() onModalHide = new EventEmitter()
 
-    ngAfterViewChecked(): void { }
+    private dialog?: Modal;
+
+    ngOnDestroy(): void {
+        this.dialog?.hide();
+        this.dialog?.dispose();
+    }
 
     open() {
         const config = this.modalConfig()
@@ -30,13 +35,14 @@ export class ModalComponent implements AfterViewChecked {
                 this.modalConfig.update(c => ({ ...c, size: 'modal-full-width' }))
                 break
         }
-        Modal.getOrCreateInstance(document.getElementById(config.id)!).show();
+        this.dialog = Modal.getOrCreateInstance(document.getElementById(config.id)!);
+        this.dialog.show();
     }
 
     submit(action: any) { this.submited.emit(action); }
 
     close() {
         this.onModalHide.emit();
-        Modal.getOrCreateInstance(document.getElementById(this.modalConfig().id)!).hide();
+        this.dialog?.hide();
     }
 }
