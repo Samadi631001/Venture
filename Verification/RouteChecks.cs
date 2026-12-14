@@ -137,43 +137,47 @@ internal static class RouteChecks
                 throw new Exception("Wrong stage "+kind);
         }
         var risk=await Create("RiskHeader",new{unitGuid=unit,date="1405/01/01",number=55});
-        if((await Call("Workflow/Status/RiskHeader/"+risk.guid)).GetProperty("options").GetArrayLength()!=0)
-            throw new Exception("Empty document is actionable");
-        Act(other);
-        var hidden=await client.GetFromJsonAsync<JsonElement>("/api/Workflow/Status/RiskHeader/"+risk.guid);
-        if(hidden.GetProperty("isSuccess").GetBoolean()) throw new Exception("Draft disclosed");
-        Act(own);
         var line=await Create("RiskDetail",new{riskHeaderId=risk.id,description="عامل"});
         var control=await Create("ControlHeader",new{riskHeaderId=risk.id,riskDetailId=line.id});
         await Create("ControlDetail",new{controlHeaderId=control.id,description="اقدام"});
         foreach(var (name,id) in new[]{("RiskHeader",risk.guid),("ControlHeader",control.guid)})
         {
-            await Move(name,id,"send",other,2);
-            var pending=await Call("Workflow/GetList");
-            if(!pending.EnumerateArray().Any(x=>x.GetProperty("isPending").GetBoolean() &&
-                x.GetProperty("documentGuid").GetGuid()==id)) throw new Exception("Missing pending document");
-            var noReason=await client.PostAsJsonAsync("/api/Workflow/Process",new{kind=name,guid=id,sequence=1,revision=2,action="return"});
-            if((await noReason.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isSuccess").GetBoolean())
-                throw new Exception("Return without reason accepted");
-            await Move(name,id,"return",own,1);
-            await Move(name,id,"send",other,2);
-            await Move(name,id,"archive",own,4);
-            if((await Call($"Workflow/Status/{name}/{id}")).GetProperty("options").GetArrayLength()!=0)
-                throw new Exception("Archived document is actionable");
+            var status=await client.GetFromJsonAsync<JsonElement>($"/api/Workflow/Status/{name}/{id}");
+            var request=await client.PostAsJsonAsync("/api/Workflow/Process",new{kind=name,guid=id,sequence=0,revision=1,action="send",receiver=other});
+            if(status.GetProperty("isSuccess").GetBoolean() ||
+                (await request.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isSuccess").GetBoolean())
+                throw new Exception("Unexpected workflow for "+name);
+            if ((await Call(name+"/GetList"))[0].TryGetProperty("stage",out _))
+                throw new Exception("Unexpected workflow stage for "+name);
         }
-        var locked=await client.PostAsJsonAsync("/api/RiskDetail/Create",new{riskHeaderId=risk.id,description="قفل"});
-        if((int)locked.StatusCode!=RiskManagement.Presentation.Api.ExceptionMiddlewareExtension.UserControlledErrorCode ||
-           !(await locked.Content.ReadAsStringAsync()).Contains("مرحله ثبت"))
-            throw new Exception("Archived child change accepted");
+        await Create("RiskDetail",new{riskHeaderId=risk.id,description="عامل دیگر"});
         var env=await Create("EnvironmentalAssessment",new{unitGuid=unit,formNumber="21",processType=1});
+        if((await Call("Workflow/Status/EnvironmentalAssessment/"+env.guid)).GetProperty("options").GetArrayLength()!=0)
+            throw new Exception("Empty document is actionable");
+        Act(other);
+        var hidden=await client.GetFromJsonAsync<JsonElement>("/api/Workflow/Status/EnvironmentalAssessment/"+env.guid);
+        if(hidden.GetProperty("isSuccess").GetBoolean()) throw new Exception("Draft disclosed");
+        Act(own);
         var detail=await Create("EnvironmentalAssessmentDetail",new{environmentalAssessmentId=env.id,coefficientId=1});
         await Create("VentureControl",new{environmentalAssessmentDetailId=detail.id,description="کنترل"});
         await Move("EnvironmentalAssessment",env.guid,"send",other,3);
+        {
+            var pending=await Call("Workflow/GetList");
+            if(!pending.EnumerateArray().Any(x=>x.GetProperty("isPending").GetBoolean() &&
+                x.GetProperty("documentGuid").GetGuid()==env.guid)) throw new Exception("Missing pending document");
+            var noReason=await client.PostAsJsonAsync("/api/Workflow/Process",new{kind="EnvironmentalAssessment",guid=env.guid,sequence=1,revision=2,action="return"});
+            if((await noReason.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isSuccess").GetBoolean())
+                throw new Exception("Return without reason accepted");
+        }
         await Move("EnvironmentalAssessment",env.guid,"send",own,12);
         await Move("EnvironmentalAssessment",env.guid,"return",own,1);
         await Move("EnvironmentalAssessment",env.guid,"send",other,3);
         await Move("EnvironmentalAssessment",env.guid,"send",own,12);
         await Move("EnvironmentalAssessment",env.guid,"archive",own,4);
+        var locked=await client.PostAsJsonAsync("/api/EnvironmentalAssessmentDetail/Create",new{environmentalAssessmentId=env.id,coefficientId=1});
+        if((int)locked.StatusCode!=RiskManagement.Presentation.Api.ExceptionMiddlewareExtension.UserControlledErrorCode ||
+           !(await locked.Content.ReadAsStringAsync()).Contains("مرحله ثبت"))
+            throw new Exception("Archived child change accepted");
         var job=await Create("JobHazard",new{unitGuid=unit,title="مخاطره"});
         var period=await Create("JobHazardPeriod",new{periodDescription="دوره جدید"});
         await Create("JobHazardAnalysis",new{jobHazardId=job.id});
@@ -206,6 +210,6 @@ internal static class RouteChecks
         await Move("Venture",venture.guid,"send",own,9);
 
         await Move("Venture",venture.guid,"archive",own,4);
-        Console.WriteLine("Five document workflows verified");
+        Console.WriteLine("Three workflows verified, RiskHeader and ControlHeader excluded");
     }
 }

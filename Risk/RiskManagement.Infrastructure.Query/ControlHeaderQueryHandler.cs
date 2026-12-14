@@ -15,9 +15,6 @@ public class ControlHeaderQueryHandler(RiskManagementQueryContext context, IPosi
         Result<List<ControlHeaderListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
             .Select(x => new ControlHeaderListDto
             {
-                Stage = context.Workflows.IgnoreQueryFilters()
-                    .Where(w => w.DocumentKind=="ControlHeader" && w.DocumentGuid==x.Guid)
-                    .OrderByDescending(w => w.Sequence).Select(w => w.Stage).FirstOrDefault() ?? 1,
                 Id = x.Id,
                 Guid = x.Guid,
                 Revision = x.Revision,

@@ -6,11 +6,6 @@ using RiskManagement.Domain.JobHazardFactorAgg;
 using RiskManagement.Domain.VentureAgg;
 using RiskManagement.Domain.VentureAnalysisAgg;
 using RiskManagement.Domain.VentureControlAgg;
-using RiskManagement.Domain.RiskHeaderAgg;
-using RiskManagement.Domain.RiskDetailAgg;
-using RiskManagement.Domain.RiskIdentificationAgg;
-using RiskManagement.Domain.ControlHeaderAgg;
-using RiskManagement.Domain.ControlDetailAgg;
 using RiskManagement.Domain.EnvironmentalAssessmentAgg;
 using RiskManagement.Domain.EnvironmentalEffectLinkAgg;
 using RiskManagement.Domain.EnvironmentalAssessmentDetailAgg;
@@ -29,8 +24,6 @@ public sealed partial class RiskManagementCommandContext
         var id=flow.Document.Id;
         IPositionRecord? header = flow.Kind switch
         {
-            "RiskHeader"=>await RiskHeaders.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Guid==flow.Guid),
-            "ControlHeader"=>await ControlHeaders.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Guid==flow.Guid),
             "EnvironmentalAssessment"=>await EnvironmentalAssessments.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Guid==flow.Guid),
             "JobHazard"=>await JobHazards.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Guid==flow.Guid),
             "Venture"=>await Ventures.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Guid==flow.Guid),
@@ -126,8 +119,6 @@ public sealed partial class RiskManagementCommandContext
                 }
                 switch(e.Entity)
                 {
-                    case RiskDetail or RiskIdentification: Link("RiskHeader","RiskHeaderId"); break;
-                    case ControlDetail: Link("ControlHeader","ControlHeaderId"); break;
                     case JobHazardFactor or JobHazardAnalysis: Link("JobHazard","JobHazardId"); break;
                     case VentureAnalysis: Link("Venture","VentureId"); break;
                     case EnvironmentalAssessmentDetail: Link("EnvironmentalAssessment","EnvironmentalAssessmentId"); break;

@@ -12,14 +12,13 @@ public record DocumentFlow(string Kind, Guid Guid, FlowDocument Document, FlowEn
     public int Sequence => History.LastOrDefault()?.Sequence ?? 0;
     public Guid Assigned => History.LastOrDefault()?.Receiver ?? Document.Owner;
 
-    public static bool Supported(string kind) => kind is "RiskHeader" or "ControlHeader" or
-        "EnvironmentalAssessment" or "JobHazard" or "Venture";
+    public static bool Supported(string kind) => kind is "EnvironmentalAssessment" or "JobHazard" or "Venture";
 
     public string Permission => PermissionFor(Stage);
     public string PermissionFor(int stage) => stage switch
     {
         1 => Kind + ".Write",
-        2 or 3 => "Workflow.Supervisor",
+        3 => "Workflow.Supervisor",
         5 => "Workflow.Liaison",
         6 => "Workflow.Secretary",
         7 => "Workflow.Committee",
@@ -55,7 +54,7 @@ public record DocumentFlow(string Kind, Guid Guid, FlowDocument Document, FlowEn
         {
             var title=next switch
             {
-                2=>"تأیید مسئول", 3=>"مسئول واحد", 5=>"رابط ریسک", 6=>"دبیر کمیته",
+                3=>"مسئول واحد", 5=>"رابط ریسک", 6=>"دبیر کمیته",
                 9=>"خاتمه", 11=>"بازبینی", 12=>"کارشناس محیط زیست", 13=>"مسئول ایمنی",
                 _=>throw new InvalidOperationException()
             };

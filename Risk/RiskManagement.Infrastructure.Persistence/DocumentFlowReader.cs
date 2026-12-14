@@ -1,12 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using RiskManagement.Domain.WorkflowAgg;
-using RiskManagement.Domain.RiskHeaderAgg;
-using RiskManagement.Domain.RiskDetailAgg;
-using RiskManagement.Domain.RiskGradeAgg;
-using RiskManagement.Domain.RiskIdentificationAgg;
-using RiskManagement.Domain.RiskSeverityAgg;
-using RiskManagement.Domain.ControlHeaderAgg;
-using RiskManagement.Domain.ControlDetailAgg;
 using RiskManagement.Domain.VentureAgg;
 using RiskManagement.Domain.VentureAnalysisAgg;
 using RiskManagement.Domain.VenturePeriodAgg;
@@ -38,34 +31,6 @@ public static class DocumentFlowReader
         FlowDocument document;
         switch(kind)
         {
-            case "RiskHeader":
-            {
-                var h=await Rows<RiskHeader>().SingleOrDefaultAsync(x=>x.Guid==guid);
-                if(h==null) return null;
-                var lines=Rows<RiskDetail>().Where(x=>x.RiskHeaderId==h.Id);
-                var text=await lines.Select(x=>x.Description ?? "عامل ریسک").ToArrayAsync();
-                var grades=Rows<RiskGrade>();
-                var severities=Rows<RiskSeverity>();
-                var identities=Rows<RiskIdentification>();
-                var missing=await lines.AnyAsync(x=>x.ProbabilityId!=null && x.ConsequenceId!=null &&
-                    grades.Any(g=>g.ProbabilityId==x.ProbabilityId && g.ConsequenceId==x.ConsequenceId &&
-                        severities.Any(s=>s.Id==g.RiskSeverityId && s.IsFormIdentity==true)) &&
-                    !identities.Any(i=>i.RiskHeaderId==h.Id && i.RiskDetailId==x.Id));
-                document=new(h.Id,owner,h.Revision,h.UnitGuid,$"ثبت ریسک {h.Number} · {h.Date}",text,
-                    text.Length==0?"حداقل یک عامل ریسک وارد کنید.":missing?"شناسنامه عوامل مشمول را تکمیل کنید.":null,[]);
-                break;
-            }
-            case "ControlHeader":
-            {
-                var h=await Rows<ControlHeader>().SingleOrDefaultAsync(x=>x.Guid==guid);
-                if(h==null) return null;
-                var text=await Rows<ControlDetail>().Where(x=>x.ControlHeaderId==h.Id)
-                    .Select(x=>x.Description ?? "فعالیت").ToArrayAsync();
-                var unit=await Rows<RiskHeader>().Where(x=>x.Id==h.RiskHeaderId).Select(x=>x.UnitGuid).SingleOrDefaultAsync();
-                document=new(h.Id,owner,h.Revision,unit,$"اقدامات کنترلی {h.Number} · {h.Date}",text,
-                    text.Length==0?"ابتدا فعالیت‌ها را ثبت کنید.":null,[]);
-                break;
-            }
             case "EnvironmentalAssessment":
             {
                 var h=await Rows<EnvironmentalAssessment>().SingleOrDefaultAsync(x=>x.Guid==guid);

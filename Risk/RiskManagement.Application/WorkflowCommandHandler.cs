@@ -63,7 +63,7 @@ public class WorkflowCommandHandler(IPositionContext current, IWorkflowRepositor
         {
             var target = (await directory.GetPositionsAsync(default)).FirstOrDefault(p=>p.Guid==receiver);
             if (target==null || receiver==Guid.Empty || receiver==current.PositionGuid ||
-                option.Stage is 2 or 3 && flow.Document.Unit.HasValue && target.UnitGuid!=flow.Document.Unit)
+                option.Stage == 3 && flow.Document.Unit.HasValue && target.UnitGuid!=flow.Document.Unit)
                 return Fail("سمت گیرنده را متناسب با واحد سند انتخاب کنید.");
         }
         var identity = new IdentityRow(Guid.Empty,receiver,"","",false,0);

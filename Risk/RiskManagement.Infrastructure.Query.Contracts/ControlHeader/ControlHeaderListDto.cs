@@ -2,7 +2,6 @@ namespace RiskManagement.Infrastructure.Query.Contracts.ControlHeader;
 
 public class ControlHeaderListDto
 {
-    public int Stage { get; set; }
     public int Id { get; set; }
     public Guid Guid { get; set; }
     public long Revision { get; set; }

@@ -11,7 +11,10 @@ public class WorkflowQueryHandler(RiskManagementQueryContext context, IPositionC
       IQueryHandlerAsync<Result<WorkflowDetailDto>, Guid>,
       IQueryHandlerAsync<Result<List<WorkflowComboDto>>>
 {
-    private IQueryable<Workflow> Items => context.Workflows.IgnoreQueryFilters().Where(x => x.PositionGuid == current.PositionGuid || x.ReceiverPositionGuid == current.PositionGuid);
+    private IQueryable<Workflow> Items => context.Workflows.IgnoreQueryFilters()
+        .Where(x => x.PositionGuid == current.PositionGuid || x.ReceiverPositionGuid == current.PositionGuid)
+        .Where(x => x.DocumentKind == null || x.DocumentKind == "Venture" ||
+            x.DocumentKind == "JobHazard" || x.DocumentKind == "EnvironmentalAssessment");
     public async Task<Result<List<WorkflowListDto>>> Handle() =>
         Result<List<WorkflowListDto>>.EmptyMessage(await Items.OrderBy(x => x.Id)
             .Select(x => new WorkflowListDto

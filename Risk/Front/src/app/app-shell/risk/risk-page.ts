@@ -82,7 +82,7 @@ export abstract class RiskPage<S extends ServiceBase,R extends Row> extends Moda
   readonly consequences=computed(()=>[...new Map(this.matrix().map(c=>[c.consequenceGuid,c.consequence])).entries()]);
   constructor(service:S, readonly name:string, readonly fields:Field[]){
     super();
-    this.hasFlow=['RiskHeader','ControlHeader','JobHazard','EnvironmentalAssessment','Venture'].includes(name);
+    this.hasFlow=['JobHazard','EnvironmentalAssessment','Venture'].includes(name);
     this.service=service;
     this.info=menu.find(x=>x.name===name)!;
     this.editable=fields.filter(f=>!f.readonly);
