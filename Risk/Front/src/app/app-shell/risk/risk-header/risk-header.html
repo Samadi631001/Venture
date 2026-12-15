@@ -1,0 +1,69 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="date">تاریخ</label>
+        <input id="date" formControlName="date" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('date')) {
+          <small class="text-danger">{{getFieldError('date')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="number">شماره</label>
+        <input id="number" formControlName="number" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('number')) {
+          <small class="text-danger">{{getFieldError('number')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processPeriodId">دوره‌های فرایند</label>
+        <select id="processPeriodId" class="form-select" formControlName="processPeriodId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ProcessPeriod'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('processPeriodId')) {
+          <small class="text-danger">{{getFieldError('processPeriodId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskAssessmentFormId">تعریف فرم ارزیابی</label>
+        <select id="riskAssessmentFormId" class="form-select" formControlName="riskAssessmentFormId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskAssessmentForm'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskAssessmentFormId')) {
+          <small class="text-danger">{{getFieldError('riskAssessmentFormId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="externalFormHeaderId">شناسه سربرگ خارجی</label>
+        <input id="externalFormHeaderId" formControlName="externalFormHeaderId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('externalFormHeaderId')) {
+          <small class="text-danger">{{getFieldError('externalFormHeaderId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unitGuid">واحد سازمانی <span class="text-danger">*</span></label>
+        <select id="unitGuid" class="form-select" formControlName="unitGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['unit'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('unitGuid')) {
+          <small class="text-danger">{{getFieldError('unitGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

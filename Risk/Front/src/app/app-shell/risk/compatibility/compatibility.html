@@ -1,0 +1,45 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <custom-input label="شرح سازگاری" identity="compatibilityDescription" formControlName="compatibilityDescription" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('compatibilityDescription')) {
+          <small class="text-danger">{{getFieldError('compatibilityDescription')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="compatibilityNumber">عدد سازگاری</label>
+        <input id="compatibilityNumber" formControlName="compatibilityNumber" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('compatibilityNumber')) {
+          <small class="text-danger">{{getFieldError('compatibilityNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ventureColumnId">ستون‌های ارزیابی</label>
+        <select id="ventureColumnId" class="form-select" formControlName="ventureColumnId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['VentureColumn'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('ventureColumnId')) {
+          <small class="text-danger">{{getFieldError('ventureColumnId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ventureType">نوع ریسک سازمانی</label>
+        <input id="ventureType" formControlName="ventureType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('ventureType')) {
+          <small class="text-danger">{{getFieldError('ventureType')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

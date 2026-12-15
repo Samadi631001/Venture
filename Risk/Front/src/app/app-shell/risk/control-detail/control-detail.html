@@ -1,0 +1,71 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="controlHeaderId">برنامه‌های کنترل <span class="text-danger">*</span></label>
+        <select id="controlHeaderId" class="form-select" formControlName="controlHeaderId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ControlHeader'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('controlHeaderId')) {
+          <small class="text-danger">{{getFieldError('controlHeaderId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="startDate">تاریخ شروع</label>
+        <input id="startDate" formControlName="startDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('startDate')) {
+          <small class="text-danger">{{getFieldError('startDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="endDate">تاریخ پایان</label>
+        <input id="endDate" formControlName="endDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('endDate')) {
+          <small class="text-danger">{{getFieldError('endDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="projectDetailId">شناسه جزئیات پروژه</label>
+        <input id="projectDetailId" formControlName="projectDetailId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('projectDetailId')) {
+          <small class="text-danger">{{getFieldError('projectDetailId')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="true"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="منابع" identity="resources" formControlName="resources" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('resources')) {
+          <small class="text-danger">{{getFieldError('resources')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="executorPositionGuid">سمت مجری</label>
+        <select id="executorPositionGuid" class="form-select" formControlName="executorPositionGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['position'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('executorPositionGuid')) {
+          <small class="text-danger">{{getFieldError('executorPositionGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

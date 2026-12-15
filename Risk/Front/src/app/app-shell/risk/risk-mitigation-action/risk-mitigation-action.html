@@ -1,0 +1,38 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-12">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="true"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskDetailId">جزئیات ریسک</label>
+        <select id="riskDetailId" class="form-select" formControlName="riskDetailId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskDetail'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskDetailId')) {
+          <small class="text-danger">{{getFieldError('riskDetailId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="state">وضعیت</label>
+        <input id="state" formControlName="state" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('state')) {
+          <small class="text-danger">{{getFieldError('state')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

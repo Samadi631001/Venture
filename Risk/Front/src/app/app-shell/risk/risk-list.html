@@ -1,0 +1,271 @@
+@let p = page();
+<div class="row">
+  <div class="col-12">
+    <section class="card">
+      <header class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <h5 class="mb-0"><i class="fa fa-{{ p.info.icon }} text-primary me-2"></i>لیست {{ p.info.title }}</h5>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          @if (p.name === 'RiskGrade') {
+            <button type="button" class="btn btn-outline-primary" (click)="p.showMatrix.set(!p.showMatrix())">
+              {{ p.showMatrix() ? 'نمای فهرست' : 'نمای ماتریس' }}
+            </button>
+          }
+          <app-icon-button
+            label="به‌روزرسانی"
+            icon="rotate"
+            variant="primary"
+            [outline]="true"
+            (clicked)="p.refreshList(); p.refreshMatrix(); p.loadOptions()"
+          />
+          @if (p.name !== 'RiskAnalysisLog') {
+            <app-label-button
+              identifier="addBtn"
+              [label]="p.name === 'Workflow' ? 'ارسال ارجاع' : 'افزودن'"
+              variant="success"
+              [permission]="p.name + '.Write'"
+              (clicked)="p.openOpsModal()"
+            />
+          }
+        </div>
+      </header>
+      <div class="card-body">
+        @if (p.showMatrix()) {
+          @if (p.matrixError()) {
+            <p role="alert">دریافت ماتریس ناموفق بود.</p>
+          } @else if (!p.matrix().length) {
+            <p class="empty">هنوز درجه‌ای برای ترکیب احتمال و پیامد ثبت نشده است.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table matrix align-middle text-center">
+                <thead>
+                  <tr>
+                    <th>احتمال / پیامد</th>
+                    @for (c of p.consequences(); track c[0]) {
+                      <th>{{ c[1] }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (probability of p.probabilities(); track probability[0]) {
+                    <tr>
+                      <th>{{ probability[1] }}</th>
+                      @for (c of p.consequences(); track c[0]) {
+                        <td>
+                          @if (p.cell(probability[0], c[0]); as x) {
+                            <button class="btn btn-light" (click)="p.inspect(x.guid)">
+                              {{ x.riskSeverity || x.abbreviation }}
+                            </button>
+                          } @else {
+                            —
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        } @else {
+          <div class="tools">
+            <select
+              class="form-select"
+              aria-label="انتخاب رکورد"
+              (focus)="p.loadSelection()"
+              [value]="p.selection()"
+              (change)="p.selection.set($any($event.target).value)"
+            >
+              <option value="">{{ p.selecting() ? 'دریافت فهرست…' : 'همه رکوردها' }}</option>
+              @for (option of p.selections(); track option.guid) {
+                <option [value]="option.guid">{{ option.title }} · {{ option.id }}</option>
+              }
+            </select>
+            <input
+              class="form-control"
+              type="search"
+              aria-label="جست‌وجوی فهرست"
+              placeholder="جست‌وجو در فهرست…"
+              [ngModel]="p.filter()"
+              (ngModelChange)="p.search($event)"
+            />
+            @if (p.name === 'Workflow') {
+              <select
+                aria-label="نوع ارجاع"
+                class="form-select"
+                [ngModel]="p.tab()"
+                (ngModelChange)="p.tab.set($event); p.page.set(0)"
+              >
+                <option value="all">همه ارجاعات</option>
+                <option value="pending">در انتظار اقدام ({{ p.pending() }})</option>
+                <option value="unread">خوانده‌نشده</option>
+                <option value="in">دریافتی</option>
+                <option value="out">ارسالی</option>
+              </select>
+            }
+            <span>{{ p.filtered().length }} مورد</span>
+          </div>
+          @if (p.isLoading()) {
+            <div class="empty" role="status"><div class="spinner-border text-primary"></div></div>
+          } @else if (!p.visible().length) {
+            <div class="empty">
+              <i class="fa fa-{{ p.info.icon }}"></i
+              ><strong>{{ p.filter() ? 'نتیجه‌ای پیدا نشد' : 'موردی برای نمایش وجود ندارد' }}</strong>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover align-middle">
+                <thead class="table-info">
+                  <tr>
+                    <th><button (click)="p.order('id')">شناسه</button></th>
+                    @for (f of p.columns; track f.key) {
+                      <th>
+                        <button (click)="p.order(f.key)">{{ f.label }} <i class="fa fa-sort"></i></button>
+                      </th>
+                    }
+                    @if (!p.fields.length) {
+                      <th>سمت مسئول</th>
+                    }
+                    @if (p.hasFlow || p.name === 'Workflow') {
+                      <th>مرحله گردش</th>
+                    }
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of p.visible(); track item.guid) {
+                    <tr [class.unread]="p.name === 'Workflow' && p.incoming(item) && !p.value(item, 'isRead')">
+                      <td>{{ item.id }}</td>
+                      @for (f of p.columns; track f.key) {
+                        <td>
+                          <div class="cell" [title]="p.display(item, f)">{{ p.display(item, f) }}</div>
+                        </td>
+                      }
+                      @if (!p.fields.length) {
+                        <td>{{ p.session.active()?.position }}</td>
+                      }
+                      @if (p.hasFlow || p.name === 'Workflow') {
+                        <td>
+                          @if (item.isPending) {
+                            <span class="badge text-bg-primary">در انتظار اقدام</span>
+                          }
+                          @if (item.documentKind) {
+                            <div>{{ p.flowTitle(item.documentKind) }} · {{ p.value(item, 'masterId') }}</div>
+                          }
+                          <span
+                            class="badge rounded-pill"
+                            [class]="item.stage === 4 ? 'text-bg-success' : 'text-bg-light'"
+                            >{{ p.stages[item.stage || 0] || 'ارجاع مستقیم' }}</span
+                          >
+                        </td>
+                      }
+                      <td>
+                        <div class="d-flex gap-1">
+                          @if ((p.hasFlow || item.documentGuid) && p.session.hasAnyPermission('Workflow.Read')) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary text-nowrap"
+                              (click)="flow.open(item.documentKind || p.name, item.documentGuid || item.guid)"
+                            >
+                              <i class="fa fa-route"></i>
+                              {{ p.hasFlow && item.stage === 1 ? 'ارسال به مرحله بعد' : 'گردش سند' }}
+                            </button>
+                          }
+                          @if (!p.hasFlow || item.stage === 1) {
+                            @for (child of p.children[p.name] || []; track child.name) {
+                              @if (
+                                p.session.hasAnyPermission(child.name + '.Read') &&
+                                p.session.hasAnyPermission(child.name + '.Write')
+                              ) {
+                                <a
+                                  class="btn btn-sm btn-outline-secondary text-nowrap"
+                                  [routerLink]="p.childPath(child.name)"
+                                  [queryParams]="{ new: 1, field: child.field, parent: item.id }"
+                                  >+ {{ child.label }}</a
+                                >
+                              }
+                            }
+                          }
+                          <app-icon-button
+                            label="مشاهده"
+                            icon="eye"
+                            variant="primary"
+                            [outline]="true"
+                            (clicked)="p.inspect(item.guid)"
+                          />
+                          @if (p.name === 'Workflow') {
+                            @if (p.incoming(item) && !p.value(item, 'isRead')) {
+                              <app-icon-button
+                                label="ثبت دریافت"
+                                icon="check-double"
+                                variant="success"
+                                (clicked)="p.read(item)"
+                              />
+                            }
+                          } @else if (p.name !== 'RiskAnalysisLog' && (!p.hasFlow || item.stage === 1)) {
+                            @if (p.fields.length) {
+                              <app-icon-button
+                                label="ویرایش"
+                                icon="edit"
+                                variant="primary"
+                                [permission]="p.name + '.Write'"
+                                (clicked)="p.openOpsModal(item.guid)"
+                              />
+                            }
+                            <app-icon-button
+                              label="حذف"
+                              icon="trash"
+                              variant="danger"
+                              [permission]="p.name + '.Delete'"
+                              (clicked)="p.delete(item.guid + '?revision=' + item.revision)"
+                            />
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (p.last() > 0) {
+              <div class="pager">
+                <button class="btn btn-light" [disabled]="!p.current()" (click)="p.page.set(p.current() - 1)">
+                  قبلی
+                </button>
+                <span>صفحه {{ p.current() + 1 }} از {{ p.last() + 1 }}</span
+                ><button
+                  class="btn btn-light"
+                  [disabled]="p.current() === p.last()"
+                  (click)="p.page.set(p.current() + 1)"
+                >
+                  بعدی
+                </button>
+              </div>
+            }
+          }
+        }
+        @if (p.detail(); as row) {
+          <section class="details">
+            <div class="d-flex align-items-center justify-content-between">
+              <b>جزئیات رکورد {{ row.id }}</b
+              ><button aria-label="بستن جزئیات" class="btn-close" (click)="p.detail.set(null)"></button>
+            </div>
+            <dl>
+              @for (f of p.fields; track f.key) {
+                <div>
+                  <dt>{{ f.label }}</dt>
+                  <dd>{{ p.display(row, f) }}</dd>
+                </div>
+              } @empty {
+                <div>
+                  <dt>سمت</dt>
+                  <dd>{{ p.session.active()?.position }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
+      </div>
+    </section>
+  </div>
+</div>
+<app-workflow-action #flow (changed)="p.flowChanged()" />

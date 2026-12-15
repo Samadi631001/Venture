@@ -1,0 +1,137 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="riskAssessmentFormId">تعریف فرم ارزیابی</label>
+        <select id="riskAssessmentFormId" class="form-select" formControlName="riskAssessmentFormId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskAssessmentForm'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskAssessmentFormId')) {
+          <small class="text-danger">{{getFieldError('riskAssessmentFormId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="date">تاریخ</label>
+        <input id="date" formControlName="date" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('date')) {
+          <small class="text-danger">{{getFieldError('date')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processType">نوع فرایند</label>
+        <input id="processType" formControlName="processType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('processType')) {
+          <small class="text-danger">{{getFieldError('processType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شرح گروه" identity="groupDescription" formControlName="groupDescription" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('groupDescription')) {
+          <small class="text-danger">{{getFieldError('groupDescription')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="پیامد اول" identity="firstConsequence" formControlName="firstConsequence" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('firstConsequence')) {
+          <small class="text-danger">{{getFieldError('firstConsequence')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="پیامد دوم" identity="secondConsequence" formControlName="secondConsequence" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('secondConsequence')) {
+          <small class="text-danger">{{getFieldError('secondConsequence')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="پیامد سوم" identity="thirdConsequence" formControlName="thirdConsequence" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('thirdConsequence')) {
+          <small class="text-danger">{{getFieldError('thirdConsequence')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="توضیحات" identity="comment" formControlName="comment" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('comment')) {
+          <small class="text-danger">{{getFieldError('comment')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="timeRisk">زمان وقوع</label>
+        <input id="timeRisk" formControlName="timeRisk" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('timeRisk')) {
+          <small class="text-danger">{{getFieldError('timeRisk')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="locationType">نوع محل</label>
+        <input id="locationType" formControlName="locationType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('locationType')) {
+          <small class="text-danger">{{getFieldError('locationType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="identity">ماهیت</label>
+        <input id="identity" formControlName="identity" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('identity')) {
+          <small class="text-danger">{{getFieldError('identity')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="internalRiskTypeId">انواع ریسک داخلی</label>
+        <select id="internalRiskTypeId" class="form-select" formControlName="internalRiskTypeId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['InternalRiskType'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('internalRiskTypeId')) {
+          <small class="text-danger">{{getFieldError('internalRiskTypeId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskTypeId">انواع ریسک</label>
+        <select id="riskTypeId" class="form-select" formControlName="riskTypeId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskType'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskTypeId')) {
+          <small class="text-danger">{{getFieldError('riskTypeId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unitGuid">واحد سازمانی</label>
+        <select id="unitGuid" class="form-select" formControlName="unitGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['unit'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('unitGuid')) {
+          <small class="text-danger">{{getFieldError('unitGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

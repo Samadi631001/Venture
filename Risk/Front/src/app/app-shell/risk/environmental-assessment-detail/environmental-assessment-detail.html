@@ -1,0 +1,258 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalAssessmentId">ارزیابی زیست‌محیطی <span class="text-danger">*</span></label>
+        <select id="environmentalAssessmentId" class="form-select" formControlName="environmentalAssessmentId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalAssessment'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalAssessmentId')) {
+          <small class="text-danger">{{getFieldError('environmentalAssessmentId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalActivityId">فعالیت‌های زیست‌محیطی</label>
+        <select id="environmentalActivityId" class="form-select" formControlName="environmentalActivityId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalActivity'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalActivityId')) {
+          <small class="text-danger">{{getFieldError('environmentalActivityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="physicalScore">امتیاز فیزیکی</label>
+        <input id="physicalScore" formControlName="physicalScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('physicalScore')) {
+          <small class="text-danger">{{getFieldError('physicalScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="physicalId">شناسه فیزیکی</label>
+        <input id="physicalId" formControlName="physicalId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('physicalId')) {
+          <small class="text-danger">{{getFieldError('physicalId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="dischargeScore">امتیاز انتشار</label>
+        <input id="dischargeScore" formControlName="dischargeScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('dischargeScore')) {
+          <small class="text-danger">{{getFieldError('dischargeScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="dischargeId">شناسه انتشار</label>
+        <input id="dischargeId" formControlName="dischargeId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('dischargeId')) {
+          <small class="text-danger">{{getFieldError('dischargeId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="toxicityScore">امتیاز سمیت</label>
+        <input id="toxicityScore" formControlName="toxicityScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('toxicityScore')) {
+          <small class="text-danger">{{getFieldError('toxicityScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="toxicityId">شناسه سمیت</label>
+        <input id="toxicityId" formControlName="toxicityId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('toxicityId')) {
+          <small class="text-danger">{{getFieldError('toxicityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="controlScore">امتیاز کنترل</label>
+        <input id="controlScore" formControlName="controlScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('controlScore')) {
+          <small class="text-danger">{{getFieldError('controlScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="controlId">شناسه کنترل</label>
+        <input id="controlId" formControlName="controlId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('controlId')) {
+          <small class="text-danger">{{getFieldError('controlId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="degreeScore">امتیاز درجه</label>
+        <input id="degreeScore" formControlName="degreeScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('degreeScore')) {
+          <small class="text-danger">{{getFieldError('degreeScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="degreeId">شناسه درجه</label>
+        <input id="degreeId" formControlName="degreeId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('degreeId')) {
+          <small class="text-danger">{{getFieldError('degreeId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="sensitivityScore">امتیاز حساسیت</label>
+        <input id="sensitivityScore" formControlName="sensitivityScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('sensitivityScore')) {
+          <small class="text-danger">{{getFieldError('sensitivityScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="sensitivityId">شناسه حساسیت</label>
+        <input id="sensitivityId" formControlName="sensitivityId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('sensitivityId')) {
+          <small class="text-danger">{{getFieldError('sensitivityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="lifeCycleScore">امتیاز چرخه عمر</label>
+        <input id="lifeCycleScore" formControlName="lifeCycleScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('lifeCycleScore')) {
+          <small class="text-danger">{{getFieldError('lifeCycleScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="lifeCycleId">شناسه چرخه عمر</label>
+        <input id="lifeCycleId" formControlName="lifeCycleId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('lifeCycleId')) {
+          <small class="text-danger">{{getFieldError('lifeCycleId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="legalRequirementScore">امتیاز الزام قانونی</label>
+        <input id="legalRequirementScore" formControlName="legalRequirementScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('legalRequirementScore')) {
+          <small class="text-danger">{{getFieldError('legalRequirementScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="legalRequirementId">شناسه الزام قانونی</label>
+        <input id="legalRequirementId" formControlName="legalRequirementId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('legalRequirementId')) {
+          <small class="text-danger">{{getFieldError('legalRequirementId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="resourceWasteScore">امتیاز اتلاف منابع</label>
+        <input id="resourceWasteScore" formControlName="resourceWasteScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('resourceWasteScore')) {
+          <small class="text-danger">{{getFieldError('resourceWasteScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="resourceWasteId">شناسه اتلاف منابع</label>
+        <input id="resourceWasteId" formControlName="resourceWasteId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('resourceWasteId')) {
+          <small class="text-danger">{{getFieldError('resourceWasteId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="quantity">مقدار</label>
+        <input id="quantity" formControlName="quantity" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('quantity')) {
+          <small class="text-danger">{{getFieldError('quantity')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="probabilityScore">امتیاز احتمال</label>
+        <input id="probabilityScore" formControlName="probabilityScore" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('probabilityScore')) {
+          <small class="text-danger">{{getFieldError('probabilityScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="probabilityId">شناسه احتمال</label>
+        <input id="probabilityId" formControlName="probabilityId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('probabilityId')) {
+          <small class="text-danger">{{getFieldError('probabilityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="detectionScore">امتیاز تشخیص</label>
+        <input id="detectionScore" formControlName="detectionScore" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('detectionScore')) {
+          <small class="text-danger">{{getFieldError('detectionScore')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="detectabilityId">شناسه تشخیص‌پذیری</label>
+        <input id="detectabilityId" formControlName="detectabilityId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('detectabilityId')) {
+          <small class="text-danger">{{getFieldError('detectabilityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="controlCoefficient">ضریب کنترل</label>
+        <input id="controlCoefficient" formControlName="controlCoefficient" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('controlCoefficient')) {
+          <small class="text-danger">{{getFieldError('controlCoefficient')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="coefficientId">شناسه ضریب <span class="text-danger">*</span></label>
+        <input id="coefficientId" formControlName="coefficientId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('coefficientId')) {
+          <small class="text-danger">{{getFieldError('coefficientId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="اقدامات" identity="actions" formControlName="actions" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('actions')) {
+          <small class="text-danger">{{getFieldError('actions')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="isNormal">عادی</label>
+        <select id="isNormal" class="form-select" formControlName="isNormal">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('isNormal')) {
+          <small class="text-danger">{{getFieldError('isNormal')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="isAbnormal">غیرعادی</label>
+        <select id="isAbnormal" class="form-select" formControlName="isAbnormal">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('isAbnormal')) {
+          <small class="text-danger">{{getFieldError('isAbnormal')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="isEmergency">اضطراری</label>
+        <select id="isEmergency" class="form-select" formControlName="isEmergency">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('isEmergency')) {
+          <small class="text-danger">{{getFieldError('isEmergency')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="نوع خطر" identity="dangerType" formControlName="dangerType" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('dangerType')) {
+          <small class="text-danger">{{getFieldError('dangerType')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

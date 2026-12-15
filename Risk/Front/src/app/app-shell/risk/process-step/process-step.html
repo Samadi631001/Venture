@@ -1,0 +1,21 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <custom-input label="شرح اول" identity="firstDescription" formControlName="firstDescription" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('firstDescription')) {
+          <small class="text-danger">{{getFieldError('firstDescription')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شرح دوم" identity="secondDescription" formControlName="secondDescription" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('secondDescription')) {
+          <small class="text-danger">{{getFieldError('secondDescription')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

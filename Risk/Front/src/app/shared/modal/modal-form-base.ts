@@ -50,7 +50,7 @@ export class ModalFormBaseComponent<T extends ServiceBase, TModel> implements On
   loadSelection() {
     if (this.selecting() || this.selections().length) return;
     this.selecting.set(true);
-    this.service.getForCombo<{guid:string;title:string;id:number}>()
+    this.service.getForCombo<{guid:string;title:string;id:number}[]>()
       .pipe(takeUntilDestroyed(this.destroyRef),finalize(()=>this.selecting.set(false)))
       .subscribe({next:values=>this.selections.set(values),error:()=>this.toastService.error('دریافت فهرست انتخاب ناموفق بود.')});
   }

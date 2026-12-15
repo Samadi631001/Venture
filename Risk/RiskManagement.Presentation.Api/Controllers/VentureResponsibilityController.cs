@@ -5,34 +5,36 @@ using RiskManagement.Infrastructure.Query.Contracts.VentureResponsibility;
 using RiskManagement.Presentation.Facade.Contracts.VentureResponsibility;
 using Microsoft.AspNetCore.Mvc;
 using RiskManagement.Presentation.Api.Filters;
-namespace RiskManagement.Presentation.Api.Controllers;
-[Route("api/[controller]")]
-[ApiController]
-public class VentureResponsibilityController(IVentureResponsibilityCommandFacade commandFacade, IVentureResponsibilityQueryFacade queryFacade) : ControllerBase
+
+namespace RiskManagement.Presentation.Api.Controllers
 {
-    [RequirePermission(Permissions.VentureResponsibilityWrite)]
-    [HttpPost("Create")]
-    public Task<Result<Guid>> Create(CreateVentureResponsibilityDto command) =>
-        commandFacade.Create(command);
+    [Route("api/[controller]")]
+    [ApiController]
+    public class VentureResponsibilityController(IVentureResponsibilityCommandFacade commandFacade, IVentureResponsibilityQueryFacade queryFacade) : ControllerBase
+    {
+        [RequirePermission(Permissions.VentureResponsibilityWrite)]
+        [HttpPost("Create")]
+        public async Task<Result<Guid>> Create([FromBody] CreateVentureResponsibilityDto command) =>
+            await commandFacade.Create(command);
 
-    [RequirePermission(Permissions.VentureResponsibilityDelete)]
-    [HttpPost("Delete/{guid:guid}")]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        commandFacade.Delete(guid, revision);
+        [RequirePermission(Permissions.VentureResponsibilityDelete)]
+        [HttpPost("Delete/{guid:guid}")]
+        public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+            await commandFacade.Delete(guid, revision);
 
-    [RequirePermission(Permissions.VentureResponsibilityRead)]
-    [HttpGet("GetList")]
-    public Task<Result<List<VentureResponsibilityListDto>>> List() =>
-        queryFacade.List();
+        [RequirePermission(Permissions.VentureResponsibilityRead)]
+        [HttpGet("GetList")]
+        public async Task<Result<List<VentureResponsibilityListDto>>> List() =>
+            await queryFacade.List();
 
-    [RequirePermission(Permissions.VentureResponsibilityRead)]
-    [HttpGet("GetForEdit/{guid:guid}")]
-    public Task<Result<VentureResponsibilityDetailDto>> GetDetails(Guid guid) =>
-        queryFacade.GetDetails(guid);
+        [RequirePermission(Permissions.VentureResponsibilityRead)]
+        [HttpGet("GetForEdit/{guid:guid}")]
+        public async Task<Result<VentureResponsibilityDetailDto>> GetDetails(Guid guid) =>
+            await queryFacade.GetDetails(guid);
 
-    [RequirePermission(Permissions.VentureResponsibilityRead)]
-    [HttpGet("GetForCombo")]
-    public Task<Result<List<VentureResponsibilityComboDto>>> GetForCombo() =>
-        queryFacade.GetForCombo();
-
+        [RequirePermission(Permissions.VentureResponsibilityRead)]
+        [HttpGet("GetForCombo")]
+        public async Task<Result<List<VentureResponsibilityComboDto>>> GetForCombo() =>
+            await queryFacade.GetForCombo();
+    }
 }

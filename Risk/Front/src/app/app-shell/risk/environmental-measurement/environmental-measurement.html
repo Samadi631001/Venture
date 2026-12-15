@@ -1,0 +1,57 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalParameterId">پارامترهای ارزیابی</label>
+        <select id="environmentalParameterId" class="form-select" formControlName="environmentalParameterId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalParameter'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalParameterId')) {
+          <small class="text-danger">{{getFieldError('environmentalParameterId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="parameterQtyFeatureEffectsId">شناسه پارامتر کمی</label>
+        <input id="parameterQtyFeatureEffectsId" formControlName="parameterQtyFeatureEffectsId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('parameterQtyFeatureEffectsId')) {
+          <small class="text-danger">{{getFieldError('parameterQtyFeatureEffectsId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalAssessmentDetailId">جزئیات ارزیابی محیط زیست</label>
+        <select id="environmentalAssessmentDetailId" class="form-select" formControlName="environmentalAssessmentDetailId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalAssessmentDetail'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalAssessmentDetailId')) {
+          <small class="text-danger">{{getFieldError('environmentalAssessmentDetailId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="amount">میزان</label>
+        <input id="amount" formControlName="amount" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('amount')) {
+          <small class="text-danger">{{getFieldError('amount')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شناسه یکتای پارامتر" identity="environmentalParameterGuid" formControlName="environmentalParameterGuid" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('environmentalParameterGuid')) {
+          <small class="text-danger">{{getFieldError('environmentalParameterGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

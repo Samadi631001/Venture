@@ -1,0 +1,38 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="tableValueId">شناسه مقدار</label>
+        <input id="tableValueId" formControlName="tableValueId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('tableValueId')) {
+          <small class="text-danger">{{getFieldError('tableValueId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalAssessmentDetailId">جزئیات ارزیابی محیط زیست</label>
+        <select id="environmentalAssessmentDetailId" class="form-select" formControlName="environmentalAssessmentDetailId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalAssessmentDetail'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalAssessmentDetailId')) {
+          <small class="text-danger">{{getFieldError('environmentalAssessmentDetailId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="type">نوع</label>
+        <input id="type" formControlName="type" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('type')) {
+          <small class="text-danger">{{getFieldError('type')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

@@ -1,0 +1,38 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="tableId">شناسه جدول</label>
+        <input id="tableId" formControlName="tableId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('tableId')) {
+          <small class="text-danger">{{getFieldError('tableId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalTemplateActivityId">الگوی فعالیت‌ها</label>
+        <select id="environmentalTemplateActivityId" class="form-select" formControlName="environmentalTemplateActivityId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalTemplateActivity'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalTemplateActivityId')) {
+          <small class="text-danger">{{getFieldError('environmentalTemplateActivityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processType">نوع فرایند</label>
+        <input id="processType" formControlName="processType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('processType')) {
+          <small class="text-danger">{{getFieldError('processType')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

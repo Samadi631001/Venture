@@ -1,5 +1,7 @@
 # مدیریت ریسک
 
+[گزارش مقایسه با مدیریت جلسات و تنظیمات استقرار](docs/meeting-alignment.md)
+
 [راهنمای گردش سند، مجوزهای سمت و ارتقای بانک](docs/workflow.md)
 
 برای ۷۱ مدل منتخب، مسیر خواندن از Controller، Query Facade و Query Handler تا EF Core پیاده شده است. برای ۷۰ مدل مسیر فرمان شامل قرارداد، Command Facade، Handler و Repository نیز وجود دارد. RiskAnalysisLog فقط هنگام ویرایش تحلیل در همان تراکنش ثبت می‌شود. دسترسی به سابقه از API فقط خواندنی است.
@@ -17,7 +19,7 @@
 
 منو و مسیرهای ۷۱ بخش بر اساس مجوز سمت فعال نمایش داده می‌شوند. داشبورد به پرونده‌ها، کارتابل و ماتریس ریسک متصل است. جست‌وجو و انتخاب رکورد، فرم ثبت و ویرایش و عملیات حذف مطابق قابلیت‌های کنترلر هر بخش ارائه می‌شوند. تاریخچهٔ تحلیل فقط خواندنی است. ارجاع و مسئولیت، ویرایش ندارند. فهرست سمت‌های گیرنده از RiskAccess/OrganizationPositions می‌آید و با سمت‌های قابل انتخاب کاربر متفاوت است.
 
-برای بررسی انطباق نام کنترلرها، مسیرها و سرویس‌ها از داخل Risk/Front دستور `node --test tests/api-coverage.test.mjs` را اجرا کنید. این آزمون ساختاری است. برای آزمون عملی، نشانی‌های ورود و API در محیط Angular و مجوزهای UserManagement را تنظیم کنید. انتقال آفلاین برای نوع ریسک، احتمال و پیامد موجود است.
+برای بررسی انطباق نام کنترلرها، مسیرها و سرویس‌ها از داخل Risk/Front دستور `node --test tests/*.mjs` را اجرا کنید. این آزمون ساختاری است. برای آزمون عملی، نشانی‌های ورود و API در محیط Angular و مجوزهای UserManagement را تنظیم کنید. انتقال آفلاین برای نوع ریسک، احتمال و پیامد موجود است.
 
 ## تغییر نام‌ها و ارتقا از نسخهٔ 22c159f
 
@@ -92,7 +94,7 @@ dotnet run --project Risk/RiskManagement.Presentation.Api -- import-legacy /abso
 
 ## راه‌اندازی وب
 
-متغیرهای Auth__Authority، Auth__Audience، Auth__ClientId، Auth__Scope و UserManagementUrl را مطابق محیط سازمان تنظیم کنید. دو فایل Front/src/environments نیز باید تنظیم شوند. RiskManage و RiskApi مقادیر پیشنهادی‌اند. برای هر یک از RiskType، Probability و Consequence مجوزهای Read و Write و Delete با جداکننده نقطه تعریف شده‌اند. ورود OIDC با code و PKCE از ریشه سایت صورت می‌گیرد. آدرس بازگشت را در SSO ثبت کنید.
+متغیرهای Auth__Authority، Auth__Audience، Auth__ClientId، Auth__Scope و UserManagementUrl را مطابق محیط سازمان تنظیم کنید. دو فایل Front/src/environments نیز باید تنظیم شوند. RiskManage و RiskApi مقادیر پیشنهادی‌اند. برای هر یک از RiskType، Probability و Consequence مجوزهای Read و Write و Delete با جداکننده نقطه تعریف شده‌اند. ورود OIDC با code و PKCE از ریشه سایت صورت می‌گیرد. آدرس بازگشت را با مسیر `/#/challenge` در SSO ثبت کنید.
 
 ```sh
 cd Risk/Front

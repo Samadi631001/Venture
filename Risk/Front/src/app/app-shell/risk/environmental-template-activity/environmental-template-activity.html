@@ -1,0 +1,48 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalActivityId">فعالیت‌های زیست‌محیطی</label>
+        <select id="environmentalActivityId" class="form-select" formControlName="environmentalActivityId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalActivity'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalActivityId')) {
+          <small class="text-danger">{{getFieldError('environmentalActivityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="environmentalTemplateUnitId">الگوی واحدها</label>
+        <select id="environmentalTemplateUnitId" class="form-select" formControlName="environmentalTemplateUnitId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['EnvironmentalTemplateUnit'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('environmentalTemplateUnitId')) {
+          <small class="text-danger">{{getFieldError('environmentalTemplateUnitId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unitGuid">واحد سازمانی</label>
+        <select id="unitGuid" class="form-select" formControlName="unitGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['unit'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('unitGuid')) {
+          <small class="text-danger">{{getFieldError('unitGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

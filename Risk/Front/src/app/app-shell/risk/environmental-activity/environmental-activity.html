@@ -1,0 +1,32 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="exception">استثنا</label>
+        <select id="exception" class="form-select" formControlName="exception">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('exception')) {
+          <small class="text-danger">{{getFieldError('exception')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processType">نوع فرایند</label>
+        <input id="processType" formControlName="processType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('processType')) {
+          <small class="text-danger">{{getFieldError('processType')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

@@ -1,0 +1,35 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <label class="form-label" for="value">مقدار</label>
+        <input id="value" formControlName="value" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('value')) {
+          <small class="text-danger">{{getFieldError('value')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="سال شروع" identity="startDate" formControlName="startDate" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('startDate')) {
+          <small class="text-danger">{{getFieldError('startDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="سال پایان" identity="endDate" formControlName="endDate" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('endDate')) {
+          <small class="text-danger">{{getFieldError('endDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="سری" identity="series" formControlName="series" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('series')) {
+          <small class="text-danger">{{getFieldError('series')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

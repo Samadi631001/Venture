@@ -1,0 +1,31 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="formDefinitionId">تعریف فرم‌ها</label>
+        <select id="formDefinitionId" class="form-select" formControlName="formDefinitionId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['FormDefinition'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('formDefinitionId')) {
+          <small class="text-danger">{{getFieldError('formDefinitionId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

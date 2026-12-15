@@ -1,0 +1,28 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <custom-input label="شرح مدت" identity="durationDescription" formControlName="durationDescription" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('durationDescription')) {
+          <small class="text-danger">{{getFieldError('durationDescription')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="durationNumber">عدد مدت</label>
+        <input id="durationNumber" formControlName="durationNumber" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('durationNumber')) {
+          <small class="text-danger">{{getFieldError('durationNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ventureType">نوع ریسک سازمانی</label>
+        <input id="ventureType" formControlName="ventureType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('ventureType')) {
+          <small class="text-danger">{{getFieldError('ventureType')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

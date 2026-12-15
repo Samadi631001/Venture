@@ -1,0 +1,14 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-12">
+        <custom-input label="نام" identity="name" formControlName="name" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('name')) {
+          <small class="text-danger">{{getFieldError('name')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

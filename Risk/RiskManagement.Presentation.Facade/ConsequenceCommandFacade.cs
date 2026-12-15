@@ -4,19 +4,20 @@ using RiskManagement.Application.Contracts.Consequence;
 using RiskManagement.Presentation.Facade.Contracts.Security;
 using RiskManagement.Presentation.Facade.Contracts.Consequence;
 using Epc.Application.Command;
+
 namespace RiskManagement.Presentation.Facade.Command;
+
 public class ConsequenceCommandFacade(IResponsiveCommandBusAsync responsiveCommandBusAsync) : IConsequenceCommandFacade
 {
     [RequirePermission(Permissions.ConsequenceWrite)]
-    public Task<Result<Guid>> Create(CreateConsequenceDto command) =>
-        responsiveCommandBusAsync.Dispatch<CreateConsequenceDto, Result<Guid>>(command);
+    public async Task<Result<Guid>> Create(CreateConsequenceDto command) =>
+        await responsiveCommandBusAsync.Dispatch<CreateConsequenceDto, Result<Guid>>(command);
 
     [RequirePermission(Permissions.ConsequenceWrite)]
-    public Task<Result<bool>> Edit(EditConsequenceDto command) =>
-        responsiveCommandBusAsync.Dispatch<EditConsequenceDto, Result<bool>>(command);
+    public async Task<Result<bool>> Edit(EditConsequenceDto command) =>
+        await responsiveCommandBusAsync.Dispatch<EditConsequenceDto, Result<bool>>(command);
 
     [RequirePermission(Permissions.ConsequenceDelete)]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteConsequenceDto, Result<bool>>(new DeleteConsequenceDto { Guid = guid, Revision = revision });
-
+    public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+        await responsiveCommandBusAsync.Dispatch<DeleteConsequenceDto, Result<bool>>(new DeleteConsequenceDto { Guid = guid, Revision = revision });
 }

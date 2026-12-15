@@ -5,39 +5,41 @@ using RiskManagement.Infrastructure.Query.Contracts.VentureProbability;
 using RiskManagement.Presentation.Facade.Contracts.VentureProbability;
 using Microsoft.AspNetCore.Mvc;
 using RiskManagement.Presentation.Api.Filters;
-namespace RiskManagement.Presentation.Api.Controllers;
-[Route("api/[controller]")]
-[ApiController]
-public class VentureProbabilityController(IVentureProbabilityCommandFacade commandFacade, IVentureProbabilityQueryFacade queryFacade) : ControllerBase
+
+namespace RiskManagement.Presentation.Api.Controllers
 {
-    [RequirePermission(Permissions.VentureProbabilityWrite)]
-    [HttpPost("Create")]
-    public Task<Result<Guid>> Create(CreateVentureProbabilityDto command) =>
-        commandFacade.Create(command);
+    [Route("api/[controller]")]
+    [ApiController]
+    public class VentureProbabilityController(IVentureProbabilityCommandFacade commandFacade, IVentureProbabilityQueryFacade queryFacade) : ControllerBase
+    {
+        [RequirePermission(Permissions.VentureProbabilityWrite)]
+        [HttpPost("Create")]
+        public async Task<Result<Guid>> Create([FromBody] CreateVentureProbabilityDto command) =>
+            await commandFacade.Create(command);
 
-    [RequirePermission(Permissions.VentureProbabilityWrite)]
-    [HttpPost("Edit")]
-    public Task<Result<bool>> Edit(EditVentureProbabilityDto command) =>
-        commandFacade.Edit(command);
+        [RequirePermission(Permissions.VentureProbabilityWrite)]
+        [HttpPost("Edit")]
+        public async Task<Result<bool>> Edit([FromBody] EditVentureProbabilityDto command) =>
+            await commandFacade.Edit(command);
 
-    [RequirePermission(Permissions.VentureProbabilityDelete)]
-    [HttpPost("Delete/{guid:guid}")]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        commandFacade.Delete(guid, revision);
+        [RequirePermission(Permissions.VentureProbabilityDelete)]
+        [HttpPost("Delete/{guid:guid}")]
+        public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+            await commandFacade.Delete(guid, revision);
 
-    [RequirePermission(Permissions.VentureProbabilityRead)]
-    [HttpGet("GetList")]
-    public Task<Result<List<VentureProbabilityListDto>>> List() =>
-        queryFacade.List();
+        [RequirePermission(Permissions.VentureProbabilityRead)]
+        [HttpGet("GetList")]
+        public async Task<Result<List<VentureProbabilityListDto>>> List() =>
+            await queryFacade.List();
 
-    [RequirePermission(Permissions.VentureProbabilityRead)]
-    [HttpGet("GetForEdit/{guid:guid}")]
-    public Task<Result<VentureProbabilityDetailDto>> GetDetails(Guid guid) =>
-        queryFacade.GetDetails(guid);
+        [RequirePermission(Permissions.VentureProbabilityRead)]
+        [HttpGet("GetForEdit/{guid:guid}")]
+        public async Task<Result<VentureProbabilityDetailDto>> GetDetails(Guid guid) =>
+            await queryFacade.GetDetails(guid);
 
-    [RequirePermission(Permissions.VentureProbabilityRead)]
-    [HttpGet("GetForCombo")]
-    public Task<Result<List<VentureProbabilityComboDto>>> GetForCombo() =>
-        queryFacade.GetForCombo();
-
+        [RequirePermission(Permissions.VentureProbabilityRead)]
+        [HttpGet("GetForCombo")]
+        public async Task<Result<List<VentureProbabilityComboDto>>> GetForCombo() =>
+            await queryFacade.GetForCombo();
+    }
 }

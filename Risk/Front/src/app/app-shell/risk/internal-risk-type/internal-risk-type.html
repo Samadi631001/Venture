@@ -1,0 +1,42 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="type">نوع</label>
+        <input id="type" formControlName="type" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('type')) {
+          <small class="text-danger">{{getFieldError('type')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="نام گروه ریسک" identity="riskGroupName" formControlName="riskGroupName" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('riskGroupName')) {
+          <small class="text-danger">{{getFieldError('riskGroupName')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="توضیحات اول" identity="comment1" formControlName="comment1" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('comment1')) {
+          <small class="text-danger">{{getFieldError('comment1')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="توضیحات دوم" identity="comment2" formControlName="comment2" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('comment2')) {
+          <small class="text-danger">{{getFieldError('comment2')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

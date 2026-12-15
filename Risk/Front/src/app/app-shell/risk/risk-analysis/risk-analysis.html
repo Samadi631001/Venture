@@ -1,0 +1,93 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="date">تاریخ</label>
+        <input id="date" formControlName="date" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('date')) {
+          <small class="text-danger">{{getFieldError('date')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شماره" identity="number" formControlName="number" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('number')) {
+          <small class="text-danger">{{getFieldError('number')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskRecordId">پرونده‌های ریسک <span class="text-danger">*</span></label>
+        <select id="riskRecordId" class="form-select" formControlName="riskRecordId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskRecord'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskRecordId')) {
+          <small class="text-danger">{{getFieldError('riskRecordId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="consequenceId">پیامد</label>
+        <select id="consequenceId" class="form-select" formControlName="consequenceId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['Consequence'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('consequenceId')) {
+          <small class="text-danger">{{getFieldError('consequenceId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="probabilityId">احتمال</label>
+        <select id="probabilityId" class="form-select" formControlName="probabilityId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['Probability'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('probabilityId')) {
+          <small class="text-danger">{{getFieldError('probabilityId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شناسه رویکردها" identity="approachIds" formControlName="approachIds" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('approachIds')) {
+          <small class="text-danger">{{getFieldError('approachIds')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processStepId">مراحل فرایند</label>
+        <select id="processStepId" class="form-select" formControlName="processStepId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ProcessStep'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('processStepId')) {
+          <small class="text-danger">{{getFieldError('processStepId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processPeriodId">دوره‌های فرایند</label>
+        <select id="processPeriodId" class="form-select" formControlName="processPeriodId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ProcessPeriod'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('processPeriodId')) {
+          <small class="text-danger">{{getFieldError('processPeriodId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

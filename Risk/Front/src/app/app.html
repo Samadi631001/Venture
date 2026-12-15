@@ -1,0 +1,8 @@
+<app-loading-bar />
+@if (session.error()) {
+  <main class="container py-5 text-center" dir="rtl">
+    <p role="alert">{{session.error()}}</p>
+    <button class="btn btn-primary" (click)="retry()">تلاش دوباره</button>
+  </main>
+}
+<router-outlet />

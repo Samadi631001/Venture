@@ -1,0 +1,48 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="ventureId">ریسک‌های سازمانی <span class="text-danger">*</span></label>
+        <select id="ventureId" class="form-select" formControlName="ventureId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['Venture'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('ventureId')) {
+          <small class="text-danger">{{getFieldError('ventureId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskStrategyId">راهبردهای ریسک <span class="text-danger">*</span></label>
+        <select id="riskStrategyId" class="form-select" formControlName="riskStrategyId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskStrategy'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskStrategyId')) {
+          <small class="text-danger">{{getFieldError('riskStrategyId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="strategyImpactItemId">معیارهای اثرگذاری <span class="text-danger">*</span></label>
+        <select id="strategyImpactItemId" class="form-select" formControlName="strategyImpactItemId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['StrategyImpactItem'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('strategyImpactItemId')) {
+          <small class="text-danger">{{getFieldError('strategyImpactItemId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

@@ -26,12 +26,25 @@ test('Each domain controller has one menu entry and a lazy route', () => {
 test('Each API operation has a matching service URL', () => {
   for (const [name, action] of api) {
     if (name === 'RiskAccess') {
-      assert.ok(shell.includes('/api/RiskAccess/' + action), action);
+      assert.ok(shell.includes('RiskAccess/' + action), action);
       continue;
     }
     const {path} = pages.find(p => p.name === name);
     const service = app('services/' + path + '.service.ts');
     assert.match(service, new RegExp("super\\s*\\(\\s*['\"]" + name + "['\"]"), name);
     assert.ok((base + service).includes('/' + action), name + '/' + action);
+  }
+});
+
+test('Each menu entry owns its template, styles and form configuration', () => {
+  for (const {path, name} of pages) {
+    const folder = routes.match(new RegExp("import\\('([^']+/" + path + ")'"))[1].slice(2);
+    const source = app(folder + '.ts');
+    assert.ok(app(folder + '.html').trim(), name);
+    app(folder + '.css');
+    if (name === 'RiskAnalysisLog') continue;
+    assert.match(source, /initializeForm\(/, name);
+    assert.match(source, /setupComponent\(/, name);
+    assert.match(source, /FormBuilder/, name);
   }
 });

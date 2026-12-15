@@ -4,19 +4,20 @@ using RiskManagement.Application.Contracts.VentureColumn;
 using RiskManagement.Presentation.Facade.Contracts.Security;
 using RiskManagement.Presentation.Facade.Contracts.VentureColumn;
 using Epc.Application.Command;
+
 namespace RiskManagement.Presentation.Facade.Command;
+
 public class VentureColumnCommandFacade(IResponsiveCommandBusAsync responsiveCommandBusAsync) : IVentureColumnCommandFacade
 {
     [RequirePermission(Permissions.VentureColumnWrite)]
-    public Task<Result<Guid>> Create(CreateVentureColumnDto command) =>
-        responsiveCommandBusAsync.Dispatch<CreateVentureColumnDto, Result<Guid>>(command);
+    public async Task<Result<Guid>> Create(CreateVentureColumnDto command) =>
+        await responsiveCommandBusAsync.Dispatch<CreateVentureColumnDto, Result<Guid>>(command);
 
     [RequirePermission(Permissions.VentureColumnWrite)]
-    public Task<Result<bool>> Edit(EditVentureColumnDto command) =>
-        responsiveCommandBusAsync.Dispatch<EditVentureColumnDto, Result<bool>>(command);
+    public async Task<Result<bool>> Edit(EditVentureColumnDto command) =>
+        await responsiveCommandBusAsync.Dispatch<EditVentureColumnDto, Result<bool>>(command);
 
     [RequirePermission(Permissions.VentureColumnDelete)]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        responsiveCommandBusAsync.Dispatch<DeleteVentureColumnDto, Result<bool>>(new DeleteVentureColumnDto { Guid = guid, Revision = revision });
-
+    public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+        await responsiveCommandBusAsync.Dispatch<DeleteVentureColumnDto, Result<bool>>(new DeleteVentureColumnDto { Guid = guid, Revision = revision });
 }

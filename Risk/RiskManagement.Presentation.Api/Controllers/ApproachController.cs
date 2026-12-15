@@ -5,39 +5,41 @@ using RiskManagement.Infrastructure.Query.Contracts.Approach;
 using RiskManagement.Presentation.Facade.Contracts.Approach;
 using Microsoft.AspNetCore.Mvc;
 using RiskManagement.Presentation.Api.Filters;
-namespace RiskManagement.Presentation.Api.Controllers;
-[Route("api/[controller]")]
-[ApiController]
-public class ApproachController(IApproachCommandFacade commandFacade, IApproachQueryFacade queryFacade) : ControllerBase
+
+namespace RiskManagement.Presentation.Api.Controllers
 {
-    [RequirePermission(Permissions.ApproachWrite)]
-    [HttpPost("Create")]
-    public Task<Result<Guid>> Create(CreateApproachDto command) =>
-        commandFacade.Create(command);
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ApproachController(IApproachCommandFacade commandFacade, IApproachQueryFacade queryFacade) : ControllerBase
+    {
+        [RequirePermission(Permissions.ApproachWrite)]
+        [HttpPost("Create")]
+        public async Task<Result<Guid>> Create([FromBody] CreateApproachDto command) =>
+            await commandFacade.Create(command);
 
-    [RequirePermission(Permissions.ApproachWrite)]
-    [HttpPost("Edit")]
-    public Task<Result<bool>> Edit(EditApproachDto command) =>
-        commandFacade.Edit(command);
+        [RequirePermission(Permissions.ApproachWrite)]
+        [HttpPost("Edit")]
+        public async Task<Result<bool>> Edit([FromBody] EditApproachDto command) =>
+            await commandFacade.Edit(command);
 
-    [RequirePermission(Permissions.ApproachDelete)]
-    [HttpPost("Delete/{guid:guid}")]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        commandFacade.Delete(guid, revision);
+        [RequirePermission(Permissions.ApproachDelete)]
+        [HttpPost("Delete/{guid:guid}")]
+        public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+            await commandFacade.Delete(guid, revision);
 
-    [RequirePermission(Permissions.ApproachRead)]
-    [HttpGet("GetList")]
-    public Task<Result<List<ApproachListDto>>> List() =>
-        queryFacade.List();
+        [RequirePermission(Permissions.ApproachRead)]
+        [HttpGet("GetList")]
+        public async Task<Result<List<ApproachListDto>>> List() =>
+            await queryFacade.List();
 
-    [RequirePermission(Permissions.ApproachRead)]
-    [HttpGet("GetForEdit/{guid:guid}")]
-    public Task<Result<ApproachDetailDto>> GetDetails(Guid guid) =>
-        queryFacade.GetDetails(guid);
+        [RequirePermission(Permissions.ApproachRead)]
+        [HttpGet("GetForEdit/{guid:guid}")]
+        public async Task<Result<ApproachDetailDto>> GetDetails(Guid guid) =>
+            await queryFacade.GetDetails(guid);
 
-    [RequirePermission(Permissions.ApproachRead)]
-    [HttpGet("GetForCombo")]
-    public Task<Result<List<ApproachComboDto>>> GetForCombo() =>
-        queryFacade.GetForCombo();
-
+        [RequirePermission(Permissions.ApproachRead)]
+        [HttpGet("GetForCombo")]
+        public async Task<Result<List<ApproachComboDto>>> GetForCombo() =>
+            await queryFacade.GetForCombo();
+    }
 }

@@ -1,0 +1,73 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-12">
+        <custom-input label="نوع" identity="type" formControlName="type" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('type')) {
+          <small class="text-danger">{{getFieldError('type')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="احتمال" identity="probability" formControlName="probability" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('probability')) {
+          <small class="text-danger">{{getFieldError('probability')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="پیامد" identity="consequence" formControlName="consequence" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('consequence')) {
+          <small class="text-danger">{{getFieldError('consequence')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="اقدامات کاهش ریسک" identity="mitigationActions" formControlName="mitigationActions" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('mitigationActions')) {
+          <small class="text-danger">{{getFieldError('mitigationActions')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskHeaderId">فرم‌های ثبت ریسک</label>
+        <select id="riskHeaderId" class="form-select" formControlName="riskHeaderId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskHeader'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskHeaderId')) {
+          <small class="text-danger">{{getFieldError('riskHeaderId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="توضیحات" identity="comment" formControlName="comment" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('comment')) {
+          <small class="text-danger">{{getFieldError('comment')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="اقدامات قبلی" identity="priorMitigationActions" formControlName="priorMitigationActions" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('priorMitigationActions')) {
+          <small class="text-danger">{{getFieldError('priorMitigationActions')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

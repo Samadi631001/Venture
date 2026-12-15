@@ -1,23 +1,52 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ModalComponent } from '../../../shared/modal/modal';
+import { CustomInputComponent } from '../../../shared/custom-controls/custom-input';
 import { Compatibility } from '../../../core/models/Compatibility';
 import { CompatibilityService } from '../../../services/compatibility.service';
-import { RiskPage, pageImports } from '../risk-page';
+import { RiskPage } from '../risk-page';
+import { RiskListComponent } from '../risk-list';
 
 @Component({
   selector: 'app-compatibility',
   standalone: true,
-  imports: [...pageImports],
-  templateUrl: '../risk-page.html',
-  styleUrl: '../risk-page.css',
+  imports: [RiskListComponent, ModalComponent, ReactiveFormsModule, CustomInputComponent],
+  templateUrl: './compatibility.html',
+  styleUrls: ['./compatibility.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CompatibilityComponent extends RiskPage<CompatibilityService, Compatibility> {
+  private readonly fb = inject(FormBuilder);
+
   constructor() {
     super(inject(CompatibilityService), 'Compatibility', [
-      {"key": "compatibilityDescription", "label": "شرح سازگاری", "kind": "text", "required": true, "limit": 100},
-      {"key": "compatibilityNumber", "label": "عدد سازگاری", "kind": "number", "min": -2147483648, "max": 2147483647},
-      {"key": "ventureColumnId", "label": "ستون‌های ارزیابی", "kind": "choice", "source": "VentureColumn", "min": -2147483648, "max": 2147483647},
-      {"key": "ventureType", "label": "نوع ریسک سازمانی", "kind": "number", "min": -32768, "max": 32767}
+      { key: 'compatibilityDescription', label: 'شرح سازگاری', kind: 'text' },
+      { key: 'compatibilityNumber', label: 'عدد سازگاری', kind: 'number' },
+      { key: 'ventureColumnId', label: 'ستون‌های ارزیابی', kind: 'choice', source: 'VentureColumn' },
+      { key: 'ventureType', label: 'نوع ریسک سازمانی', kind: 'number' },
     ]);
+    this.setupComponent();
+    this.initializeForm();
+  }
+
+  private setupComponent(): void {
+    const config = this.modalConfig();
+    config.size = 'medium';
+    config.modalTitle = this.info.title;
+    config.submitButtonLabel = 'ذخیره';
+    config.dualSave = true;
+    this.modalConfig.set(config);
+  }
+
+  private initializeForm(): void {
+    const formGroup = this.fb.group({
+      guid: [''],
+      revision: [0],
+      compatibilityDescription: [null, [Validators.required, Validators.maxLength(100)]],
+      compatibilityNumber: [null, [Validators.min(-2147483648), Validators.max(2147483647), Validators.pattern(/^-?\d+$/)]],
+      ventureColumnId: [null, [Validators.min(-2147483648), Validators.max(2147483647), Validators.pattern(/^-?\d+$/)]],
+      ventureType: [null, [Validators.min(-32768), Validators.max(32767), Validators.pattern(/^-?\d+$/)]],
+    });
+    this.form.set(formGroup);
   }
 }

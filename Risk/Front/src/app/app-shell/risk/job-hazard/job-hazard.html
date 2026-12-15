@@ -1,0 +1,95 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="creationDate">تاریخ ایجاد</label>
+        <input id="creationDate" formControlName="creationDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('creationDate')) {
+          <small class="text-danger">{{getFieldError('creationDate')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="عنوان" identity="title" formControlName="title" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('title')) {
+          <small class="text-danger">{{getFieldError('title')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="hazardTypeId">انواع خطر</label>
+        <select id="hazardTypeId" class="form-select" formControlName="hazardTypeId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['HazardType'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('hazardTypeId')) {
+          <small class="text-danger">{{getFieldError('hazardTypeId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="formNumber">شماره فرم</label>
+        <input id="formNumber" formControlName="formNumber" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('formNumber')) {
+          <small class="text-danger">{{getFieldError('formNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="formDate">تاریخ فرم</label>
+        <input id="formDate" formControlName="formDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('formDate')) {
+          <small class="text-danger">{{getFieldError('formDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processPeriodId">دوره‌های فرایند</label>
+        <select id="processPeriodId" class="form-select" formControlName="processPeriodId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ProcessPeriod'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('processPeriodId')) {
+          <small class="text-danger">{{getFieldError('processPeriodId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="normalType">نوع شرایط</label>
+        <input id="normalType" formControlName="normalType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('normalType')) {
+          <small class="text-danger">{{getFieldError('normalType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="jobHazardPeriodId">دوره ایمنی شغلی</label>
+        <select id="jobHazardPeriodId" class="form-select" formControlName="jobHazardPeriodId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['JobHazardPeriod'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('jobHazardPeriodId')) {
+          <small class="text-danger">{{getFieldError('jobHazardPeriodId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unitGuid">واحد سازمانی</label>
+        <select id="unitGuid" class="form-select" formControlName="unitGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['unit'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('unitGuid')) {
+          <small class="text-danger">{{getFieldError('unitGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

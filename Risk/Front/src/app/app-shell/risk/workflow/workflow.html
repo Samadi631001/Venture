@@ -1,0 +1,76 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="formDefinitionId">تعریف فرم‌ها</label>
+        <select id="formDefinitionId" class="form-select" formControlName="formDefinitionId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['FormDefinition'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('formDefinitionId')) {
+          <small class="text-danger">{{getFieldError('formDefinitionId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="masterId">شناسه سند</label>
+        <input id="masterId" formControlName="masterId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('masterId')) {
+          <small class="text-danger">{{getFieldError('masterId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="detailId">شناسه جزئیات</label>
+        <input id="detailId" formControlName="detailId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('detailId')) {
+          <small class="text-danger">{{getFieldError('detailId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processStepId">مراحل فرایند</label>
+        <select id="processStepId" class="form-select" formControlName="processStepId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ProcessStep'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('processStepId')) {
+          <small class="text-danger">{{getFieldError('processStepId')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="توضیحات" identity="comment" formControlName="comment" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('comment')) {
+          <small class="text-danger">{{getFieldError('comment')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="sendType">نوع ارجاع</label>
+        <input id="sendType" formControlName="sendType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('sendType')) {
+          <small class="text-danger">{{getFieldError('sendType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="receiverPositionGuid">سمت گیرنده <span class="text-danger">*</span></label>
+        <select id="receiverPositionGuid" class="form-select" formControlName="receiverPositionGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['position'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('receiverPositionGuid')) {
+          <small class="text-danger">{{getFieldError('receiverPositionGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

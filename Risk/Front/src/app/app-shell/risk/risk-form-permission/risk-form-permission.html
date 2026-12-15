@@ -1,0 +1,24 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-12">
+        <label class="form-label" for="riskAssessmentFormId">تعریف فرم ارزیابی <span class="text-danger">*</span></label>
+        <select id="riskAssessmentFormId" class="form-select" formControlName="riskAssessmentFormId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskAssessmentForm'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskAssessmentFormId')) {
+          <small class="text-danger">{{getFieldError('riskAssessmentFormId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

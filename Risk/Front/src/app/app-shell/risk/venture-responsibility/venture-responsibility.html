@@ -1,0 +1,8 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <p>ثبت مسئولیت برای سمت «{{session.active()?.position}}»</p>
+    </form>
+  }
+</app-modal>

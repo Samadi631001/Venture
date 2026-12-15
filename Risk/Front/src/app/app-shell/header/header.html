@@ -12,6 +12,8 @@
     </div>
   </div>
   <div class="top-bar-right">
+    <button type="button" class="icon-btn" title="خروج" aria-label="خروج" (click)="auth.logout()"><i class="fa fa-right-from-bracket"></i></button>
+    <button type="button" class="icon-btn" title="تغییر پوسته" aria-label="تغییر پوسته" (click)="theme.toggle()"><i class="fa" [class.fa-sun]="theme.mode()==='dark'" [class.fa-moon]="theme.mode()==='light'"></i></button>
     @if(session.hasAnyPermission('Workflow.Read')){
       <a class="icon-btn" routerLink="/workflow" [queryParams]="{unread:1}" title="ارجاعات خوانده‌نشده" aria-label="ارجاعات خوانده‌نشده">
         <i class="fa fa-bell"></i>@if(inbox.unread().length){<span class="counter">{{inbox.unread().length}}</span>}

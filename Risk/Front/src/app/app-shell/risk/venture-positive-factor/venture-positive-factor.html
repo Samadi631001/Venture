@@ -1,0 +1,57 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="ventureId">ریسک‌های سازمانی <span class="text-danger">*</span></label>
+        <select id="ventureId" class="form-select" formControlName="ventureId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['Venture'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('ventureId')) {
+          <small class="text-danger">{{getFieldError('ventureId')}}</small>
+        }
+      </div>
+      <div class="col-12">
+        <custom-input label="شرح" identity="description" formControlName="description" [required]="false"
+          styleType="simple" size="col-12" type="textarea" />
+        @if (isFieldInvalid('description')) {
+          <small class="text-danger">{{getFieldError('description')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="venturePtype">نوع عامل مثبت</label>
+        <input id="venturePtype" formControlName="venturePtype" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('venturePtype')) {
+          <small class="text-danger">{{getFieldError('venturePtype')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="creationDate">تاریخ ایجاد</label>
+        <input id="creationDate" formControlName="creationDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('creationDate')) {
+          <small class="text-danger">{{getFieldError('creationDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="positiveRiskTypeInsideId">نوع ریسک مثبت</label>
+        <select id="positiveRiskTypeInsideId" class="form-select" formControlName="positiveRiskTypeInsideId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['InternalRiskType'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('positiveRiskTypeInsideId')) {
+          <small class="text-danger">{{getFieldError('positiveRiskTypeInsideId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

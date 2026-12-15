@@ -1,0 +1,28 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <custom-input label="نام لاتین" identity="latinName" formControlName="latinName" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('latinName')) {
+          <small class="text-danger">{{getFieldError('latinName')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="عنوان" identity="title" formControlName="title" [required]="true"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('title')) {
+          <small class="text-danger">{{getFieldError('title')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="qspmScore">امتیاز QSPM</label>
+        <input id="qspmScore" formControlName="qspmScore" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('qspmScore')) {
+          <small class="text-danger">{{getFieldError('qspmScore')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

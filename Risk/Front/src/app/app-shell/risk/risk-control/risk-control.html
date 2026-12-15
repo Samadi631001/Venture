@@ -1,0 +1,57 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="processType">نوع فرایند</label>
+        <input id="processType" formControlName="processType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('processType')) {
+          <small class="text-danger">{{getFieldError('processType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="توضیحات" identity="comment" formControlName="comment" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('comment')) {
+          <small class="text-danger">{{getFieldError('comment')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="masterId">شناسه سند</label>
+        <input id="masterId" formControlName="masterId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('masterId')) {
+          <small class="text-danger">{{getFieldError('masterId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskAnalysisId">تحلیل ریسک</label>
+        <select id="riskAnalysisId" class="form-select" formControlName="riskAnalysisId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskAnalysis'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskAnalysisId')) {
+          <small class="text-danger">{{getFieldError('riskAnalysisId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="riskRecordId">پرونده‌های ریسک</label>
+        <select id="riskRecordId" class="form-select" formControlName="riskRecordId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['RiskRecord'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('riskRecordId')) {
+          <small class="text-danger">{{getFieldError('riskRecordId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

@@ -1,0 +1,57 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <label class="form-label" for="startDate">تاریخ شروع</label>
+        <input id="startDate" formControlName="startDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('startDate')) {
+          <small class="text-danger">{{getFieldError('startDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="endDate">تاریخ پایان</label>
+        <input id="endDate" formControlName="endDate" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('endDate')) {
+          <small class="text-danger">{{getFieldError('endDate')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="closePeriod">بسته بودن دوره</label>
+        <select id="closePeriod" class="form-select" formControlName="closePeriod">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('closePeriod')) {
+          <small class="text-danger">{{getFieldError('closePeriod')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شرح دوره" identity="periodDescription" formControlName="periodDescription" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('periodDescription')) {
+          <small class="text-danger">{{getFieldError('periodDescription')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="isVisible">نمایش</label>
+        <select id="isVisible" class="form-select" formControlName="isVisible">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('isVisible')) {
+          <small class="text-danger">{{getFieldError('isVisible')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="jobHazardPeriodId">دوره ایمنی شغلی</label>
+        <input id="jobHazardPeriodId" formControlName="jobHazardPeriodId" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('jobHazardPeriodId')) {
+          <small class="text-danger">{{getFieldError('jobHazardPeriodId')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

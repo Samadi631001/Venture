@@ -1,0 +1,81 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      <div class="col-md-6">
+        <label class="form-label" for="parent">والد</label>
+        <input id="parent" formControlName="parent" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('parent')) {
+          <small class="text-danger">{{getFieldError('parent')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="levelNo">شماره سطح</label>
+        <input id="levelNo" formControlName="levelNo" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('levelNo')) {
+          <small class="text-danger">{{getFieldError('levelNo')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="code">کد</label>
+        <input id="code" formControlName="code" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('code')) {
+          <small class="text-danger">{{getFieldError('code')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="isLastLevel">آخرین سطح</label>
+        <select id="isLastLevel" class="form-select" formControlName="isLastLevel">
+          <option [ngValue]="null">انتخاب کنید</option>
+          <option [ngValue]="true">بله</option>
+          <option [ngValue]="false">خیر</option>
+        </select>
+        @if (isFieldInvalid('isLastLevel')) {
+          <small class="text-danger">{{getFieldError('isLastLevel')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="عنوان" identity="title" formControlName="title" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('title')) {
+          <small class="text-danger">{{getFieldError('title')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="score">امتیاز</label>
+        <input id="score" formControlName="score" dir="ltr" class="form-control" type="number" step="any">
+        @if (isFieldInvalid('score')) {
+          <small class="text-danger">{{getFieldError('score')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="کد کامل" identity="totalCode" formControlName="totalCode" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('totalCode')) {
+          <small class="text-danger">{{getFieldError('totalCode')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="عنوان آلاینده" identity="pollutantTitle" formControlName="pollutantTitle" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('pollutantTitle')) {
+          <small class="text-danger">{{getFieldError('pollutantTitle')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="واحد سنجش" identity="measuringUnit" formControlName="measuringUnit" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('measuringUnit')) {
+          <small class="text-danger">{{getFieldError('measuringUnit')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="حد مجاز" identity="acceptableLimit" formControlName="acceptableLimit" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('acceptableLimit')) {
+          <small class="text-danger">{{getFieldError('acceptableLimit')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

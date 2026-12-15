@@ -1,0 +1,73 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="importLayoutId">ساختارهای ورود اطلاعات</label>
+        <select id="importLayoutId" class="form-select" formControlName="importLayoutId">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['ImportLayout'] ?? []; track option.guid) {
+            <option [ngValue]="option.id">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('importLayoutId')) {
+          <small class="text-danger">{{getFieldError('importLayoutId')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="rowNumber">ردیف</label>
+        <input id="rowNumber" formControlName="rowNumber" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('rowNumber')) {
+          <small class="text-danger">{{getFieldError('rowNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="نام لاتین" identity="lName" formControlName="lName" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('lName')) {
+          <small class="text-danger">{{getFieldError('lName')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="نام فارسی" identity="fName" formControlName="fName" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('fName')) {
+          <small class="text-danger">{{getFieldError('fName')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="fieldType">نوع فیلد</label>
+        <input id="fieldType" formControlName="fieldType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('fieldType')) {
+          <small class="text-danger">{{getFieldError('fieldType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="columnNumber">شماره ستون</label>
+        <input id="columnNumber" formControlName="columnNumber" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('columnNumber')) {
+          <small class="text-danger">{{getFieldError('columnNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="characterCount">تعداد نویسه</label>
+        <input id="characterCount" formControlName="characterCount" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('characterCount')) {
+          <small class="text-danger">{{getFieldError('characterCount')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="startIndex">موقعیت شروع</label>
+        <input id="startIndex" formControlName="startIndex" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('startIndex')) {
+          <small class="text-danger">{{getFieldError('startIndex')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

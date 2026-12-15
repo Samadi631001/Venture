@@ -1,0 +1,52 @@
+<app-risk-list [page]="this" />
+<app-modal #opsModal [config]="modalConfig()" (submited)="submit($event)" (onModalHide)="modalClosed()">
+  @if (form(); as group) {
+    <form id="submitForm" class="row g-3" [formGroup]="group" novalidate>
+      @if (failed().length) {
+        <p role="alert" class="text-danger">دریافت بعضی فهرست‌ها ناموفق بود.
+          <button class="btn btn-link" type="button" (click)="loadOptions()">تلاش مجدد</button>
+        </p>
+      }
+      <div class="col-md-6">
+        <label class="form-label" for="date">تاریخ</label>
+        <input id="date" formControlName="date" dir="ltr" class="form-control" placeholder="1405/01/01">
+        @if (isFieldInvalid('date')) {
+          <small class="text-danger">{{getFieldError('date')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="year">سال</label>
+        <input id="year" formControlName="year" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('year')) {
+          <small class="text-danger">{{getFieldError('year')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="processType">نوع فرایند <span class="text-danger">*</span></label>
+        <input id="processType" formControlName="processType" dir="ltr" class="form-control" type="number" step="1">
+        @if (isFieldInvalid('processType')) {
+          <small class="text-danger">{{getFieldError('processType')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <custom-input label="شماره فرم" identity="formNumber" formControlName="formNumber" [required]="false"
+          styleType="simple" size="col-12" type="text" />
+        @if (isFieldInvalid('formNumber')) {
+          <small class="text-danger">{{getFieldError('formNumber')}}</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="unitGuid">واحد سازمانی</label>
+        <select id="unitGuid" class="form-select" formControlName="unitGuid">
+          <option [ngValue]="null">انتخاب کنید</option>
+          @for (option of options()['unit'] ?? []; track option.guid) {
+            <option [ngValue]="option.guid">{{optionTitle(option)}}</option>
+          }
+        </select>
+        @if (isFieldInvalid('unitGuid')) {
+          <small class="text-danger">{{getFieldError('unitGuid')}}</small>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

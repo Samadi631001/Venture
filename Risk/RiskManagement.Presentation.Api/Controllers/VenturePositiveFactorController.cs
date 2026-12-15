@@ -5,39 +5,41 @@ using RiskManagement.Infrastructure.Query.Contracts.VenturePositiveFactor;
 using RiskManagement.Presentation.Facade.Contracts.VenturePositiveFactor;
 using Microsoft.AspNetCore.Mvc;
 using RiskManagement.Presentation.Api.Filters;
-namespace RiskManagement.Presentation.Api.Controllers;
-[Route("api/[controller]")]
-[ApiController]
-public class VenturePositiveFactorController(IVenturePositiveFactorCommandFacade commandFacade, IVenturePositiveFactorQueryFacade queryFacade) : ControllerBase
+
+namespace RiskManagement.Presentation.Api.Controllers
 {
-    [RequirePermission(Permissions.VenturePositiveFactorWrite)]
-    [HttpPost("Create")]
-    public Task<Result<Guid>> Create(CreateVenturePositiveFactorDto command) =>
-        commandFacade.Create(command);
+    [Route("api/[controller]")]
+    [ApiController]
+    public class VenturePositiveFactorController(IVenturePositiveFactorCommandFacade commandFacade, IVenturePositiveFactorQueryFacade queryFacade) : ControllerBase
+    {
+        [RequirePermission(Permissions.VenturePositiveFactorWrite)]
+        [HttpPost("Create")]
+        public async Task<Result<Guid>> Create([FromBody] CreateVenturePositiveFactorDto command) =>
+            await commandFacade.Create(command);
 
-    [RequirePermission(Permissions.VenturePositiveFactorWrite)]
-    [HttpPost("Edit")]
-    public Task<Result<bool>> Edit(EditVenturePositiveFactorDto command) =>
-        commandFacade.Edit(command);
+        [RequirePermission(Permissions.VenturePositiveFactorWrite)]
+        [HttpPost("Edit")]
+        public async Task<Result<bool>> Edit([FromBody] EditVenturePositiveFactorDto command) =>
+            await commandFacade.Edit(command);
 
-    [RequirePermission(Permissions.VenturePositiveFactorDelete)]
-    [HttpPost("Delete/{guid:guid}")]
-    public Task<Result<bool>> Delete(Guid guid, long revision) =>
-        commandFacade.Delete(guid, revision);
+        [RequirePermission(Permissions.VenturePositiveFactorDelete)]
+        [HttpPost("Delete/{guid:guid}")]
+        public async Task<Result<bool>> Delete(Guid guid, long revision) =>
+            await commandFacade.Delete(guid, revision);
 
-    [RequirePermission(Permissions.VenturePositiveFactorRead)]
-    [HttpGet("GetList")]
-    public Task<Result<List<VenturePositiveFactorListDto>>> List() =>
-        queryFacade.List();
+        [RequirePermission(Permissions.VenturePositiveFactorRead)]
+        [HttpGet("GetList")]
+        public async Task<Result<List<VenturePositiveFactorListDto>>> List() =>
+            await queryFacade.List();
 
-    [RequirePermission(Permissions.VenturePositiveFactorRead)]
-    [HttpGet("GetForEdit/{guid:guid}")]
-    public Task<Result<VenturePositiveFactorDetailDto>> GetDetails(Guid guid) =>
-        queryFacade.GetDetails(guid);
+        [RequirePermission(Permissions.VenturePositiveFactorRead)]
+        [HttpGet("GetForEdit/{guid:guid}")]
+        public async Task<Result<VenturePositiveFactorDetailDto>> GetDetails(Guid guid) =>
+            await queryFacade.GetDetails(guid);
 
-    [RequirePermission(Permissions.VenturePositiveFactorRead)]
-    [HttpGet("GetForCombo")]
-    public Task<Result<List<VenturePositiveFactorComboDto>>> GetForCombo() =>
-        queryFacade.GetForCombo();
-
+        [RequirePermission(Permissions.VenturePositiveFactorRead)]
+        [HttpGet("GetForCombo")]
+        public async Task<Result<List<VenturePositiveFactorComboDto>>> GetForCombo() =>
+            await queryFacade.GetForCombo();
+    }
 }

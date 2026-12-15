@@ -4,19 +4,20 @@ using RiskManagement.Infrastructure.Query.Contracts.ImpactScope;
 using RiskManagement.Presentation.Facade.Contracts.Security;
 using RiskManagement.Presentation.Facade.Contracts.ImpactScope;
 using Epc.Application.Query;
+
 namespace RiskManagement.Presentation.Facade.Query;
+
 public class ImpactScopeQueryFacade(IQueryBusAsync queryBusAsync) : IImpactScopeQueryFacade
 {
     [RequirePermission(Permissions.ImpactScopeRead)]
-    public Task<Result<List<ImpactScopeListDto>>> List() =>
-        queryBusAsync.Dispatch<Result<List<ImpactScopeListDto>>>();
+    public async Task<Result<List<ImpactScopeListDto>>> List() =>
+        await queryBusAsync.Dispatch<Result<List<ImpactScopeListDto>>>();
 
     [RequirePermission(Permissions.ImpactScopeRead)]
-    public Task<Result<ImpactScopeDetailDto>> GetDetails(Guid guid) =>
-        queryBusAsync.Dispatch<Result<ImpactScopeDetailDto>, Guid>(guid);
+    public async Task<Result<ImpactScopeDetailDto>> GetDetails(Guid guid) =>
+        await queryBusAsync.Dispatch<Result<ImpactScopeDetailDto>, Guid>(guid);
 
     [RequirePermission(Permissions.ImpactScopeRead)]
-    public Task<Result<List<ImpactScopeComboDto>>> GetForCombo() =>
-        queryBusAsync.Dispatch<Result<List<ImpactScopeComboDto>>>();
-
+    public async Task<Result<List<ImpactScopeComboDto>>> GetForCombo() =>
+        await queryBusAsync.Dispatch<Result<List<ImpactScopeComboDto>>>();
 }
