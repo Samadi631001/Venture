@@ -5,6 +5,7 @@
 -- هنگام انتقال، بانک دلفی ثابت و API متوقف باشد. مقصد باید Migrationهای کامل و جدول‌های ریسک خالی داشته باشد.
 DECLARE @LegacyDb sysname=N'Risk', @TargetDb sysname=N'RiskWeb';
 DECLARE @SystemId int=23, @Apply bit=0;
+DECLARE @AllowPartial bit=0; -- پس از بررسی و ذخیره گزارش، برای پذیرش انتقال ناقص به ۱ تغییر دهید
 DECLARE @ImportUserId int=NULL;        -- Users.Id برای ثبت سوابق فاقد ثبت‌کننده
 DECLARE @DefaultPositionId int=NULL;   -- Positions.Id برای جداول فاقد مالک، از جمله داده‌های پایه
 DECLARE @CopyLookups bit=1;           -- تکثیر فقط داده‌های پایهٔ لازم برای کلید خارجی یک سمت دیگر
@@ -49,6 +50,8 @@ DECLARE @PersonFix TABLE(OldPersonId int PRIMARY KEY,UserId int NOT NULL,Positio
 DECLARE @UnitFix TABLE(OldOfficeId int PRIMARY KEY,UnitId bigint NOT NULL);
 DECLARE @GroupFix TABLE(OldGroupId int PRIMARY KEY,PositionId int NOT NULL);
 DECLARE @OwnerFix TABLE(Src sysname,OldId int,PositionId int NOT NULL,PRIMARY KEY(Src,OldId));
+DECLARE @ReferenceFix TABLE(Src sysname,OldId int,FieldName sysname,OldKey int NOT NULL,CorrectKey int NOT NULL,PRIMARY KEY(Src,OldId,FieldName));
+-- INSERT @ReferenceFix VALUES (N'RiskDtl',42,N'RiskHeaderId',999,17); -- اصلاح کلید قدیمی ۹۹۹ به ۱۷ برای ردیف ۴۲ در حافظه
 DECLARE @FormFix TABLE(ControlId int PRIMARY KEY,FormId int NOT NULL CHECK(FormId IN (3,4,5)));
 -- INSERT @PersonFix VALUES (101,501,301);     -- Tbl_Personel.PK_ID, Users.Id, Positions.Id
 -- INSERT @UnitFix VALUES (12,87);             -- Tbl_Office.PK_OfficeID, Units.Id
@@ -58,7 +61,7 @@ DECLARE @FormFix TABLE(ControlId int PRIMARY KEY,FormId int NOT NULL CHECK(FormI
 
 SET ANSI_NULL_DFLT_OFF OFF;
 SET ANSI_NULL_DFLT_ON ON;
-DROP TABLE IF EXISTS #R23Pos,#R23Membership,#R23Office,#R23Personnel,#R23People,#R23Units,#R23Item,#R23Edge,#R23Issue,#R23Stats,#R23Keys;
+DROP TABLE IF EXISTS #R23Pos,#R23Membership,#R23Office,#R23Personnel,#R23People,#R23Units,#R23Item,#R23Edge,#R23Issue,#R23Stats,#R23Keys,#R23Gap;
 DROP TABLE IF EXISTS #R23L00,#R23L01,#R23L02,#R23L03,#R23L04,#R23L05,#R23L06,#R23L07,#R23L08,#R23L09,#R23L10,#R23L11,#R23L12,#R23L13,#R23L14,#R23L15,#R23L16,#R23L17,#R23L18,#R23L19,#R23L20,#R23L21,#R23L22,#R23L23,#R23L24,#R23L25,#R23L26,#R23L27,#R23L28,#R23L29,#R23L30,#R23L31,#R23L32,#R23L33,#R23L34,#R23L35,#R23L36,#R23L37,#R23L38,#R23L39,#R23L40,#R23L41,#R23L42,#R23L43,#R23L44,#R23L45,#R23L46,#R23L47,#R23L48,#R23L49,#R23L50,#R23L51,#R23L52,#R23L53,#R23L54,#R23L55,#R23L56,#R23L57,#R23L58,#R23L59,#R23L60,#R23L61,#R23L62,#R23L63,#R23L64,#R23L65,#R23L66,#R23L67,#R23L68,#R23L69,#R23L70;
 DROP TABLE IF EXISTS #R23T00,#R23T01,#R23T02,#R23T03,#R23T04,#R23T05,#R23T06,#R23T07,#R23T08,#R23T09,#R23T10,#R23T11,#R23T12,#R23T13,#R23T14,#R23T15,#R23T16,#R23T17,#R23T18,#R23T19,#R23T20,#R23T21,#R23T22,#R23T23,#R23T24,#R23T25,#R23T26,#R23T27,#R23T28,#R23T29,#R23T30,#R23T31,#R23T32,#R23T33,#R23T34,#R23T35,#R23T36,#R23T37,#R23T38,#R23T39,#R23T40,#R23T41,#R23T42,#R23T43,#R23T44,#R23T45,#R23T46,#R23T47,#R23T48,#R23T49,#R23T50,#R23T51,#R23T52,#R23T53,#R23T54,#R23T55,#R23T56,#R23T57,#R23T58,#R23T59,#R23T60,#R23T61,#R23T62,#R23T63,#R23T64,#R23T65,#R23T66,#R23T67,#R23T68,#R23T69,#R23T70;
 BEGIN TRY
@@ -161,6 +164,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'ProcessDorehHdr',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L01 s;
+    UPDATE s SET [FormDefinitionId]=x.CorrectKey FROM #R23L01 s JOIN @ReferenceFix x
+        ON x.Src=N'ProcessDorehHdr' AND x.OldId=s.Id AND x.FieldName=N'FormDefinitionId' AND x.OldKey=s.[FormDefinitionId];
     INSERT #R23Edge SELECT N'ProcessDorehHdr',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L01 s CROSS APPLY (VALUES
             (N'FormDefinitionId',N'TblForms',s.[FormDefinitionId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -220,6 +225,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'EnvFeatureAndEffectsDtl',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L03 s;
+    UPDATE s SET [EnvironmentalAssessmentId]=x.CorrectKey FROM #R23L03 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvFeatureAndEffectsDtl' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalAssessmentId' AND x.OldKey=s.[EnvironmentalAssessmentId];
+    UPDATE s SET [EnvironmentalActivityId]=x.CorrectKey FROM #R23L03 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvFeatureAndEffectsDtl' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalActivityId' AND x.OldKey=s.[EnvironmentalActivityId];
     INSERT #R23Edge SELECT N'EnvFeatureAndEffectsDtl',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L03 s CROSS APPLY (VALUES
             (N'EnvironmentalAssessmentId',N'EnvFeatureAndEffectsHdr',s.[EnvironmentalAssessmentId]),
@@ -278,6 +287,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'QFeatureEffects',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L06 s;
+    UPDATE s SET [EnvironmentalParameterId]=x.CorrectKey FROM #R23L06 s JOIN @ReferenceFix x
+        ON x.Src=N'QFeatureEffects' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalParameterId' AND x.OldKey=s.[EnvironmentalParameterId];
+    UPDATE s SET [EnvironmentalAssessmentDetailId]=x.CorrectKey FROM #R23L06 s JOIN @ReferenceFix x
+        ON x.Src=N'QFeatureEffects' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalAssessmentDetailId' AND x.OldKey=s.[EnvironmentalAssessmentDetailId];
     INSERT #R23Edge SELECT N'QFeatureEffects',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L06 s CROSS APPLY (VALUES
             (N'EnvironmentalParameterId',N'ParameterFeatureEffects',s.[EnvironmentalParameterId]),
@@ -324,6 +337,32 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureAnalize',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L08 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId];
+    UPDATE s SET [VentureProbabilityId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'VentureProbabilityId' AND x.OldKey=s.[VentureProbabilityId];
+    UPDATE s SET [IntensityId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'IntensityId' AND x.OldKey=s.[IntensityId];
+    UPDATE s SET [CompatibilityId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'CompatibilityId' AND x.OldKey=s.[CompatibilityId];
+    UPDATE s SET [ComplexityId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'ComplexityId' AND x.OldKey=s.[ComplexityId];
+    UPDATE s SET [UrgencyId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'UrgencyId' AND x.OldKey=s.[UrgencyId];
+    UPDATE s SET [DurationId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'DurationId' AND x.OldKey=s.[DurationId];
+    UPDATE s SET [ImpactId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'ImpactId' AND x.OldKey=s.[ImpactId];
+    UPDATE s SET [VenturePeriodId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'VenturePeriodId' AND x.OldKey=s.[VenturePeriodId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [ImpactScopeId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'ImpactScopeId' AND x.OldKey=s.[ImpactScopeId];
+    UPDATE s SET [DominoEffectId]=x.CorrectKey FROM #R23L08 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAnalize' AND x.OldId=s.Id AND x.FieldName=N'DominoEffectId' AND x.OldKey=s.[DominoEffectId];
     INSERT #R23Edge SELECT N'VentureAnalize',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L08 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',s.[VentureId]),
@@ -357,6 +396,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'Tbl_Probability',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L09 s;
+    UPDATE s SET [VentureColumnId]=x.CorrectKey FROM #R23L09 s JOIN @ReferenceFix x
+        ON x.Src=N'Tbl_Probability' AND x.OldId=s.Id AND x.FieldName=N'VentureColumnId' AND x.OldKey=s.[VentureColumnId];
     INSERT #R23Edge SELECT N'Tbl_Probability',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L09 s CROSS APPLY (VALUES
             (N'VentureColumnId',N'VentureColumnName',s.[VentureColumnId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -404,6 +445,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'Intensity',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L12 s;
+    UPDATE s SET [VentureColumnId]=x.CorrectKey FROM #R23L12 s JOIN @ReferenceFix x
+        ON x.Src=N'Intensity' AND x.OldId=s.Id AND x.FieldName=N'VentureColumnId' AND x.OldKey=s.[VentureColumnId];
     INSERT #R23Edge SELECT N'Intensity',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L12 s CROSS APPLY (VALUES
             (N'VentureColumnId',N'VentureColumnName',s.[VentureColumnId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -422,6 +465,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'Compatibility',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L13 s;
+    UPDATE s SET [VentureColumnId]=x.CorrectKey FROM #R23L13 s JOIN @ReferenceFix x
+        ON x.Src=N'Compatibility' AND x.OldId=s.Id AND x.FieldName=N'VentureColumnId' AND x.OldKey=s.[VentureColumnId];
     INSERT #R23Edge SELECT N'Compatibility',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L13 s CROSS APPLY (VALUES
             (N'VentureColumnId',N'VentureColumnName',s.[VentureColumnId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -482,6 +527,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureColumnName',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L17 s;
+    UPDATE s SET [FormDefinitionId]=x.CorrectKey FROM #R23L17 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureColumnName' AND x.OldId=s.Id AND x.FieldName=N'FormDefinitionId' AND x.OldKey=s.[FormDefinitionId];
     INSERT #R23Edge SELECT N'VentureColumnName',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L17 s CROSS APPLY (VALUES
             (N'FormDefinitionId',N'TblForms',s.[FormDefinitionId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -528,6 +575,18 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'Venture',s.Id,s.[CreatedBy],s.[UnitGuid],s.[PositionGuid],NULL,NULL,NULL,0 FROM #R23L19 s;
+    UPDATE s SET [InternalRiskTypeId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'InternalRiskTypeId' AND x.OldKey=s.[InternalRiskTypeId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [ImpactId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'ImpactId' AND x.OldKey=s.[ImpactId];
+    UPDATE s SET [PeriodId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'PeriodId' AND x.OldKey=s.[PeriodId];
+    UPDATE s SET [VentureResponseId]=x.CorrectKey FROM #R23L19 s JOIN @ReferenceFix x
+        ON x.Src=N'Venture' AND x.OldId=s.Id AND x.FieldName=N'VentureResponseId' AND x.OldKey=s.[VentureResponseId];
     INSERT #R23Edge SELECT N'Venture',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L19 s CROSS APPLY (VALUES
             (N'InternalRiskTypeId',N'RiskTypeInside',s.[InternalRiskTypeId]),
@@ -578,6 +637,16 @@ BEGIN TRY
         FROM #R23L21 WHERE FormDefinitionId IS NULL OR FormDefinitionId NOT IN(3,4,5) OR VentureId IS NULL;
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureControli',s.Id,s.[CreatedBy],s.[LeadUnitGuid],NULL,NULL,NULL,NULL,0 FROM #R23L21 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L21 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureControli' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId] AND s.FormDefinitionId=3;
+    UPDATE s SET [VentureControlStatusId]=x.CorrectKey FROM #R23L21 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureControli' AND x.OldId=s.Id AND x.FieldName=N'VentureControlStatusId' AND x.OldKey=s.[VentureControlStatusId];
+    UPDATE s SET [VentureControlTypeId]=x.CorrectKey FROM #R23L21 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureControli' AND x.OldId=s.Id AND x.FieldName=N'VentureControlTypeId' AND x.OldKey=s.[VentureControlTypeId];
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L21 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureControli' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalAssessmentDetailId' AND x.OldKey=s.[VentureId] AND s.FormDefinitionId=4;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L21 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureControli' AND x.OldId=s.Id AND x.FieldName=N'JobHazardId' AND x.OldKey=s.[VentureId] AND s.FormDefinitionId=5;
     INSERT #R23Edge SELECT N'VentureControli',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L21 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',CASE WHEN s.FormDefinitionId=3 THEN s.VentureId END),
@@ -644,6 +713,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RelationOfficeVenture',s.Id,NULL,s.[UnitGuid],NULL,NULL,NULL,NULL,0 FROM #R23L25 s;
+    UPDATE s SET [VentureResponsibilityId]=x.CorrectKey FROM #R23L25 s JOIN @ReferenceFix x
+        ON x.Src=N'RelationOfficeVenture' AND x.OldId=s.Id AND x.FieldName=N'VentureResponsibilityId' AND x.OldKey=s.[VentureResponsibilityId];
     INSERT #R23Edge SELECT N'RelationOfficeVenture',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L25 s CROSS APPLY (VALUES
             (N'VentureResponsibilityId',N'RelationPersVenture',s.[VentureResponsibilityId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -695,6 +766,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureMerge',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L28 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L28 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureMerge' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId];
+    UPDATE s SET [RelatedId]=x.CorrectKey FROM #R23L28 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureMerge' AND x.OldId=s.Id AND x.FieldName=N'RelatedId' AND x.OldKey=s.[RelatedId];
+    UPDATE s SET [LastProcessStepId]=x.CorrectKey FROM #R23L28 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureMerge' AND x.OldId=s.Id AND x.FieldName=N'LastProcessStepId' AND x.OldKey=s.[LastProcessStepId];
     INSERT #R23Edge SELECT N'VentureMerge',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L28 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',s.[VentureId]),
@@ -744,6 +821,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureStrategyImpact',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L31 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L31 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureStrategyImpact' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId];
+    UPDATE s SET [RiskStrategyId]=x.CorrectKey FROM #R23L31 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureStrategyImpact' AND x.OldId=s.Id AND x.FieldName=N'RiskStrategyId' AND x.OldKey=s.[RiskStrategyId];
+    UPDATE s SET [StrategyImpactItemId]=x.CorrectKey FROM #R23L31 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureStrategyImpact' AND x.OldId=s.Id AND x.FieldName=N'StrategyImpactItemId' AND x.OldKey=s.[StrategyImpactItemId];
     INSERT #R23Edge SELECT N'VentureStrategyImpact',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L31 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',s.[VentureId]),
@@ -793,6 +876,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskMain',s.Id,s.[CreatedBy],s.[UnitGuid],NULL,NULL,NULL,NULL,0 FROM #R23L33 s;
+    UPDATE s SET [RiskAssessmentFormId]=x.CorrectKey FROM #R23L33 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskMain' AND x.OldId=s.Id AND x.FieldName=N'RiskAssessmentFormId' AND x.OldKey=s.[RiskAssessmentFormId];
+    UPDATE s SET [InternalRiskTypeId]=x.CorrectKey FROM #R23L33 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskMain' AND x.OldId=s.Id AND x.FieldName=N'InternalRiskTypeId' AND x.OldKey=s.[InternalRiskTypeId];
+    UPDATE s SET [RiskTypeId]=x.CorrectKey FROM #R23L33 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskMain' AND x.OldId=s.Id AND x.FieldName=N'RiskTypeId' AND x.OldKey=s.[RiskTypeId];
     INSERT #R23Edge SELECT N'RiskMain',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L33 s CROSS APPLY (VALUES
             (N'RiskAssessmentFormId',N'RiskForms',s.[RiskAssessmentFormId]),
@@ -869,6 +958,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'IdentityHdr',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L37 s;
+    UPDATE s SET [RiskDetailId]=x.CorrectKey FROM #R23L37 s JOIN @ReferenceFix x
+        ON x.Src=N'IdentityHdr' AND x.OldId=s.Id AND x.FieldName=N'RiskDetailId' AND x.OldKey=s.[RiskDetailId];
+    UPDATE s SET [RiskHeaderId]=x.CorrectKey FROM #R23L37 s JOIN @ReferenceFix x
+        ON x.Src=N'IdentityHdr' AND x.OldId=s.Id AND x.FieldName=N'RiskHeaderId' AND x.OldKey=s.[RiskHeaderId];
+    UPDATE s SET [InternalRiskTypeId]=x.CorrectKey FROM #R23L37 s JOIN @ReferenceFix x
+        ON x.Src=N'IdentityHdr' AND x.OldId=s.Id AND x.FieldName=N'InternalRiskTypeId' AND x.OldKey=s.[InternalRiskTypeId];
     INSERT #R23Edge SELECT N'IdentityHdr',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L37 s CROSS APPLY (VALUES
             (N'RiskDetailId',N'RiskDtl',s.[RiskDetailId]),
@@ -908,6 +1003,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'ForceRisk',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L39 s;
+    UPDATE s SET [ApproachId]=x.CorrectKey FROM #R23L39 s JOIN @ReferenceFix x
+        ON x.Src=N'ForceRisk' AND x.OldId=s.Id AND x.FieldName=N'ApproachId' AND x.OldKey=s.[ApproachId];
     INSERT #R23Edge SELECT N'ForceRisk',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L39 s CROSS APPLY (VALUES
             (N'ApproachId',N'Approach',s.[ApproachId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -925,6 +1022,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'GradeRisk',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,@CopyLookups FROM #R23L40 s;
+    UPDATE s SET [ProbabilityId]=x.CorrectKey FROM #R23L40 s JOIN @ReferenceFix x
+        ON x.Src=N'GradeRisk' AND x.OldId=s.Id AND x.FieldName=N'ProbabilityId' AND x.OldKey=s.[ProbabilityId];
+    UPDATE s SET [RiskSeverityId]=x.CorrectKey FROM #R23L40 s JOIN @ReferenceFix x
+        ON x.Src=N'GradeRisk' AND x.OldId=s.Id AND x.FieldName=N'RiskSeverityId' AND x.OldKey=s.[RiskSeverityId];
+    UPDATE s SET [ConsequenceId]=x.CorrectKey FROM #R23L40 s JOIN @ReferenceFix x
+        ON x.Src=N'GradeRisk' AND x.OldId=s.Id AND x.FieldName=N'ConsequenceId' AND x.OldKey=s.[ConsequenceId];
     INSERT #R23Edge SELECT N'GradeRisk',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L40 s CROSS APPLY (VALUES
             (N'ProbabilityId',N'Probability',s.[ProbabilityId]),
@@ -949,6 +1052,14 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskDtl',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L41 s;
+    UPDATE s SET [RiskHeaderId]=x.CorrectKey FROM #R23L41 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskDtl' AND x.OldId=s.Id AND x.FieldName=N'RiskHeaderId' AND x.OldKey=s.[RiskHeaderId];
+    UPDATE s SET [RiskTypeId]=x.CorrectKey FROM #R23L41 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskDtl' AND x.OldId=s.Id AND x.FieldName=N'RiskTypeId' AND x.OldKey=s.[RiskTypeId];
+    UPDATE s SET [ConsequenceId]=x.CorrectKey FROM #R23L41 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskDtl' AND x.OldId=s.Id AND x.FieldName=N'ConsequenceId' AND x.OldKey=s.[ConsequenceId];
+    UPDATE s SET [ProbabilityId]=x.CorrectKey FROM #R23L41 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskDtl' AND x.OldId=s.Id AND x.FieldName=N'ProbabilityId' AND x.OldKey=s.[ProbabilityId];
     INSERT #R23Edge SELECT N'RiskDtl',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L41 s CROSS APPLY (VALUES
             (N'RiskHeaderId',N'RiskHdr',s.[RiskHeaderId]),
@@ -978,6 +1089,16 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskAnalize',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L42 s;
+    UPDATE s SET [RiskRecordId]=x.CorrectKey FROM #R23L42 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalize' AND x.OldId=s.Id AND x.FieldName=N'RiskRecordId' AND x.OldKey=s.[RiskRecordId];
+    UPDATE s SET [ConsequenceId]=x.CorrectKey FROM #R23L42 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalize' AND x.OldId=s.Id AND x.FieldName=N'ConsequenceId' AND x.OldKey=s.[ConsequenceId];
+    UPDATE s SET [ProbabilityId]=x.CorrectKey FROM #R23L42 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalize' AND x.OldId=s.Id AND x.FieldName=N'ProbabilityId' AND x.OldKey=s.[ProbabilityId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L42 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalize' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L42 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalize' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
     INSERT #R23Edge SELECT N'RiskAnalize',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L42 s CROSS APPLY (VALUES
             (N'RiskRecordId',N'RiskMain',s.[RiskRecordId]),
@@ -1012,6 +1133,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'WorkFlow',s.Id,NULL,NULL,NULL,s.[SenderPositionGuid],s.[ReceiverPositionGuid],NULL,0 FROM #R23L43 s;
+    UPDATE s SET [FormDefinitionId]=x.CorrectKey FROM #R23L43 s JOIN @ReferenceFix x
+        ON x.Src=N'WorkFlow' AND x.OldId=s.Id AND x.FieldName=N'FormDefinitionId' AND x.OldKey=s.[FormDefinitionId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L43 s JOIN @ReferenceFix x
+        ON x.Src=N'WorkFlow' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
     INSERT #R23Edge SELECT N'WorkFlow',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L43 s CROSS APPLY (VALUES
             (N'FormDefinitionId',N'TblForms',s.[FormDefinitionId]),
@@ -1051,6 +1176,14 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'JobHazardsHdr',s.Id,s.[CreatedBy],s.[UnitGuid],NULL,NULL,NULL,NULL,0 FROM #R23L45 s;
+    UPDATE s SET [HazardTypeId]=x.CorrectKey FROM #R23L45 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsHdr' AND x.OldId=s.Id AND x.FieldName=N'HazardTypeId' AND x.OldKey=s.[HazardTypeId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L45 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L45 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [JobHazardPeriodId]=x.CorrectKey FROM #R23L45 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsHdr' AND x.OldId=s.Id AND x.FieldName=N'JobHazardPeriodId' AND x.OldKey=s.[JobHazardPeriodId];
     INSERT #R23Edge SELECT N'JobHazardsHdr',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L45 s CROSS APPLY (VALUES
             (N'HazardTypeId',N'HazarsType',s.[HazardTypeId]),
@@ -1076,6 +1209,12 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskHdr',s.Id,s.[CreatedBy],s.[UnitGuid],NULL,NULL,NULL,NULL,0 FROM #R23L46 s;
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L46 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L46 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [RiskAssessmentFormId]=x.CorrectKey FROM #R23L46 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskHdr' AND x.OldId=s.Id AND x.FieldName=N'RiskAssessmentFormId' AND x.OldKey=s.[RiskAssessmentFormId];
     INSERT #R23Edge SELECT N'RiskHdr',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L46 s CROSS APPLY (VALUES
             (N'ProcessStepId',N'FlwProcessBox',s.[ProcessStepId]),
@@ -1101,6 +1240,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'TblConvertRisk',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L47 s;
+    UPDATE s SET [RiskHeaderId]=x.CorrectKey FROM #R23L47 s JOIN @ReferenceFix x
+        ON x.Src=N'TblConvertRisk' AND x.OldId=s.Id AND x.FieldName=N'RiskHeaderId' AND x.OldKey=s.[RiskHeaderId];
     INSERT #R23Edge SELECT N'TblConvertRisk',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L47 s CROSS APPLY (VALUES
             (N'RiskHeaderId',N'RiskHdr',s.[RiskHeaderId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1125,6 +1266,14 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'JobHazardsAnalize',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L48 s;
+    UPDATE s SET [JobHazardId]=x.CorrectKey FROM #R23L48 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsAnalize' AND x.OldId=s.Id AND x.FieldName=N'JobHazardId' AND x.OldKey=s.[JobHazardId];
+    UPDATE s SET [VentureProbabilityId]=x.CorrectKey FROM #R23L48 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsAnalize' AND x.OldId=s.Id AND x.FieldName=N'VentureProbabilityId' AND x.OldKey=s.[VentureProbabilityId];
+    UPDATE s SET [IntensityId]=x.CorrectKey FROM #R23L48 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsAnalize' AND x.OldId=s.Id AND x.FieldName=N'IntensityId' AND x.OldKey=s.[IntensityId];
+    UPDATE s SET [JobHazardPeriodId]=x.CorrectKey FROM #R23L48 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsAnalize' AND x.OldId=s.Id AND x.FieldName=N'JobHazardPeriodId' AND x.OldKey=s.[JobHazardPeriodId];
     INSERT #R23Edge SELECT N'JobHazardsAnalize',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L48 s CROSS APPLY (VALUES
             (N'JobHazardId',N'JobHazardsHdr',s.[JobHazardId]),
@@ -1164,6 +1313,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'AccessRiskForms',s.Id,NULL,NULL,NULL,s.[PositionGuid],NULL,NULL,0 FROM #R23L50 s;
+    UPDATE s SET [RiskAssessmentFormId]=x.CorrectKey FROM #R23L50 s JOIN @ReferenceFix x
+        ON x.Src=N'AccessRiskForms' AND x.OldId=s.Id AND x.FieldName=N'RiskAssessmentFormId' AND x.OldKey=s.[RiskAssessmentFormId];
     INSERT #R23Edge SELECT N'AccessRiskForms',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L50 s CROSS APPLY (VALUES
             (N'RiskAssessmentFormId',N'RiskForms',s.[RiskAssessmentFormId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1185,6 +1336,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'ControlDtl',s.Id,NULL,NULL,NULL,NULL,NULL,s.[ExecutorPositionGuid],0 FROM #R23L51 s;
+    UPDATE s SET [ControlHeaderId]=x.CorrectKey FROM #R23L51 s JOIN @ReferenceFix x
+        ON x.Src=N'ControlDtl' AND x.OldId=s.Id AND x.FieldName=N'ControlHeaderId' AND x.OldKey=s.[ControlHeaderId];
     INSERT #R23Edge SELECT N'ControlDtl',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L51 s CROSS APPLY (VALUES
             (N'ControlHeaderId',N'ControlHdr',s.[ControlHeaderId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1210,6 +1363,14 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'ControlHdr',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L52 s;
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L52 s JOIN @ReferenceFix x
+        ON x.Src=N'ControlHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L52 s JOIN @ReferenceFix x
+        ON x.Src=N'ControlHdr' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [RiskDetailId]=x.CorrectKey FROM #R23L52 s JOIN @ReferenceFix x
+        ON x.Src=N'ControlHdr' AND x.OldId=s.Id AND x.FieldName=N'RiskDetailId' AND x.OldKey=s.[RiskDetailId];
+    UPDATE s SET [RiskHeaderId]=x.CorrectKey FROM #R23L52 s JOIN @ReferenceFix x
+        ON x.Src=N'ControlHdr' AND x.OldId=s.Id AND x.FieldName=N'RiskHeaderId' AND x.OldKey=s.[RiskHeaderId];
     INSERT #R23Edge SELECT N'ControlHdr',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L52 s CROSS APPLY (VALUES
             (N'ProcessStepId',N'FlwProcessBox',s.[ProcessStepId]),
@@ -1241,6 +1402,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'DtlStructure',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L53 s;
+    UPDATE s SET [ImportLayoutId]=x.CorrectKey FROM #R23L53 s JOIN @ReferenceFix x
+        ON x.Src=N'DtlStructure' AND x.OldId=s.Id AND x.FieldName=N'ImportLayoutId' AND x.OldKey=s.[ImportLayoutId];
     INSERT #R23Edge SELECT N'DtlStructure',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L53 s CROSS APPLY (VALUES
             (N'ImportLayoutId',N'HdrStructure',s.[ImportLayoutId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1274,6 +1437,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'EnvEffectsList',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L55 s;
+    UPDATE s SET [EnvironmentalAssessmentDetailId]=x.CorrectKey FROM #R23L55 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvEffectsList' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalAssessmentDetailId' AND x.OldKey=s.[EnvironmentalAssessmentDetailId];
     INSERT #R23Edge SELECT N'EnvEffectsList',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L55 s CROSS APPLY (VALUES
             (N'EnvironmentalAssessmentDetailId',N'EnvFeatureAndEffectsDtl',s.[EnvironmentalAssessmentDetailId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1321,6 +1486,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'EnvTemplateActivity',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L58 s;
+    UPDATE s SET [EnvironmentalActivityId]=x.CorrectKey FROM #R23L58 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvTemplateActivity' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalActivityId' AND x.OldKey=s.[EnvironmentalActivityId];
+    UPDATE s SET [EnvironmentalTemplateUnitId]=x.CorrectKey FROM #R23L58 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvTemplateActivity' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalTemplateUnitId' AND x.OldKey=s.[EnvironmentalTemplateUnitId];
     INSERT #R23Edge SELECT N'EnvTemplateActivity',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L58 s CROSS APPLY (VALUES
             (N'EnvironmentalActivityId',N'EnvActivity',s.[EnvironmentalActivityId]),
@@ -1342,6 +1511,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'EnvTemplateFeature',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L59 s;
+    UPDATE s SET [EnvironmentalTemplateActivityId]=x.CorrectKey FROM #R23L59 s JOIN @ReferenceFix x
+        ON x.Src=N'EnvTemplateFeature' AND x.OldId=s.Id AND x.FieldName=N'EnvironmentalTemplateActivityId' AND x.OldKey=s.[EnvironmentalTemplateActivityId];
     INSERT #R23Edge SELECT N'EnvTemplateFeature',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L59 s CROSS APPLY (VALUES
             (N'EnvironmentalTemplateActivityId',N'EnvTemplateActivity',s.[EnvironmentalTemplateActivityId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1388,6 +1559,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'IdentityComControl',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L62 s;
+    UPDATE s SET [RiskIdentificationId]=x.CorrectKey FROM #R23L62 s JOIN @ReferenceFix x
+        ON x.Src=N'IdentityComControl' AND x.OldId=s.Id AND x.FieldName=N'RiskIdentificationId' AND x.OldKey=s.[RiskIdentificationId];
     INSERT #R23Edge SELECT N'IdentityComControl',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L62 s CROSS APPLY (VALUES
             (N'RiskIdentificationId',N'IdentityHdr',s.[RiskIdentificationId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1407,6 +1580,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'IdentityComManage',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L63 s;
+    UPDATE s SET [RiskIdentificationId]=x.CorrectKey FROM #R23L63 s JOIN @ReferenceFix x
+        ON x.Src=N'IdentityComManage' AND x.OldId=s.Id AND x.FieldName=N'RiskIdentificationId' AND x.OldKey=s.[RiskIdentificationId];
     INSERT #R23Edge SELECT N'IdentityComManage',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L63 s CROSS APPLY (VALUES
             (N'RiskIdentificationId',N'IdentityHdr',s.[RiskIdentificationId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1429,6 +1604,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'JobHazardsAgent',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L64 s;
+    UPDATE s SET [JobHazardId]=x.CorrectKey FROM #R23L64 s JOIN @ReferenceFix x
+        ON x.Src=N'JobHazardsAgent' AND x.OldId=s.Id AND x.FieldName=N'JobHazardId' AND x.OldKey=s.[JobHazardId];
     INSERT #R23Edge SELECT N'JobHazardsAgent',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L64 s CROSS APPLY (VALUES
             (N'JobHazardId',N'JobHazardsHdr',s.[JobHazardId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1449,6 +1626,8 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskActions',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L65 s;
+    UPDATE s SET [RiskDetailId]=x.CorrectKey FROM #R23L65 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskActions' AND x.OldId=s.Id AND x.FieldName=N'RiskDetailId' AND x.OldKey=s.[RiskDetailId];
     INSERT #R23Edge SELECT N'RiskActions',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L65 s CROSS APPLY (VALUES
             (N'RiskDetailId',N'RiskDtl',s.[RiskDetailId])) e(FieldName,ParentSrc,ParentKey) WHERE e.ParentKey IS NOT NULL;
@@ -1479,6 +1658,20 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskAnalizeLog',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L66 s;
+    UPDATE s SET [RiskAnalysisId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'RiskAnalysisId' AND x.OldKey=s.[RiskAnalysisId];
+    UPDATE s SET [RiskRecordId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'RiskRecordId' AND x.OldKey=s.[RiskRecordId];
+    UPDATE s SET [ConsequenceBeforeId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'ConsequenceBeforeId' AND x.OldKey=s.[ConsequenceBeforeId];
+    UPDATE s SET [ProbabilityBeforeId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'ProbabilityBeforeId' AND x.OldKey=s.[ProbabilityBeforeId];
+    UPDATE s SET [ProcessStepId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'ProcessStepId' AND x.OldKey=s.[ProcessStepId];
+    UPDATE s SET [ProcessPeriodId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'ProcessPeriodId' AND x.OldKey=s.[ProcessPeriodId];
+    UPDATE s SET [ConsequenceAfterId]=x.CorrectKey FROM #R23L66 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskAnalizeLog' AND x.OldId=s.Id AND x.FieldName=N'ConsequenceAfterId' AND x.OldKey=s.[ConsequenceAfterId];
     INSERT #R23Edge SELECT N'RiskAnalizeLog',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L66 s CROSS APPLY (VALUES
             (N'RiskAnalysisId',N'RiskAnalize',s.[RiskAnalysisId]),
@@ -1510,6 +1703,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'RiskControl',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L67 s;
+    UPDATE s SET [RiskAnalysisId]=x.CorrectKey FROM #R23L67 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskControl' AND x.OldId=s.Id AND x.FieldName=N'RiskAnalysisId' AND x.OldKey=s.[RiskAnalysisId];
+    UPDATE s SET [RiskRecordId]=x.CorrectKey FROM #R23L67 s JOIN @ReferenceFix x
+        ON x.Src=N'RiskControl' AND x.OldId=s.Id AND x.FieldName=N'RiskRecordId' AND x.OldKey=s.[RiskRecordId];
     INSERT #R23Edge SELECT N'RiskControl',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L67 s CROSS APPLY (VALUES
             (N'RiskAnalysisId',N'RiskAnalize',s.[RiskAnalysisId]),
@@ -1546,6 +1743,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VentureAgent',s.Id,NULL,NULL,NULL,NULL,NULL,NULL,0 FROM #R23L69 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L69 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAgent' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId];
+    UPDATE s SET [AgentRiskTypeInsideId]=x.CorrectKey FROM #R23L69 s JOIN @ReferenceFix x
+        ON x.Src=N'VentureAgent' AND x.OldId=s.Id AND x.FieldName=N'AgentRiskTypeInsideId' AND x.OldKey=s.[AgentRiskTypeInsideId];
     INSERT #R23Edge SELECT N'VentureAgent',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L69 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',s.[VentureId]),
@@ -1570,6 +1771,10 @@ BEGIN TRY
     EXEC(@Sql);
     INSERT #R23Item(Src,OldId,PersonKey,OfficeKey,GroupKey,PositionPerson,ReceiverKey,ExecutorKey,Shareable)
         SELECT N'VenturePositive',s.Id,s.[CreatedBy],NULL,NULL,NULL,NULL,NULL,0 FROM #R23L70 s;
+    UPDATE s SET [VentureId]=x.CorrectKey FROM #R23L70 s JOIN @ReferenceFix x
+        ON x.Src=N'VenturePositive' AND x.OldId=s.Id AND x.FieldName=N'VentureId' AND x.OldKey=s.[VentureId];
+    UPDATE s SET [PositiveRiskTypeInsideId]=x.CorrectKey FROM #R23L70 s JOIN @ReferenceFix x
+        ON x.Src=N'VenturePositive' AND x.OldId=s.Id AND x.FieldName=N'PositiveRiskTypeInsideId' AND x.OldKey=s.[PositiveRiskTypeInsideId];
     INSERT #R23Edge SELECT N'VenturePositive',s.Id,e.FieldName,e.ParentSrc,e.ParentKey
         FROM #R23L70 s CROSS APPLY (VALUES
             (N'VentureId',N'Venture',s.[VentureId]),
@@ -1577,6 +1782,10 @@ BEGIN TRY
     UPDATE i SET ParentSrc=e.ParentSrc,ParentKey=e.ParentKey FROM #R23Item i
         JOIN #R23Edge e ON e.Src=i.Src AND e.OldId=i.OldId
         WHERE i.Src=N'VenturePositive' AND e.FieldName=N'VentureId' AND i.ParentKey IS NULL;
+    IF EXISTS(SELECT 1 FROM @ReferenceFix x LEFT JOIN #R23Edge e ON e.Src=x.Src AND e.OldId=x.OldId AND e.FieldName=x.FieldName
+        LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+        WHERE e.ParentKey IS NULL OR e.ParentKey<>x.CorrectKey OR p.OldId IS NULL)
+        THROW 52105,N'Invalid ReferenceFix. Check row, field and parent key. Use FormFix for VentureControli form.',1;
     -- تعیین مالک هر سند و سمت‌های ارجاع با شناسه‌های مدیریت کاربران
     UPDATE i SET CreatorGuid=CASE WHEN i.PersonKey IS NULL THEN @ImportGuid ELSE author.UserGuid END,
         UnitGuid=un.UnitGuid,ReceiverGuid=rp.[Guid],ExecutorGuid=xp.[Guid],
@@ -1619,10 +1828,29 @@ BEGIN TRY
        WHERE ReceiverGuid IS NULL AND Src=N'WorkFlow'
     UNION ALL SELECT Src,OldId,N'Executor',ExecutorKey,N'Tbl_Personel' FROM #R23Item
        WHERE ExecutorGuid IS NULL AND ExecutorKey IS NOT NULL;
+
+    CREATE TABLE #R23Gap(Src sysname COLLATE DATABASE_DEFAULT,OldId int,PositionId int,
+        FieldName sysname COLLATE DATABASE_DEFAULT,ParentSrc sysname COLLATE DATABASE_DEFAULT,ParentKey int,
+        BlockRow bit,Reason nvarchar(100));
+    CREATE INDEX IX_Bad ON #R23Issue(Src,OldId);
+    INSERT #R23Issue SELECT Src,OldId,N'Missing permission scope',NULL,N'RiskForms'
+        FROM #R23Item i WHERE Src=N'AccessRiskForms' AND NOT EXISTS
+        (SELECT 1 FROM #R23Edge e WHERE e.Src=i.Src AND e.OldId=i.OldId AND e.FieldName=N'RiskAssessmentFormId');
+    INSERT #R23Issue SELECT N'EnvFeatureAndEffectsDtl',Id,N'Required: CoefficientId',NULL,NULL FROM #R23L03 WHERE [CoefficientId] IS NULL;
+    INSERT #R23Issue SELECT N'RiskType',Id,N'Required: Title',NULL,NULL FROM #R23L32 WHERE [Title] IS NULL;
+    INSERT #R23Issue SELECT N'EnvFeatureAndEffectsHdr',Id,N'Required: ProcessType',NULL,NULL FROM #R23L34 WHERE [ProcessType] IS NULL;
+    INSERT #R23Issue SELECT N'Probability',Id,N'Required: Abbreviation',NULL,NULL FROM #R23L35 WHERE [Abbreviation] IS NULL;
+    INSERT #R23Issue SELECT N'Probability',Id,N'Required: Title',NULL,NULL FROM #R23L35 WHERE [Title] IS NULL;
+    INSERT #R23Issue SELECT N'Consequence',Id,N'Required: Number',NULL,NULL FROM #R23L36 WHERE [Number] IS NULL;
+    INSERT #R23Issue SELECT N'Consequence',Id,N'Required: Title',NULL,NULL FROM #R23L36 WHERE [Title] IS NULL;
+    INSERT #R23Issue SELECT N'EnvEffects',Id,N'Required: ProcessType',NULL,NULL FROM #R23L54 WHERE [ProcessType] IS NULL;
+    INSERT #R23Issue SELECT N'EnvFeature',Id,N'Required: ProcessType',NULL,NULL FROM #R23L56 WHERE [ProcessType] IS NULL;
+    INSERT #R23Issue SELECT N'EnvTemplateOffice',Id,N'Required: ProcessType',NULL,NULL FROM #R23L60 WHERE [ProcessType] IS NULL;
     CREATE TABLE #R23Keys(Src sysname COLLATE DATABASE_DEFAULT,OldId int,PositionId int,NewId int NULL,
         RowGuid uniqueidentifier NOT NULL DEFAULT NEWID(),PRIMARY KEY(Src,OldId,PositionId));
     INSERT #R23Keys(Src,OldId,PositionId,NewId)
-        SELECT Src,OldId,OwnerId,OldId FROM #R23Item WHERE OwnerId IS NOT NULL;
+        SELECT Src,OldId,OwnerId,OldId FROM #R23Item WHERE OwnerId IS NOT NULL AND NOT EXISTS
+        (SELECT 1 FROM #R23Issue bad WHERE bad.Src=#R23Item.Src AND bad.OldId=#R23Item.OldId);
     -- فقط داده‌های پایه مورد نیاز سمت دیگر کپی می‌شوند. شناسه اولیه برای رکورد اصلی حفظ می‌شود.
     WHILE 1=1
     BEGIN
@@ -1630,20 +1858,9 @@ BEGIN TRY
         SELECT DISTINCT e.ParentSrc,e.ParentKey,k.PositionId FROM #R23Keys k
         JOIN #R23Edge e ON e.Src=k.Src AND e.OldId=k.OldId
         JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey AND p.Shareable=1
-        WHERE NOT EXISTS(SELECT 1 FROM #R23Keys z WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+        WHERE NOT EXISTS(SELECT 1 FROM #R23Issue bad WHERE bad.Src=p.Src AND bad.OldId=p.OldId)
+        AND NOT EXISTS(SELECT 1 FROM #R23Keys z WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
         IF @@ROWCOUNT=0 BREAK;
-    END;
-    INSERT #R23Issue
-    SELECT e.Src,e.OldId,CONCAT(e.FieldName,N' missing for position ',k.PositionId),e.ParentKey,e.ParentSrc
-    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
-    WHERE NOT EXISTS(SELECT 1 FROM #R23Keys z WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
-    IF EXISTS(SELECT 1 FROM #R23Issue)
-    BEGIN
-        SELECT i.*,p.PersonnelNo,p.UserId,u.Title AS OldOfficeTitle FROM #R23Issue i
-        LEFT JOIN #R23People p ON i.RelatedTable=N'Tbl_Personel' AND p.OldId=i.LegacyKey
-        LEFT JOIN #R23Units u ON i.RelatedTable=N'Tbl_Office' AND u.OldId=i.LegacyKey
-        ORDER BY i.Src,i.OldId;
-        THROW 52101,N'نگاشت‌های گزارش شده را اصلاح کنید. انتقال انجام نشد.',1;
     END;
     ;WITH Copies AS (
         SELECT Src,OldId,PositionId,ROW_NUMBER() OVER(PARTITION BY Src ORDER BY OldId,PositionId) AS rn
@@ -1652,18 +1869,8 @@ BEGIN TRY
     UPDATE k SET NewId=m.LastId+c.rn FROM #R23Keys k JOIN Copies c
         ON c.Src=k.Src AND c.OldId=k.OldId AND c.PositionId=k.PositionId JOIN Limits m ON m.Src=k.Src;
     CREATE UNIQUE INDEX IX_NewId ON #R23Keys(Src,NewId);
-    UPDATE s SET SourceRows=(SELECT COUNT_BIG(*) FROM #R23Item i WHERE i.Src=s.Src),
-        PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys k WHERE k.Src=s.Src) FROM #R23Stats s;
-    -- قبل از اجرای قطعی، توزیع رکوردها میان سمت‌ها و واحدهای تطبیق یافته را مرور کنید.
-    SELECT k.Src,k.PositionId,p.UnitId AS PositionUnitId,COUNT_BIG(*) AS PlannedRows
-        FROM #R23Keys k JOIN #R23Pos p ON p.Id=k.PositionId
-        GROUP BY k.Src,k.PositionId,p.UnitId ORDER BY k.Src,k.PositionId;
-    SELECT a.OldId,a.PersonnelNo,a.UserId,a.PositionId FROM #R23People a
-        WHERE EXISTS(SELECT 1 FROM #R23Item i WHERE a.OldId IN(i.PersonKey,i.PositionPerson,i.ReceiverKey,i.ExecutorKey))
-        ORDER BY a.OldId;
-    SELECT u.OldId,u.Title,u.UnitId FROM #R23Units u
-        WHERE EXISTS(SELECT 1 FROM #R23Item i WHERE i.OfficeKey=u.OldId) ORDER BY u.OldId;
 
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'TblForms') WHERE Src=N'TblForms';
 
     -- FormDefinitions
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description] INTO #R23T00
@@ -1686,6 +1893,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T00)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'TblForms')
         THROW 52102,N'Projection count mismatch: FormDefinitions',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'ProcessDorehHdr' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'ProcessDorehHdr' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'ProcessDorehHdr') WHERE Src=N'ProcessDorehHdr';
 
     -- ProcessPeriods
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[FormDefinitionId] INTO #R23T01
@@ -1710,6 +1931,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'TblForms' AND f0.OldId=s.[FormDefinitionId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T01)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'ProcessDorehHdr')
         THROW 52102,N'Projection count mismatch: ProcessPeriods',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'FlwProcessBox') WHERE Src=N'FlwProcessBox';
 
     -- ProcessSteps
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[FirstDescription],[SecondDescription] INTO #R23T02
@@ -1733,6 +1955,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T02)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'FlwProcessBox')
         THROW 52102,N'Projection count mismatch: ProcessSteps',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'ParameterFeatureEffects') WHERE Src=N'ParameterFeatureEffects';
 
     -- EnvironmentalParameters
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Parent],[LevelNo],[Code],[IsLastLevel],[Title],[Score],[TotalCode],[PollutantTitle],[MeasuringUnit],[AcceptableLimit] INTO #R23T04
@@ -1764,6 +1987,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T04)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'ParameterFeatureEffects')
         THROW 52102,N'Projection count mismatch: EnvironmentalParameters',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvActivity') WHERE Src=N'EnvActivity';
 
     -- EnvironmentalActivities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[Exception],[ProcessType] INTO #R23T05
@@ -1788,6 +2012,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T05)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvActivity')
         THROW 52102,N'Projection count mismatch: EnvironmentalActivities',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Impact') WHERE Src=N'Impact';
 
     -- Impacts
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description] INTO #R23T07
@@ -1810,6 +2035,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T07)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Impact')
         THROW 52102,N'Projection count mismatch: Impacts',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Imediacy') WHERE Src=N'Imediacy';
 
     -- Urgencies
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[UrgencyDescription],[UrgencyNumber],[VentureType] INTO #R23T10
@@ -1834,6 +2060,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T10)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Imediacy')
         THROW 52102,N'Projection count mismatch: Urgencies',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Durance') WHERE Src=N'Durance';
 
     -- Durations
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[DurationDescription],[DurationNumber],[VentureType] INTO #R23T11
@@ -1858,6 +2085,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T11)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Durance')
         THROW 52102,N'Projection count mismatch: Durations',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Complexity') WHERE Src=N'Complexity';
 
     -- Complexities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ComplexityDescription],[ComplexityNumber] INTO #R23T14
@@ -1881,6 +2109,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T14)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Complexity')
         THROW 52102,N'Projection count mismatch: Complexities',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'DominoAffect') WHERE Src=N'DominoAffect';
 
     -- DominoEffects
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[Score],[VentureType] INTO #R23T15
@@ -1905,6 +2134,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T15)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'DominoAffect')
         THROW 52102,N'Projection count mismatch: DominoEffects',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VenturePeriod') WHERE Src=N'VenturePeriod';
 
     -- VenturePeriods
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[StartDate],[EndDate],[ClosePeriod],[PeriodDescription],[IsVisible],[RelatedId] INTO #R23T16
@@ -1932,6 +2162,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T16)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VenturePeriod')
         THROW 52102,N'Projection count mismatch: VenturePeriods',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureColumnName' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureColumnName' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureColumnName') WHERE Src=N'VentureColumnName';
 
     -- VentureColumns
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[FormDefinitionId] INTO #R23T17
@@ -1956,6 +2200,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'TblForms' AND f0.OldId=s.[FormDefinitionId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T17)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureColumnName')
         THROW 52102,N'Projection count mismatch: VentureColumns',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'Tbl_Probability' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'Tbl_Probability' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Tbl_Probability') WHERE Src=N'Tbl_Probability';
 
     -- VentureProbabilities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ProbabilityDescription],[ProbabilityNumber],[VentureColumnId],[VentureType] INTO #R23T09
@@ -1982,6 +2240,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'VentureColumnName' AND f0.OldId=s.[VentureColumnId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T09)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Tbl_Probability')
         THROW 52102,N'Projection count mismatch: VentureProbabilities',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'Intensity' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'Intensity' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Intensity') WHERE Src=N'Intensity';
 
     -- Intensities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[IntensityFactor],[IntensityTitle],[IntensityRange],[VentureColumnId],[VentureType] INTO #R23T12
@@ -2009,6 +2281,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'VentureColumnName' AND f0.OldId=s.[VentureColumnId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T12)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Intensity')
         THROW 52102,N'Projection count mismatch: Intensities',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'Compatibility' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'Compatibility' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Compatibility') WHERE Src=N'Compatibility';
 
     -- Compatibilities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[CompatibilityDescription],[CompatibilityNumber],[VentureColumnId],[VentureType] INTO #R23T13
@@ -2035,6 +2321,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'VentureColumnName' AND f0.OldId=s.[VentureColumnId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T13)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Compatibility')
         THROW 52102,N'Projection count mismatch: Compatibilities',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'AffectDomain') WHERE Src=N'AffectDomain';
 
     -- ImpactScopes
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[Score],[VentureType] INTO #R23T18
@@ -2059,6 +2346,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T18)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'AffectDomain')
         THROW 52102,N'Projection count mismatch: ImpactScopes',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureRelation') WHERE Src=N'VentureRelation';
 
     -- VentureRelations
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[RelationName],[UnitGuid] INTO #R23T20
@@ -2082,6 +2370,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T20)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureRelation')
         THROW 52102,N'Projection count mismatch: VentureRelations',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureControliState') WHERE Src=N'VentureControliState';
 
     -- VentureControlStatuses
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description] INTO #R23T22
@@ -2104,6 +2393,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T22)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureControliState')
         THROW 52102,N'Projection count mismatch: VentureControlStatuses',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureControliType') WHERE Src=N'VentureControliType';
 
     -- VentureControlTypes
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ControlDescription] INTO #R23T23
@@ -2126,6 +2416,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T23)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureControliType')
         THROW 52102,N'Projection count mismatch: VentureControlTypes',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RelationPersVenture') WHERE Src=N'RelationPersVenture';
 
     -- VentureResponsibilities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved] INTO #R23T24
@@ -2147,6 +2438,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T24)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RelationPersVenture')
         THROW 52102,N'Projection count mismatch: VentureResponsibilities',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RelationOfficeVenture' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RelationOfficeVenture' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RelationOfficeVenture') WHERE Src=N'RelationOfficeVenture';
 
     -- VentureResponsibleUnits
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[UnitGuid],[VentureResponsibilityId] INTO #R23T25
@@ -2171,6 +2476,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'RelationPersVenture' AND f0.OldId=s.[VentureResponsibilityId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T25)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RelationOfficeVenture')
         THROW 52102,N'Projection count mismatch: VentureResponsibleUnits',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskTypeInside') WHERE Src=N'RiskTypeInside';
 
     -- InternalRiskTypes
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[Type],[RiskGroupName],[Comment1],[Comment2] INTO #R23T26
@@ -2197,6 +2503,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T26)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskTypeInside')
         THROW 52102,N'Projection count mismatch: InternalRiskTypes',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureResponse') WHERE Src=N'VentureResponse';
 
     -- VentureResponses
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ResponseDescription],[ResponseType] INTO #R23T27
@@ -2220,6 +2527,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T27)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureResponse')
         THROW 52102,N'Projection count mismatch: VentureResponses',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'Venture' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'Venture' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Venture') WHERE Src=N'Venture';
 
     -- Ventures
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[InternalRiskTypeId],[UnitGuid],[FormNumber],[VentureType],[Description],[VentureIdentity],[CreationDate],[DateWrite],[ProcessStepId],[ProcessPeriodId],[ImpactId],[SendType],[PeriodId],[VentureResponseId],[TopReport],[ManageChangeNo] INTO #R23T19
@@ -2263,6 +2584,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f5 ON f5.Src=N'VentureResponse' AND f5.OldId=s.[VentureResponseId] AND f5.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T19)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Venture')
         THROW 52102,N'Projection count mismatch: Ventures',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureAnalize' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureAnalize' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureAnalize') WHERE Src=N'VentureAnalize';
 
     -- VentureAnalyses
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[VentureId],[CreationDate],[VentureProbabilityId],[IntensityId],[CompatibilityId],[ComplexityId],[UrgencyId],[DurationId],[ImpactId],[VenturePeriodId],[ProcessStepId],[ProcessPeriodId],[SendType],[ImpactScopeId],[DominoEffectId] INTO #R23T08
@@ -2312,6 +2647,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f12 ON f12.Src=N'DominoAffect' AND f12.OldId=s.[DominoEffectId] AND f12.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T08)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureAnalize')
         THROW 52102,N'Projection count mismatch: VentureAnalyses',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureMerge' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureMerge' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureMerge') WHERE Src=N'VentureMerge';
 
     -- VentureMerges
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[VentureId],[RelatedId],[CreationDate],[LastProcessStepId] INTO #R23T28
@@ -2340,6 +2689,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'FlwProcessBox' AND f2.OldId=s.[LastProcessStepId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T28)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureMerge')
         THROW 52102,N'Projection count mismatch: VentureMerges',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Strategies') WHERE Src=N'Strategies';
 
     -- RiskStrategies
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[LatinName],[Title],[QSPMScore] INTO #R23T29
@@ -2364,6 +2714,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T29)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Strategies')
         THROW 52102,N'Projection count mismatch: RiskStrategies',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'StraImpactItem') WHERE Src=N'StraImpactItem';
 
     -- StrategyImpactItems
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[Score] INTO #R23T30
@@ -2387,6 +2738,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T30)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'StraImpactItem')
         THROW 52102,N'Projection count mismatch: StrategyImpactItems',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureStrategyImpact' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureStrategyImpact' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureStrategyImpact') WHERE Src=N'VentureStrategyImpact';
 
     -- VentureStrategyImpacts
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[VentureId],[RiskStrategyId],[StrategyImpactItemId] INTO #R23T31
@@ -2414,6 +2779,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'StraImpactItem' AND f2.OldId=s.[StrategyImpactItemId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T31)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureStrategyImpact')
         THROW 52102,N'Projection count mismatch: VentureStrategyImpacts',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskType') WHERE Src=N'RiskType';
 
     -- RiskTypes
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[UnitGuid],[HasLegacyReferences] INTO #R23T32
@@ -2438,8 +2804,14 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T32)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskType')
         THROW 52102,N'Projection count mismatch: RiskTypes',1;
-    IF EXISTS(SELECT 1 FROM #R23T32 WHERE [PositionGuid] IS NOT NULL AND [Title] IS NOT NULL GROUP BY [PositionGuid],[Title] HAVING COUNT_BIG(*)>1)
-        THROW 52103,N'Duplicate: RiskTypes [PositionGuid],[Title]',1;
+    ;WITH dup AS (SELECT Id,COUNT_BIG(*) OVER(PARTITION BY [PositionGuid],[Title]) AS copies FROM #R23T32 WHERE [PositionGuid] IS NOT NULL AND [Title] IS NOT NULL)
+    INSERT #R23Issue SELECT k.Src,k.OldId,CONCAT(N'Duplicate [PositionGuid],[Title] position ',k.PositionId),k.PositionId,N'Positions'
+        FROM dup JOIN #R23Keys k ON k.Src=N'RiskType' AND k.NewId=dup.Id WHERE dup.copies>1;
+    DELETE k FROM #R23Keys k JOIN #R23Issue i ON i.Src=k.Src AND i.OldId=k.OldId
+        AND i.LegacyKey=k.PositionId WHERE k.Src=N'RiskType' AND i.Reason LIKE N'Duplicate%';
+    DELETE x FROM #R23T32 x WHERE NOT EXISTS(SELECT 1 FROM #R23Keys k WHERE k.Src=N'RiskType' AND k.NewId=x.Id);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23T32) WHERE Src=N'RiskType';
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvFeatureAndEffectsHdr') WHERE Src=N'EnvFeatureAndEffectsHdr';
 
     -- EnvironmentalAssessments
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Date],[Year],[ProcessLevelId],[UnitGuid],[ProcessType],[SendType],[FormNumber] INTO #R23T34
@@ -2468,6 +2840,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T34)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvFeatureAndEffectsHdr')
         THROW 52102,N'Projection count mismatch: EnvironmentalAssessments',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'EnvFeatureAndEffectsDtl' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'EnvFeatureAndEffectsDtl' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvFeatureAndEffectsDtl') WHERE Src=N'EnvFeatureAndEffectsDtl';
 
     -- EnvironmentalAssessmentDetails
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[EnvironmentalAssessmentId],[EnvironmentalActivityId],[PhysicalScore],[PhysicalId],[DischargeScore],[DischargeId],[ToxicityScore],[ToxicityId],[ControlScore],[ControlId],[DegreeScore],[DegreeId],[SensitivityScore],[SensitivityId],[LifeCycleScore],[LifeCycleId],[LegalRequirementScore],[LegalRequirementId],[ResourceWasteScore],[ResourceWasteId],[Quantity],[ProbabilityScore],[ProbabilityId],[DetectionScore],[DetectabilityId],[ControlCoefficient],[CoefficientId],[Actions],[IsNormal],[IsAbnormal],[IsEmergency],[DangerType] INTO #R23T03
@@ -2523,6 +2909,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'EnvActivity' AND f1.OldId=s.[EnvironmentalActivityId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T03)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvFeatureAndEffectsDtl')
         THROW 52102,N'Projection count mismatch: EnvironmentalAssessmentDetails',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'QFeatureEffects' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'QFeatureEffects' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'QFeatureEffects') WHERE Src=N'QFeatureEffects';
 
     -- EnvironmentalMeasurements
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[EnvironmentalParameterId],[ParameterQtyFeatureEffectsId],[EnvironmentalAssessmentDetailId],[Amount],[EnvironmentalParameterGuid] INTO #R23T06
@@ -2551,6 +2951,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'EnvFeatureAndEffectsDtl' AND f1.OldId=s.[EnvironmentalAssessmentDetailId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T06)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'QFeatureEffects')
         THROW 52102,N'Projection count mismatch: EnvironmentalMeasurements',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Probability') WHERE Src=N'Probability';
 
     -- Probabilities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[Abbreviation],[LatinDesc],[Comment],[HasLegacyReferences] INTO #R23T35
@@ -2577,8 +2978,14 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T35)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Probability')
         THROW 52102,N'Projection count mismatch: Probabilities',1;
-    IF EXISTS(SELECT 1 FROM #R23T35 WHERE [PositionGuid] IS NOT NULL AND [Abbreviation] IS NOT NULL GROUP BY [PositionGuid],[Abbreviation] HAVING COUNT_BIG(*)>1)
-        THROW 52103,N'Duplicate: Probabilities [PositionGuid],[Abbreviation]',1;
+    ;WITH dup AS (SELECT Id,COUNT_BIG(*) OVER(PARTITION BY [PositionGuid],[Abbreviation]) AS copies FROM #R23T35 WHERE [PositionGuid] IS NOT NULL AND [Abbreviation] IS NOT NULL)
+    INSERT #R23Issue SELECT k.Src,k.OldId,CONCAT(N'Duplicate [PositionGuid],[Abbreviation] position ',k.PositionId),k.PositionId,N'Positions'
+        FROM dup JOIN #R23Keys k ON k.Src=N'Probability' AND k.NewId=dup.Id WHERE dup.copies>1;
+    DELETE k FROM #R23Keys k JOIN #R23Issue i ON i.Src=k.Src AND i.OldId=k.OldId
+        AND i.LegacyKey=k.PositionId WHERE k.Src=N'Probability' AND i.Reason LIKE N'Duplicate%';
+    DELETE x FROM #R23T35 x WHERE NOT EXISTS(SELECT 1 FROM #R23Keys k WHERE k.Src=N'Probability' AND k.NewId=x.Id);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23T35) WHERE Src=N'Probability';
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Consequence') WHERE Src=N'Consequence';
 
     -- Consequences
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[Number],[LatinDesc],[Comment],[HasLegacyReferences] INTO #R23T36
@@ -2605,8 +3012,14 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T36)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Consequence')
         THROW 52102,N'Projection count mismatch: Consequences',1;
-    IF EXISTS(SELECT 1 FROM #R23T36 WHERE [PositionGuid] IS NOT NULL AND [Title] IS NOT NULL GROUP BY [PositionGuid],[Title] HAVING COUNT_BIG(*)>1)
-        THROW 52103,N'Duplicate: Consequences [PositionGuid],[Title]',1;
+    ;WITH dup AS (SELECT Id,COUNT_BIG(*) OVER(PARTITION BY [PositionGuid],[Title]) AS copies FROM #R23T36 WHERE [PositionGuid] IS NOT NULL AND [Title] IS NOT NULL)
+    INSERT #R23Issue SELECT k.Src,k.OldId,CONCAT(N'Duplicate [PositionGuid],[Title] position ',k.PositionId),k.PositionId,N'Positions'
+        FROM dup JOIN #R23Keys k ON k.Src=N'Consequence' AND k.NewId=dup.Id WHERE dup.copies>1;
+    DELETE k FROM #R23Keys k JOIN #R23Issue i ON i.Src=k.Src AND i.OldId=k.OldId
+        AND i.LegacyKey=k.PositionId WHERE k.Src=N'Consequence' AND i.Reason LIKE N'Duplicate%';
+    DELETE x FROM #R23T36 x WHERE NOT EXISTS(SELECT 1 FROM #R23Keys k WHERE k.Src=N'Consequence' AND k.NewId=x.Id);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23T36) WHERE Src=N'Consequence';
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'Approach') WHERE Src=N'Approach';
 
     -- Approaches
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[ProcessType] INTO #R23T38
@@ -2630,6 +3043,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T38)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'Approach')
         THROW 52102,N'Projection count mismatch: Approaches',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'ForceRisk' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'ForceRisk' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'ForceRisk') WHERE Src=N'ForceRisk';
 
     -- RiskSeverities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[Abbreviation],[ApproachId],[IsFormIdentity] INTO #R23T39
@@ -2656,6 +3083,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'Approach' AND f0.OldId=s.[ApproachId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T39)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'ForceRisk')
         THROW 52102,N'Projection count mismatch: RiskSeverities',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'GradeRisk' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'GradeRisk' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'GradeRisk') WHERE Src=N'GradeRisk';
 
     -- RiskGrades
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ProbabilityId],[RiskSeverityId],[ConsequenceId] INTO #R23T40
@@ -2683,8 +3124,27 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'Consequence' AND f2.OldId=s.[ConsequenceId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T40)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'GradeRisk')
         THROW 52102,N'Projection count mismatch: RiskGrades',1;
-    IF EXISTS(SELECT 1 FROM #R23T40 WHERE [PositionGuid] IS NOT NULL AND [ProbabilityId] IS NOT NULL AND [ConsequenceId] IS NOT NULL GROUP BY [PositionGuid],[ProbabilityId],[ConsequenceId] HAVING COUNT_BIG(*)>1)
-        THROW 52103,N'Duplicate: RiskGrades [PositionGuid],[ProbabilityId],[ConsequenceId]',1;
+    ;WITH dup AS (SELECT Id,COUNT_BIG(*) OVER(PARTITION BY [PositionGuid],[ProbabilityId],[ConsequenceId]) AS copies FROM #R23T40 WHERE [PositionGuid] IS NOT NULL AND [ProbabilityId] IS NOT NULL AND [ConsequenceId] IS NOT NULL)
+    INSERT #R23Issue SELECT k.Src,k.OldId,CONCAT(N'Duplicate [PositionGuid],[ProbabilityId],[ConsequenceId] position ',k.PositionId),k.PositionId,N'Positions'
+        FROM dup JOIN #R23Keys k ON k.Src=N'GradeRisk' AND k.NewId=dup.Id WHERE dup.copies>1;
+    DELETE k FROM #R23Keys k JOIN #R23Issue i ON i.Src=k.Src AND i.OldId=k.OldId
+        AND i.LegacyKey=k.PositionId WHERE k.Src=N'GradeRisk' AND i.Reason LIKE N'Duplicate%';
+    DELETE x FROM #R23T40 x WHERE NOT EXISTS(SELECT 1 FROM #R23Keys k WHERE k.Src=N'GradeRisk' AND k.NewId=x.Id);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23T40) WHERE Src=N'GradeRisk';
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'WorkFlow' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'WorkFlow' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'WorkFlow') WHERE Src=N'WorkFlow';
 
     -- Workflows
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[FormDefinitionId],[MasterId],[DetailId],[ProcessStepId],[ReceiverPositionGuid],[SenderPositionGuid],[Date],[Time],[Comment],[IsRead],[SendType],[ReceivedDate],[ReceivedTime] INTO #R23T43
@@ -2721,6 +3181,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'FlwProcessBox' AND f1.OldId=s.[ProcessStepId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T43)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'WorkFlow')
         THROW 52102,N'Projection count mismatch: Workflows',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'HazarsType') WHERE Src=N'HazarsType';
 
     -- HazardTypes
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title] INTO #R23T44
@@ -2743,6 +3204,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T44)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'HazarsType')
         THROW 52102,N'Projection count mismatch: HazardTypes',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'JobHazardsPeriod') WHERE Src=N'JobHazardsPeriod';
 
     -- JobHazardPeriods
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[StartDate],[EndDate],[ClosePeriod],[PeriodDescription],[IsVisible],[JobHazardPeriodId] INTO #R23T49
@@ -2770,6 +3232,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T49)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'JobHazardsPeriod')
         THROW 52102,N'Projection count mismatch: JobHazardPeriods',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'JobHazardsHdr' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'JobHazardsHdr' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'JobHazardsHdr') WHERE Src=N'JobHazardsHdr';
 
     -- JobHazards
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[CreationDate],[Title],[HazardTypeId],[UnitGuid],[FormNumber],[FormDate],[ProcessPeriodId],[ProcessStepId],[NormalType],[SendType],[JobHazardPeriodId] INTO #R23T45
@@ -2806,6 +3282,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f3 ON f3.Src=N'JobHazardsPeriod' AND f3.OldId=s.[JobHazardPeriodId] AND f3.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T45)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'JobHazardsHdr')
         THROW 52102,N'Projection count mismatch: JobHazards',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureControli' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureControli' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureControli') WHERE Src=N'VentureControli';
 
     -- VentureControls
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[VentureId],[Description],[Comment],[VentureControlStatusId],[Number],[ControlStatusDescription],[CreationDate],[VentureControlTypeId],[LeadUnitGuid],[VentureRelationList],[DuplicatedId],[ActionDate],[FormDefinitionId],[EnvironmentalAssessmentDetailId],[JobHazardId] INTO #R23T21
@@ -2848,6 +3338,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f5 ON f5.Src=N'JobHazardsHdr' AND f5.OldId=s.VentureId AND s.FormDefinitionId=5 AND f5.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T21)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureControli')
         THROW 52102,N'Projection count mismatch: VentureControls',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'JobHazardsAnalize' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'JobHazardsAnalize' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'JobHazardsAnalize') WHERE Src=N'JobHazardsAnalize';
 
     -- JobHazardAnalyses
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[JobHazardId],[VentureProbabilityId],[IntensityId],[CreationDate],[JobHazardPeriodId],[SendType] INTO #R23T48
@@ -2879,6 +3383,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f3 ON f3.Src=N'JobHazardsPeriod' AND f3.OldId=s.[JobHazardPeriodId] AND f3.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T48)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'JobHazardsAnalize')
         THROW 52102,N'Projection count mismatch: JobHazardAnalyses',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvEffects') WHERE Src=N'EnvEffects';
 
     -- EnvironmentalEffects
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[ProcessType] INTO #R23T54
@@ -2902,6 +3407,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T54)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvEffects')
         THROW 52102,N'Projection count mismatch: EnvironmentalEffects',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'EnvEffectsList' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'EnvEffectsList' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvEffectsList') WHERE Src=N'EnvEffectsList';
 
     -- EnvironmentalEffectLinks
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[TableValueId],[EnvironmentalAssessmentDetailId],[Type] INTO #R23T55
@@ -2927,6 +3446,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'EnvFeatureAndEffectsDtl' AND f0.OldId=s.[EnvironmentalAssessmentDetailId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T55)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvEffectsList')
         THROW 52102,N'Projection count mismatch: EnvironmentalEffectLinks',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvFeature') WHERE Src=N'EnvFeature';
 
     -- EnvironmentalAspects
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[ProcessType] INTO #R23T56
@@ -2950,6 +3470,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T56)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvFeature')
         THROW 52102,N'Projection count mismatch: EnvironmentalAspects',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvFeatureDefault') WHERE Src=N'EnvFeatureDefault';
 
     -- EnvironmentalAspectDefaults
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Value],[StartDate],[EndDate],[Series] INTO #R23T57
@@ -2975,6 +3496,7 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T57)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvFeatureDefault')
         THROW 52102,N'Projection count mismatch: EnvironmentalAspectDefaults',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvTemplateOffice') WHERE Src=N'EnvTemplateOffice';
 
     -- EnvironmentalTemplateUnits
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[UnitGuid],[ProcessType] INTO #R23T60
@@ -2998,6 +3520,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T60)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvTemplateOffice')
         THROW 52102,N'Projection count mismatch: EnvironmentalTemplateUnits',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'EnvTemplateActivity' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'EnvTemplateActivity' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvTemplateActivity') WHERE Src=N'EnvTemplateActivity';
 
     -- EnvironmentalTemplateActivities
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[EnvironmentalActivityId],[EnvironmentalTemplateUnitId],[UnitGuid] INTO #R23T58
@@ -3025,6 +3561,20 @@ BEGIN TRY
     LEFT JOIN #R23Item office ON office.Src=N'EnvTemplateOffice' AND office.OldId=s.EnvironmentalTemplateUnitId;
     IF (SELECT COUNT_BIG(*) FROM #R23T58)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvTemplateActivity')
         THROW 52102,N'Projection count mismatch: EnvironmentalTemplateActivities',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'EnvTemplateFeature' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'EnvTemplateFeature' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'EnvTemplateFeature') WHERE Src=N'EnvTemplateFeature';
 
     -- EnvironmentalTemplateAspects
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[TableId],[EnvironmentalTemplateActivityId],[ProcessType] INTO #R23T59
@@ -3050,6 +3600,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'EnvTemplateActivity' AND f0.OldId=s.[EnvironmentalTemplateActivityId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T59)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'EnvTemplateFeature')
         THROW 52102,N'Projection count mismatch: EnvironmentalTemplateAspects',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'HdrStructure') WHERE Src=N'HdrStructure';
 
     -- ImportLayouts
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[Separator],[FileType] INTO #R23T61
@@ -3074,6 +3625,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T61)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'HdrStructure')
         THROW 52102,N'Projection count mismatch: ImportLayouts',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'DtlStructure' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'DtlStructure' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'DtlStructure') WHERE Src=N'DtlStructure';
 
     -- ImportFields
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ImportLayoutId],[RowNumber],[LName],[FName],[FieldType],[ColumnNumber],[CharacterCount],[StartIndex] INTO #R23T53
@@ -3104,6 +3669,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'HdrStructure' AND f0.OldId=s.[ImportLayoutId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T53)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'DtlStructure')
         THROW 52102,N'Projection count mismatch: ImportFields',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'JobHazardsAgent' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'JobHazardsAgent' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'JobHazardsAgent') WHERE Src=N'JobHazardsAgent';
 
     -- JobHazardFactors
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Title],[JobHazardId],[Model],[CreationDate] INTO #R23T64
@@ -3130,6 +3709,7 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'JobHazardsHdr' AND f0.OldId=s.[JobHazardId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T64)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'JobHazardsAgent')
         THROW 52102,N'Projection count mismatch: JobHazardFactors',1;
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskForms') WHERE Src=N'RiskForms';
 
     -- RiskAssessmentForms
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Name] INTO #R23T68
@@ -3152,6 +3732,20 @@ BEGIN TRY
     JOIN #R23Pos pos ON pos.Id=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T68)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskForms')
         THROW 52102,N'Projection count mismatch: RiskAssessmentForms',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskMain' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskMain' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskMain') WHERE Src=N'RiskMain';
 
     -- RiskRecords
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[RiskAssessmentFormId],[Date],[ProcessType],[GroupDescription],[Description],[FirstConsequence],[SecondConsequence],[ThirdConsequence],[Comment],[TimeRisk],[LocationType],[Identity],[InternalRiskTypeId],[UnitGuid],[RiskTypeId] INTO #R23T33
@@ -3191,6 +3785,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'RiskType' AND f2.OldId=s.[RiskTypeId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T33)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskMain')
         THROW 52102,N'Projection count mismatch: RiskRecords',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskAnalize' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskAnalize' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskAnalize') WHERE Src=N'RiskAnalize';
 
     -- RiskAnalyses
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Date],[Number],[RiskRecordId],[ConsequenceId],[ProbabilityId],[ApproachIds],[ProcessStepId],[ProcessPeriodId] INTO #R23T42
@@ -3225,6 +3833,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f4 ON f4.Src=N'ProcessDorehHdr' AND f4.OldId=s.[ProcessPeriodId] AND f4.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T42)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskAnalize')
         THROW 52102,N'Projection count mismatch: RiskAnalyses',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskHdr' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskHdr' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskHdr') WHERE Src=N'RiskHdr';
 
     -- RiskHeaders
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Date],[Number],[UnitGuid],[ProcessStepId],[ProcessPeriodId],[RiskAssessmentFormId],[ExternalFormHeaderId] INTO #R23T46
@@ -3256,6 +3878,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'RiskForms' AND f2.OldId=s.[RiskAssessmentFormId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T46)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskHdr')
         THROW 52102,N'Projection count mismatch: RiskHeaders',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskDtl' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskDtl' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskDtl') WHERE Src=N'RiskDtl';
 
     -- RiskDetails
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[RiskHeaderId],[Description],[RiskTypeId],[ConsequenceId],[ProbabilityId],[ExternalFormId],[AmelType],[ApproachIds] INTO #R23T41
@@ -3289,6 +3925,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f3 ON f3.Src=N'Probability' AND f3.OldId=s.[ProbabilityId] AND f3.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T41)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskDtl')
         THROW 52102,N'Projection count mismatch: RiskDetails',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'IdentityHdr' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'IdentityHdr' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'IdentityHdr') WHERE Src=N'IdentityHdr';
 
     -- RiskIdentifications
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[RiskDetailId],[RiskHeaderId],[LocationType],[Comment],[TimeRisk],[Identity],[Date],[InternalRiskTypeIds],[InternalRiskApproachIds],[InternalRiskTypeId] INTO #R23T37
@@ -3323,6 +3973,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f2 ON f2.Src=N'RiskTypeInside' AND f2.OldId=s.[InternalRiskTypeId] AND f2.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T37)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'IdentityHdr')
         THROW 52102,N'Projection count mismatch: RiskIdentifications',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'TblConvertRisk' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'TblConvertRisk' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'TblConvertRisk') WHERE Src=N'TblConvertRisk';
 
     -- RiskConversions
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Type],[Description],[Probability],[Consequence],[MitigationActions],[RiskHeaderId],[Comment],[PriorMitigationActions] INTO #R23T47
@@ -3353,6 +4017,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'RiskHdr' AND f0.OldId=s.[RiskHeaderId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T47)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'TblConvertRisk')
         THROW 52102,N'Projection count mismatch: RiskConversions',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'AccessRiskForms' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'AccessRiskForms' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'AccessRiskForms') WHERE Src=N'AccessRiskForms';
 
     -- RiskFormPermissions
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[RiskAssessmentFormId] INTO #R23T50
@@ -3376,8 +4054,27 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'RiskForms' AND f0.OldId=s.[RiskAssessmentFormId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T50)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'AccessRiskForms')
         THROW 52102,N'Projection count mismatch: RiskFormPermissions',1;
-    IF EXISTS(SELECT 1 FROM #R23T50 WHERE [PositionGuid] IS NOT NULL AND [RiskAssessmentFormId] IS NOT NULL GROUP BY [PositionGuid],[RiskAssessmentFormId] HAVING COUNT_BIG(*)>1)
-        THROW 52103,N'Duplicate: RiskFormPermissions [PositionGuid],[RiskAssessmentFormId]',1;
+    ;WITH dup AS (SELECT Id,COUNT_BIG(*) OVER(PARTITION BY [PositionGuid],[RiskAssessmentFormId]) AS copies FROM #R23T50 WHERE [PositionGuid] IS NOT NULL AND [RiskAssessmentFormId] IS NOT NULL)
+    INSERT #R23Issue SELECT k.Src,k.OldId,CONCAT(N'Duplicate [PositionGuid],[RiskAssessmentFormId] position ',k.PositionId),k.PositionId,N'Positions'
+        FROM dup JOIN #R23Keys k ON k.Src=N'AccessRiskForms' AND k.NewId=dup.Id WHERE dup.copies>1;
+    DELETE k FROM #R23Keys k JOIN #R23Issue i ON i.Src=k.Src AND i.OldId=k.OldId
+        AND i.LegacyKey=k.PositionId WHERE k.Src=N'AccessRiskForms' AND i.Reason LIKE N'Duplicate%';
+    DELETE x FROM #R23T50 x WHERE NOT EXISTS(SELECT 1 FROM #R23Keys k WHERE k.Src=N'AccessRiskForms' AND k.NewId=x.Id);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23T50) WHERE Src=N'AccessRiskForms';
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'ControlHdr' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'ControlHdr' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'ControlHdr') WHERE Src=N'ControlHdr';
 
     -- ControlHeaders
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Date],[ProjectId],[ProcessStepId],[ProcessPeriodId],[Number],[RiskDetailId],[RiskHeaderId] INTO #R23T52
@@ -3410,6 +4107,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f3 ON f3.Src=N'RiskHdr' AND f3.OldId=s.[RiskHeaderId] AND f3.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T52)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'ControlHdr')
         THROW 52102,N'Projection count mismatch: ControlHeaders',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'ControlDtl' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'ControlDtl' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'ControlDtl') WHERE Src=N'ControlDtl';
 
     -- ControlDetails
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ControlHeaderId],[StartDate],[EndDate],[ProjectDetailId],[Description],[Resources],[ExecutorPositionGuid] INTO #R23T51
@@ -3439,6 +4150,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'ControlHdr' AND f0.OldId=s.[ControlHeaderId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T51)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'ControlDtl')
         THROW 52102,N'Projection count mismatch: ControlDetails',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'IdentityComControl' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'IdentityComControl' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'IdentityComControl') WHERE Src=N'IdentityComControl';
 
     -- IdentificationControlComments
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[RiskIdentificationId] INTO #R23T62
@@ -3463,6 +4188,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'IdentityHdr' AND f0.OldId=s.[RiskIdentificationId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T62)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'IdentityComControl')
         THROW 52102,N'Projection count mismatch: IdentificationControlComments',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'IdentityComManage' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'IdentityComManage' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'IdentityComManage') WHERE Src=N'IdentityComManage';
 
     -- IdentificationManagementComments
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[RiskIdentificationId] INTO #R23T63
@@ -3487,6 +4226,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'IdentityHdr' AND f0.OldId=s.[RiskIdentificationId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T63)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'IdentityComManage')
         THROW 52102,N'Projection count mismatch: IdentificationManagementComments',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskActions' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskActions' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskActions') WHERE Src=N'RiskActions';
 
     -- RiskMitigationActions
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[RiskDetailId],[State] INTO #R23T65
@@ -3512,6 +4265,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f0 ON f0.Src=N'RiskDtl' AND f0.OldId=s.[RiskDetailId] AND f0.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T65)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskActions')
         THROW 52102,N'Projection count mismatch: RiskMitigationActions',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskAnalizeLog' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskAnalizeLog' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskAnalizeLog') WHERE Src=N'RiskAnalizeLog';
 
     -- RiskAnalysisLogs
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Date],[RiskAnalysisId],[RiskRecordId],[PreviousAnalysisDate],[ConsequenceBeforeId],[ProbabilityBeforeId],[PreviousApproachIds],[ProcessStepId],[ProcessPeriodId],[NewAnalysisDate],[ConsequenceAfterId],[NewApproachIds] INTO #R23T66
@@ -3552,6 +4319,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f6 ON f6.Src=N'Consequence' AND f6.OldId=s.[ConsequenceAfterId] AND f6.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T66)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskAnalizeLog')
         THROW 52102,N'Projection count mismatch: RiskAnalysisLogs',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'RiskControl' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'RiskControl' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'RiskControl') WHERE Src=N'RiskControl';
 
     -- RiskControls
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[ProcessType],[Comment],[MasterId],[RiskAnalysisId],[RiskRecordId] INTO #R23T67
@@ -3580,6 +4361,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'RiskMain' AND f1.OldId=s.[RiskRecordId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T67)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'RiskControl')
         THROW 52102,N'Projection count mismatch: RiskControls',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VentureAgent' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VentureAgent' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VentureAgent') WHERE Src=N'VentureAgent';
 
     -- VentureAgents
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[Description],[VentureId],[AgentRiskTypeInsideId] INTO #R23T69
@@ -3606,6 +4401,20 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'RiskTypeInside' AND f1.OldId=s.[AgentRiskTypeInsideId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T69)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VentureAgent')
         THROW 52102,N'Projection count mismatch: VentureAgents',1;
+    -- Resolve references after validation of every parent in this position.
+    INSERT #R23Gap
+    SELECT e.Src,e.OldId,k.PositionId,e.FieldName,e.ParentSrc,e.ParentKey,
+        CASE WHEN e.FieldName IN (N'EnvironmentalAssessmentId',N'EnvironmentalAssessmentDetailId',N'VentureId',N'JobHazardId',N'VentureResponsibilityId',N'RiskDetailId',N'RiskHeaderId',N'RiskAnalysisId',N'RiskRecordId',N'ControlHeaderId',N'ImportLayoutId',N'EnvironmentalTemplateUnitId',N'EnvironmentalTemplateActivityId',N'RiskIdentificationId',N'RiskAssessmentFormId',N'FormDefinitionId',N'RelatedId',N'ProbabilityId',N'ConsequenceId',N'ProcessStepId',N'ProcessPeriodId') THEN 1 ELSE 0 END,
+        CASE WHEN p.OldId IS NULL THEN N'Missing legacy row'
+             WHEN p.OwnerId<>k.PositionId AND p.Shareable=0 THEN N'Different position'
+             ELSE N'Parent excluded' END
+    FROM #R23Edge e JOIN #R23Keys k ON k.Src=e.Src AND k.OldId=e.OldId
+    LEFT JOIN #R23Item p ON p.Src=e.ParentSrc AND p.OldId=e.ParentKey
+    WHERE e.Src=N'VenturePositive' AND NOT EXISTS(SELECT 1 FROM #R23Keys z
+        WHERE z.Src=e.ParentSrc AND z.OldId=e.ParentKey AND z.PositionId=k.PositionId);
+    DELETE k FROM #R23Keys k WHERE k.Src=N'VenturePositive' AND EXISTS
+        (SELECT 1 FROM #R23Gap g WHERE g.Src=k.Src AND g.OldId=k.OldId AND g.PositionId=k.PositionId AND g.BlockRow=1);
+    UPDATE #R23Stats SET PlannedRows=(SELECT COUNT_BIG(*) FROM #R23Keys WHERE Src=N'VenturePositive') WHERE Src=N'VenturePositive';
 
     -- VenturePositiveFactors
     SELECT TOP (0) [Id],[LegacyId],[Guid],[PositionGuid],[Revision],[Created],[CreatedBy],[IsActive],[IsLocked],[IsRemoved],[VentureId],[Description],[VenturePtype],[CreationDate],[PositiveRiskTypeInsideId] INTO #R23T70
@@ -3634,6 +4443,37 @@ BEGIN TRY
     LEFT JOIN #R23Keys f1 ON f1.Src=N'RiskTypeInside' AND f1.OldId=s.[PositiveRiskTypeInsideId] AND f1.PositionId=k.PositionId;
     IF (SELECT COUNT_BIG(*) FROM #R23T70)<>(SELECT PlannedRows FROM #R23Stats WHERE Src=N'VenturePositive')
         THROW 52102,N'Projection count mismatch: VenturePositiveFactors',1;
+    -- گزارش مواردی که والد حتی در مبدأ وجود ندارد و مالک فرزند قابل تعیین نیست
+    INSERT #R23Issue
+    SELECT e.Src,e.OldId,CONCAT(e.FieldName,N' missing legacy parent'),e.ParentKey,e.ParentSrc
+    FROM #R23Edge e JOIN #R23Item i ON i.Src=e.Src AND i.OldId=e.OldId
+    WHERE i.OwnerId IS NULL AND NOT EXISTS
+        (SELECT 1 FROM #R23Item p WHERE p.Src=e.ParentSrc AND p.OldId=e.ParentKey);
+    UPDATE s SET SourceRows=(SELECT COUNT_BIG(*) FROM #R23Item i WHERE i.Src=s.Src) FROM #R23Stats s;
+    SELECT s.Src,s.Destination,s.SourceRows,s.PlannedRows,
+        (SELECT COUNT_BIG(*) FROM #R23Item i WHERE i.Src=s.Src AND NOT EXISTS
+         (SELECT 1 FROM #R23Keys k WHERE k.Src=i.Src AND k.OldId=i.OldId AND k.PositionId=i.OwnerId)) AS OmittedOriginals
+    FROM #R23Stats s ORDER BY s.Src;
+    SELECT i.*,p.PersonnelNo,p.UserId,u.Title AS OldOfficeTitle FROM #R23Issue i
+        LEFT JOIN #R23People p ON i.RelatedTable=N'Tbl_Personel' AND p.OldId=i.LegacyKey
+        LEFT JOIN #R23Units u ON i.RelatedTable=N'Tbl_Office' AND u.OldId=i.LegacyKey
+        ORDER BY i.Src,i.OldId;
+    SELECT g.*,CASE WHEN k.NewId IS NULL THEN N'Excluded' ELSE N'NULL' END AS Disposition
+    FROM #R23Gap g LEFT JOIN #R23Keys k ON k.Src=g.Src AND k.OldId=g.OldId AND k.PositionId=g.PositionId
+    ORDER BY g.Src,g.OldId,g.PositionId;
+    -- قبل از اجرای قطعی، توزیع رکوردها میان سمت‌ها و واحدهای تطبیق یافته را مرور کنید.
+    SELECT k.Src,k.PositionId,p.UnitId AS PositionUnitId,COUNT_BIG(*) AS PlannedRows
+        FROM #R23Keys k JOIN #R23Pos p ON p.Id=k.PositionId
+        GROUP BY k.Src,k.PositionId,p.UnitId ORDER BY k.Src,k.PositionId;
+    SELECT a.OldId,a.PersonnelNo,a.UserId,a.PositionId FROM #R23People a
+        WHERE EXISTS(SELECT 1 FROM #R23Item i WHERE a.OldId IN(i.PersonKey,i.PositionPerson,i.ReceiverKey,i.ExecutorKey))
+        ORDER BY a.OldId;
+    SELECT u.OldId,u.Title,u.UnitId FROM #R23Units u
+        WHERE EXISTS(SELECT 1 FROM #R23Item i WHERE i.OfficeKey=u.OldId) ORDER BY u.OldId;
+    IF @Apply=1 AND ISNULL(@AllowPartial,0)=0 AND
+        (EXISTS(SELECT 1 FROM #R23Issue) OR EXISTS(SELECT 1 FROM #R23Gap))
+        THROW 52101,N'ابتدا گزارش را ذخیره و بررسی کنید. برای پذیرش موارد کنارگذاشته‌شده و روابط خالی، AllowPartial را ۱ کنید.',1;
+
     IF @Apply=1
     BEGIN
 
