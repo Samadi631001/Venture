@@ -22,6 +22,13 @@ public static class ExceptionMiddlewareExtension
 
                 switch (error)
                 {
+                    case HttpRequestException { StatusCode: HttpStatusCode.Unauthorized }:
+                        logger.LogWarning("Upstream authentication rejected for {Path}. Trace {TraceId}",
+                            context.Request.Path, context.TraceIdentifier);
+                        context.Response.StatusCode = StatusCodes.Status502BadGateway;
+                        await context.Response.WriteAsync("سامانه کاربران توکن ارسالی سرویس ریسک را نپذیرفت.");
+                        return;
+
                     case RiskManagement.Domain.WorkflowAgg.WorkflowLockedException:
                     case BusinessException:
                         // ✅ قبلاً error.ToString() (همراه Stack Trace) برای کاربر ارسال می‌شد

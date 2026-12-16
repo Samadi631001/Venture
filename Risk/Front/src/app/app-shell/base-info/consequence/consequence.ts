@@ -1,4 +1,3 @@
-import {HttpService} from '../../../services/framework-services/http.service';
 import {
   Component,
   OnInit,

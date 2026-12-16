@@ -1,10 +1,53 @@
-import { getServiceUrl } from '../../../environments/environment';
+import { ApproachService } from '../../services/approach.service';
+import { CompatibilityService } from '../../services/compatibility.service';
+import { ComplexityService } from '../../services/complexity.service';
+import { ConsequenceService } from '../../services/consequence.service';
+import { ControlHeaderService } from '../../services/control-header.service';
+import { DominoEffectService } from '../../services/domino-effect.service';
+import { DurationService } from '../../services/duration.service';
+import { EnvironmentalActivityService } from '../../services/environmental-activity.service';
+import { EnvironmentalAssessmentService } from '../../services/environmental-assessment.service';
+import { EnvironmentalAssessmentDetailService } from '../../services/environmental-assessment-detail.service';
+import { EnvironmentalParameterService } from '../../services/environmental-parameter.service';
+import { EnvironmentalTemplateActivityService } from '../../services/environmental-template-activity.service';
+import { EnvironmentalTemplateUnitService } from '../../services/environmental-template-unit.service';
+import { FormDefinitionService } from '../../services/form-definition.service';
+import { HazardTypeService } from '../../services/hazard-type.service';
+import { ImpactService } from '../../services/impact.service';
+import { ImpactScopeService } from '../../services/impact-scope.service';
+import { ImportLayoutService } from '../../services/import-layout.service';
+import { IntensityService } from '../../services/intensity.service';
+import { InternalRiskTypeService } from '../../services/internal-risk-type.service';
+import { JobHazardService } from '../../services/job-hazard.service';
+import { JobHazardPeriodService } from '../../services/job-hazard-period.service';
+import { ProbabilityService } from '../../services/probability.service';
+import { ProcessPeriodService } from '../../services/process-period.service';
+import { ProcessStepService } from '../../services/process-step.service';
+import { RiskAnalysisService } from '../../services/risk-analysis.service';
+import { RiskAssessmentFormService } from '../../services/risk-assessment-form.service';
+import { RiskDetailService } from '../../services/risk-detail.service';
+import { RiskHeaderService } from '../../services/risk-header.service';
+import { RiskIdentificationService } from '../../services/risk-identification.service';
+import { RiskRecordService } from '../../services/risk-record.service';
+import { RiskSeverityService } from '../../services/risk-severity.service';
+import { RiskStrategyService } from '../../services/risk-strategy.service';
+import { RiskTypeService } from '../../services/risk-type.service';
+import { StrategyImpactItemService } from '../../services/strategy-impact-item.service';
+import { UrgencyService } from '../../services/urgency.service';
+import { VentureService } from '../../services/venture.service';
+import { VentureColumnService } from '../../services/venture-column.service';
+import { VentureControlStatusService } from '../../services/venture-control-status.service';
+import { VentureControlTypeService } from '../../services/venture-control-type.service';
+import { VenturePeriodService } from '../../services/venture-period.service';
+import { VentureProbabilityService } from '../../services/venture-probability.service';
+import { VentureResponseService } from '../../services/venture-response.service';
+import { VentureResponsibilityService } from '../../services/venture-responsibility.service';
+import { RiskAccessService } from '../../services/risk-access.service';
 import { stages } from '../../core/models/WorkflowStatus';
 import { Directive, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ServiceBase } from '../../services/framework-services/service.base';
-import { HttpService } from '../../services/framework-services/http.service';
 import { SessionStore } from '../../core/auth/session.store';
 import { ModalFormBaseComponent } from '../../shared/modal/modal-form-base';
 import { WorkflowService } from '../../services/workflow.service';
@@ -35,7 +78,7 @@ interface Option {
   id?: number;
   guid: string;
   title: string;
-  unitTitle?: string;
+  unitTitle?: string | null;
 }
 @Directive()
 export abstract class RiskPage<S extends ServiceBase, R extends Row> extends ModalFormBaseComponent<S, R> {
@@ -77,7 +120,53 @@ export abstract class RiskPage<S extends ServiceBase, R extends Row> extends Mod
   }
   readonly session = inject(SessionStore);
   readonly inbox = inject(InboxService);
-  private api = inject(HttpService);
+  private readonly sources: Record<string, ServiceBase> = {
+    Approach: inject(ApproachService),
+    Compatibility: inject(CompatibilityService),
+    Complexity: inject(ComplexityService),
+    Consequence: inject(ConsequenceService),
+    ControlHeader: inject(ControlHeaderService),
+    DominoEffect: inject(DominoEffectService),
+    Duration: inject(DurationService),
+    EnvironmentalActivity: inject(EnvironmentalActivityService),
+    EnvironmentalAssessment: inject(EnvironmentalAssessmentService),
+    EnvironmentalAssessmentDetail: inject(EnvironmentalAssessmentDetailService),
+    EnvironmentalParameter: inject(EnvironmentalParameterService),
+    EnvironmentalTemplateActivity: inject(EnvironmentalTemplateActivityService),
+    EnvironmentalTemplateUnit: inject(EnvironmentalTemplateUnitService),
+    FormDefinition: inject(FormDefinitionService),
+    HazardType: inject(HazardTypeService),
+    Impact: inject(ImpactService),
+    ImpactScope: inject(ImpactScopeService),
+    ImportLayout: inject(ImportLayoutService),
+    Intensity: inject(IntensityService),
+    InternalRiskType: inject(InternalRiskTypeService),
+    JobHazard: inject(JobHazardService),
+    JobHazardPeriod: inject(JobHazardPeriodService),
+    Probability: inject(ProbabilityService),
+    ProcessPeriod: inject(ProcessPeriodService),
+    ProcessStep: inject(ProcessStepService),
+    RiskAnalysis: inject(RiskAnalysisService),
+    RiskAssessmentForm: inject(RiskAssessmentFormService),
+    RiskDetail: inject(RiskDetailService),
+    RiskHeader: inject(RiskHeaderService),
+    RiskIdentification: inject(RiskIdentificationService),
+    RiskRecord: inject(RiskRecordService),
+    RiskSeverity: inject(RiskSeverityService),
+    RiskStrategy: inject(RiskStrategyService),
+    RiskType: inject(RiskTypeService),
+    StrategyImpactItem: inject(StrategyImpactItemService),
+    Urgency: inject(UrgencyService),
+    Venture: inject(VentureService),
+    VentureColumn: inject(VentureColumnService),
+    VentureControlStatus: inject(VentureControlStatusService),
+    VentureControlType: inject(VentureControlTypeService),
+    VenturePeriod: inject(VenturePeriodService),
+    VentureProbability: inject(VentureProbabilityService),
+    VentureResponse: inject(VentureResponseService),
+    VentureResponsibility: inject(VentureResponsibilityService),
+  };
+  private readonly access = inject(RiskAccessService);
   private route = inject(ActivatedRoute);
   readonly filter = signal('');
   readonly page = signal(0);
@@ -244,14 +333,12 @@ export abstract class RiskPage<S extends ServiceBase, R extends Row> extends Mod
         this.failed.update((xs) => [...xs, source]);
         continue;
       }
-      const url =
-        source === 'unit'
-          ? getServiceUrl() + 'RiskAccess/Units'
-          : source === 'position'
-            ? getServiceUrl() + 'RiskAccess/OrganizationPositions'
-            : getServiceUrl() + source + '/GetForCombo';
-      this.api
-        .getAll<Option[]>(url)
+      const options = source === 'unit'
+        ? this.access.getUnits()
+        : source === 'position'
+          ? this.access.getOrganizationPositions()
+          : this.sources[source].getForCombo<Option[]>();
+      options
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (data) => this.options.update((all) => ({ ...all, [source]: data })),

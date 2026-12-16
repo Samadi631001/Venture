@@ -127,12 +127,14 @@ await using(var seed=root.BeginLifetimeScope()){
 }
 var host = WebApplication.CreateBuilder();
 host.WebHost.UseTestServer();
+var authentication = new AuthenticationChecks(actor, own);
+authentication.Register(host);
 host.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 host.Services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
 host.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
 host.Services.AddSingleton<IRealtimeBroadcaster, TestBroadcast>();
 host.Services.AddSingleton<IOrganizationDirectory>(new TestOrganization(other,own,unit));
-host.Services.AddControllers(o => { o.Filters.Add<CallerIdentityFilter>(); o.Filters.Add<RealtimeFlushFilter>(); }).AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
+host.Services.AddControllers(o => { o.Filters.Add<CallerIdentityFilter>(); o.Filters.Add<RealtimeFlushFilter>(); }).AddNewtonsoftJson().AddApplicationPart(typeof(RiskManagement.Presentation.Api.Controllers.RiskTypeController).Assembly);
 host.Services.AddHttpContextAccessor();
 host.Host.ConfigureContainer<ContainerBuilder>(c=>{
     c.RegisterModule<EpcModule>();
@@ -145,15 +147,15 @@ host.Host.ConfigureContainer<ContainerBuilder>(c=>{
 });
 await using var server=host.Build();
 ServiceLocator.SetCurrent(new RequestScopedServiceLocator(server.Services.GetAutofacRoot(),server.Services.GetRequiredService<IHttpContextAccessor>()));
-server.Use(async (ctx,next)=>{
-    ctx.User=new(new System.Security.Claims.ClaimsIdentity([new("id",actor.ToString()),new("activatedPosition",own.ToString())],"test"));
-    await next();
-});
+server.UseRouting();
+server.UseAuthentication();
+server.UseAuthorization();
 server.ConfigureExceptionHandler();
 server.UseAntiXssMiddleware();
-server.MapControllers();
+server.MapControllers().RequireAuthorization("Risk");
 await server.StartAsync();
 var client=server.GetTestClient();
+await authentication.VerifyAsync(client);
 client.DefaultRequestHeaders.Add("X-Position-Guid",own.ToString());
 client.DefaultRequestHeaders.Add("X-Acting-User",actor.ToString());
 var created=await client.PostAsJsonAsync("/api/RiskType/Create",new{title="HTTP",unitGuid=unit});

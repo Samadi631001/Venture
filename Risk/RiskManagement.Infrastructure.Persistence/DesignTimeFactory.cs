@@ -6,8 +6,9 @@ public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<RiskManageme
 {
     public RiskManagementCommandContext CreateDbContext(string[] args)
     {
-        var connection = Environment.GetEnvironmentVariable("ConnectionStrings__Risk")
-            ?? throw new InvalidOperationException("Set ConnectionStrings__Risk for EF tooling.");
+        var connection = Environment.GetEnvironmentVariable("ConnectionStrings__Application")
+            ?? Environment.GetEnvironmentVariable("ConnectionStrings__Risk")
+            ?? throw new InvalidOperationException("Set ConnectionStrings__Application for EF tooling.");
         return new(new DbContextOptionsBuilder<RiskManagementCommandContext>().UseSqlServer(connection).Options);
     }
 }

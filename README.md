@@ -70,7 +70,7 @@ SYSTEM20، SYSTEM21، Tbl_Personel و Tbl_Office در بانک ریسک ساخت
 
 ## اجرا
 
-با .NET SDK 10 در ریشه بسته متغیر محیطی ConnectionStrings__Risk را برای یک بانک جدید و مجزای SQL Server تنظیم کنید. مقدار آن را در سورس ذخیره نکنید. برای نصب جدید از بانک خالی استفاده کنید. ارتقا از نسخهٔ سوم را ابتدا روی کپی داده آزمایش کنید. تاریخ و ایجادکنندهٔ واقعی سوابق قبلی از دادهٔ موجود قابل بازیابی نیست. اگر نسخهٔ دوم داده دارد، آن را حفظ کنید و روی همان بانک دستور update اجرا نکنید.
+با .NET SDK 10 در ریشه بسته متغیر محیطی ConnectionStrings__Application را برای یک بانک جدید و مجزای SQL Server تنظیم کنید. مقدار آن را در سورس ذخیره نکنید. برای نصب جدید از بانک خالی استفاده کنید. ارتقا از نسخهٔ سوم را ابتدا روی کپی داده آزمایش کنید. تاریخ و ایجادکنندهٔ واقعی سوابق قبلی از دادهٔ موجود قابل بازیابی نیست. اگر نسخهٔ دوم داده دارد، آن را حفظ کنید و روی همان بانک دستور update اجرا نکنید.
 
 ```sh
 dotnet tool restore
@@ -94,7 +94,9 @@ dotnet run --project Risk/RiskManagement.Presentation.Api -- import-legacy /abso
 
 ## راه‌اندازی وب
 
-متغیرهای Auth__Authority، Auth__Audience، Auth__ClientId، Auth__Scope و UserManagementUrl را مطابق محیط سازمان تنظیم کنید. دو فایل Front/src/environments نیز باید تنظیم شوند. RiskManage و RiskApi مقادیر پیشنهادی‌اند. برای هر یک از RiskType، Probability و Consequence مجوزهای Read و Write و Delete با جداکننده نقطه تعریف شده‌اند. ورود OIDC با code و PKCE از ریشه سایت صورت می‌گیرد. آدرس بازگشت را با مسیر `/#/challenge` در SSO ثبت کنید.
+[راهنمای تنظیم احراز هویت و بررسی ۴۰۱](docs/authentication.md)
+
+مقادیر IdentityAuthorities__0، AllowedOrigins__0، Auth__ClientId، Auth__Scope و UserManagementUrl را مطابق محیط سازمان تنظیم کنید. برای سامانه‌ای که منبع API اختصاصی و aud دارد، مقدار صحیح Auth__Audience را هم تنظیم کنید. دو فایل Front/src/environments نیز باید تنظیم شوند. RiskManage و RiskApi مقادیر پیشنهادی‌اند. برای هر یک از RiskType، Probability و Consequence مجوزهای Read و Write و Delete با جداکننده نقطه تعریف شده‌اند. ورود OIDC با code و PKCE از ریشه سایت صورت می‌گیرد. آدرس بازگشت را با مسیر `/#/challenge` در SSO ثبت کنید.
 
 ```sh
 cd Risk/Front
@@ -108,7 +110,7 @@ dotnet run --project Risk/RiskManagement.Presentation.Api --urls https://localho
 
 ## نتیجه و محدودهٔ آزمون
 
-آزمون RouteChecks عملیات ۶۸ کنترلر افزوده‌شده را با دو سمت، سرویس سازمانی شبیه‌سازی‌شده، کنترل تکرار، کارتابل و ماتریس بررسی می‌کند. بیلد API، اجرای Verification روی SQLite با EPC و Autofac و ASP.NET TestServer، بررسی یکسان بودن مدل با Migration و تولید دستورهای Migration انجام شد. دریافت سه فهرست بدون توکن کد ۴۰۱ برگرداند. بیلد Angular با دو هشدار CommonJS برای toastr و sweetalert2 موفق شد. باز کردن و ارسال هر سه فرم در Chromium با پاسخ‌های آزمایشی بررسی شد. دادهٔ سازمانی، SSO، سرویس واقعی UserManagement و اجرای Migration روی SQL Server واقعی آزمایش نشده‌اند.
+آزمون RouteChecks عملیات ۶۸ کنترلر افزوده‌شده را با دو سمت، سرویس سازمانی شبیه‌سازی‌شده، کنترل تکرار، کارتابل و ماتریس بررسی می‌کند. بیلد API، اجرای Verification روی SQLite با EPC و Autofac و ASP.NET TestServer، بررسی یکسان بودن مدل با Migration و تولید دستورهای Migration انجام شد. آزمون‌های احراز هویت با توکن امضاشدهٔ آزمایشی، پاسخ‌های ۲۰۰، ۴۰۱ و ۴۰۳ دریافت سمت‌ها را بررسی می‌کنند. بیلد Angular با هشدار حجم اولیه و دو هشدار CommonJS برای toastr و sweetalert2 موفق شد. تغییر سمت و بارگذاری صفحات در Chromium با پاسخ‌های شبیه‌سازی‌شدهٔ UserManagement بررسی شد. دادهٔ سازمانی، SSO، سرویس واقعی UserManagement و اجرای Migration روی SQL Server واقعی آزمایش نشده‌اند.
 
 ## تفاوت‌های باقیمانده با مرجع
 

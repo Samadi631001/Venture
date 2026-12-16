@@ -11,7 +11,7 @@ const pages = app('app-shell/menu.ts').split('\n')
 const api = read('../../../ApiRoutes.csv').trim().split(/\r?\n/).slice(1)
   .map(line => line.split(',')[2].split('/').slice(2,4));
 const base = app('services/framework-services/service.base.ts');
-const shell = app('app-shell/app-shell.ts') + app('app-shell/risk/risk-page.ts');
+const access = app('services/risk-access.service.ts');
 
 test('Each domain controller has one menu entry and a lazy route', () => {
   const names = [...new Set(api.map(([name]) => name))].filter(n => n !== 'RiskAccess');
@@ -26,7 +26,7 @@ test('Each domain controller has one menu entry and a lazy route', () => {
 test('Each API operation has a matching service URL', () => {
   for (const [name, action] of api) {
     if (name === 'RiskAccess') {
-      assert.ok(shell.includes('RiskAccess/' + action), action);
+      assert.ok(access.includes("super('RiskAccess')") && access.includes('/' + action), action);
       continue;
     }
     const {path} = pages.find(p => p.name === name);
@@ -46,5 +46,29 @@ test('Each menu entry owns its template, styles and form configuration', () => {
     assert.match(source, /initializeForm\(/, name);
     assert.match(source, /setupComponent\(/, name);
     assert.match(source, /FormBuilder/, name);
+  }
+});
+
+test('Session bootstrap and header delegate identity operations to UserManagement services', () => {
+  const identity = app('core/auth/identity.service.ts');
+  assert.match(app('core/auth/session-bootstrap.service.ts'), /await this.identity.initialize\(\)/);
+  assert.match(app('app-shell/header/header.ts'), /this.identity.switchTo\(position\)/);
+  assert.match(identity, /delegationService.getActiveDelegationsForDelegatee/);
+  assert.match(identity, /delegationService.getDelegationPermissions/);
+  assert.match(identity, /permissionService.getPositionPermissions/);
+  assert.match(app('services/delegation.service.ts'), /super\('Delegation', 'um'\)/);
+  assert.match(app('services/permission.service.ts'), /super\('Permission', 'um'\)/);
+  for (const component of ['app-shell','header/header','dashboard/dashboard','risk/risk-page','base-info/risk-type/risk-type']) {
+    assert.doesNotMatch(app('app-shell/' + component + '.ts'), /HttpClient|HttpService|getServiceUrl|RiskAccess\//);
+  }
+});
+
+test('Each lookup referenced by a form resolves to its own entity service', () => {
+  const shared = app('app-shell/risk/risk-page.ts');
+  for (const {path} of pages) {
+    const folder = routes.match(new RegExp("import\\('([^']+/" + path + ")'"))[1].slice(2);
+    for (const [, source] of app(folder + '.ts').matchAll(/source: '([A-Za-z]+)'/g)) {
+      assert.ok(shared.includes(source + ': inject(' + source + 'Service)'), path + ' → ' + source);
+    }
   }
 });

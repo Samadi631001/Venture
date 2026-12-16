@@ -185,7 +185,7 @@ export class AuthService {
 
   private setUser(user: User): void {
     this._user.set(user);
-    this.session.initFromClaims(user.profile);
+    this.session.initFromClaims(user.profile, user.access_token);
   }
 }
 

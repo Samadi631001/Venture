@@ -1,3 +1,4 @@
+import { IdentityService } from './identity.service';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { UserService } from '../../services/user.service';
@@ -7,6 +8,7 @@ import { SessionStore } from './session.store';
 
 @Injectable({ providedIn: 'root' })
 export class SessionBootstrapService {
+  private readonly identity = inject(IdentityService);
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionStore);
   private readonly userService = inject(UserService);
@@ -29,6 +31,18 @@ export class SessionBootstrapService {
       this.lastSessionCheck = Date.now();
     } catch {
       this.error.set('ارتباط با سامانه کاربران برقرار نشد. تنظیمات اتصال را بررسی کنید.');
+      return;
+    }
+
+    if (!(await this.hasClientAccess())) return;
+    if (!this.session.tokenUserGuid() || !this.session.tokenPositionGuid()) {
+      this.error.set('شناسهٔ کاربر یا سمت فعال در توکن ورود موجود نیست. تنظیمات SSO را بررسی کنید.');
+      return;
+    }
+    try {
+      await this.identity.initialize();
+    } catch {
+      this.error.set('دریافت سمت‌ها و تفویض‌ها از سامانه کاربران انجام نشد.');
     }
   }
 

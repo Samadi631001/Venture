@@ -1,9 +1,10 @@
+import { IdentityService } from '../../core/auth/identity.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { RouterLink } from '@angular/router';
 import { InboxService } from '../../services/inbox.service';
 import { HostListener, signal } from '@angular/core';
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SidebarService } from '../../services/framework-services/sidebar.service';
 import { Position, SessionStore } from '../../core/auth/session.store';
@@ -27,7 +28,13 @@ export class HeaderComponent {
   }
   readonly sidebar = inject(SidebarService);
   readonly session = inject(SessionStore);
-  readonly positions = input.required<Position[]>();
-  readonly changePosition = output<Position>();
+  private readonly identity = inject(IdentityService);
+  readonly positions = this.identity.options;
+  readonly switching = this.identity.switching;
+
+  changePosition(position: Position) {
+    void this.identity.switchTo(position);
+  }
+
   readonly today = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(new Date());
 }

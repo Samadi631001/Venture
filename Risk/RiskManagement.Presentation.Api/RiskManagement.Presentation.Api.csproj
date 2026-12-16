@@ -7,5 +7,6 @@
 <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.0" />
 <ProjectReference Include="../RiskManagement.Infrastructure.Configuration/RiskManagement.Infrastructure.Configuration.csproj" />
 <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
 </ItemGroup>
 </Project>

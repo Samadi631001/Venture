@@ -1,7 +1,7 @@
 <div class="layout-wrapper layout-content-navbar"><div class="layout-container">
 <app-sidebar/>
 <div class="layout-page main-content">
-<app-header [positions]="positions()" (changePosition)="choose($event)"/>
+<app-header/>
 <div class="content-wrapper"><div class="container-fluid flex-grow-1">
 <app-breadcrumb/>
 @if(message()){<p role="status">{{message()}}</p>}

@@ -1,5 +1,4 @@
-import { getServiceUrl } from '../../../../environments/environment';
-import {HttpService} from '../../../services/framework-services/http.service';
+import { RiskAccessService } from '../../../services/risk-access.service';
 import {
   Component,
   OnInit,
@@ -60,10 +59,10 @@ export class RiskTypeComponent extends ModalFormBaseComponent<RiskTypeService, R
   }
 
   readonly units=signal<{guid:string;title:string}[]>([]);
-  private http=inject(HttpService);
+  private access = inject(RiskAccessService);
   override ngOnInit(){
     super.ngOnInit();
-    this.http.getAll<{guid:string;title:string}[]>(getServiceUrl() + 'RiskAccess/Units').subscribe(rows=>this.units.set(rows));
+    this.access.getUnits().subscribe(rows=>this.units.set(rows));
   }
   unit(id:string){return this.units().find(x=>x.guid===id)?.title??'—';}
   private initializeForm(){

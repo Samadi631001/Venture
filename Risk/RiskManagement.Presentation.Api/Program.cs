@@ -12,65 +12,51 @@ using Epc.Core;
 using RiskManagement.Infrastructure.Configuration;
 using Microsoft.EntityFrameworkCore;
 using RiskManagement;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 string Setting(string key) => !string.IsNullOrWhiteSpace(builder.Configuration[key])
     ? builder.Configuration[key]! : throw new InvalidOperationException(key);
-var connection = Setting("ConnectionStrings:Risk");
+var connectionString = builder.Configuration.GetConnectionString("Application");
+if (string.IsNullOrWhiteSpace(connectionString))
+    connectionString = Setting("ConnectionStrings:Risk");
 if (args is ["import-legacy", var mappingFile])
 {
-    await LegacyImport.Run(Setting("ConnectionStrings:Legacy"), connection, mappingFile);
+    await LegacyImport.Run(Setting("ConnectionStrings:Legacy"), connectionString, mappingFile);
     return;
 }
 var clientId = Setting("Auth:ClientId");
-var authority = Setting("Auth:Authority");
-var scope = Setting("Auth:Scope");
 var url = new Uri(Setting("UserManagementUrl").TrimEnd('/') + "/");
 if (url.Scheme != "https") throw new InvalidOperationException("HTTPS required");
-var services = builder.Services;
-services.AddAuthentication("Bearer").AddJwtBearer(o => {
-    o.Authority = authority;
-    o.Audience = Setting("Auth:Audience");
-    o.MapInboundClaims = false;
-    o.Events = new JwtBearerEvents
-    {
-        OnMessageReceived = context =>
-        {
-            if (context.Request.Path.StartsWithSegments(NotificationsHub.Path) &&
-                context.Request.Query.TryGetValue("access_token", out var token))
-                context.Token = token.ToString();
-            return Task.CompletedTask;
-        }
-    };
-});
-services.AddAuthorization(o => o.AddPolicy("Risk", p => p.RequireAuthenticatedUser()
-    .RequireAssertion(c => c.User.FindAll("scope").Any(x => x.Value.Split(' ').Contains(scope)))));
-services.AddRazorPages();
-services.AddSwaggerGen();
-services.AddMemoryCache();
-services.AddResponseCompression();
-var origins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
-services.AddCors(options => options.AddPolicy("Risk", policy =>
+builder.Services.AddRazorPages();
+builder.Services.AddSwaggerGen();
+builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(options =>
 {
-    if (origins.Length > 0) policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+    options.EnableForHttps = true;
+    options.Providers.Add<GzipCompressionProvider>();
+});
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddPolicy("Risk", policy =>
+{
+    if (allowedOrigins.Length > 0) policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
 }));
-services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
-services.AddSignalR();
-services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
-services.AddSingleton<SsoRealtimeRelay>();
-services.AddSingleton<IRealtimeBroadcaster, RealtimeBroadcaster>();
-services.AddHostedService<SsoRealtimeRelayWorker>();
-services.AddHttpClient(SsoRealtimeRelayWorker.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
-services.AddControllers(options =>
+builder.Services.AddScoped<IActingIdentityResolver, RiskManagement.Presentation.Api.ActingIdentityResolver>();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
+builder.Services.AddSingleton<SsoRealtimeRelay>();
+builder.Services.AddSingleton<IRealtimeBroadcaster, RealtimeBroadcaster>();
+builder.Services.AddHostedService<SsoRealtimeRelayWorker>();
+builder.Services.AddHttpClient(SsoRealtimeRelayWorker.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddControllers(options =>
 {
     options.Filters.Add<CallerIdentityFilter>();
     options.Filters.Add<RealtimeFlushFilter>();
-});
-services.AddHttpContextAccessor();
-services.AddHttpClient("UserManagement", c => { c.BaseAddress = url; c.Timeout = TimeSpan.FromSeconds(8); })
+}).AddNewtonsoftJson();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient("UserManagement", c => { c.BaseAddress = url; c.Timeout = TimeSpan.FromSeconds(8); })
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-services.AddScoped<UserManagementAclService>(sp => {
+builder.Services.AddScoped<UserManagementAclService>(sp => {
     var client = sp.GetRequiredService<IHttpClientFactory>().CreateClient("UserManagement");
     var request = sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request;
     client.DefaultRequestHeaders.Authorization = request.Path.StartsWithSegments(NotificationsHub.Path) &&
@@ -79,13 +65,14 @@ services.AddScoped<UserManagementAclService>(sp => {
         : System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(request.Headers.Authorization.ToString(), out var header) ? header : null;
     return new UserManagementAclService(client, clientId);
 });
-services.AddScoped<IUserManagement>(sp => sp.GetRequiredService<UserManagementAclService>());
-services.AddScoped<IOrganizationDirectory>(sp => sp.GetRequiredService<UserManagementAclService>());
+builder.Services.AddScoped<IUserManagement>(sp => sp.GetRequiredService<UserManagementAclService>());
+builder.Services.AddScoped<IOrganizationDirectory>(sp => sp.GetRequiredService<UserManagementAclService>());
+builder.Services.AddRiskAuthentication(builder.Configuration);
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container =>
 {
     container.RegisterModule<EpcModule>();
-    container.RegisterModule(new RiskManagementModule(connection,
+    container.RegisterModule(new RiskManagementModule(connectionString,
         builder.Configuration.GetSection("WorkflowRoutes").Get<RiskManagement.Domain.WorkflowAgg.WorkflowRoute[]>()));
 });
 var app = builder.Build();
@@ -100,9 +87,9 @@ if (app.Environment.IsDevelopment())
 app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("fa-IR")
     .AddSupportedCultures("fa-IR", "en-US").AddSupportedUICultures("fa-IR", "en-US"));
 app.UseResponseCompression();
-app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("Risk");
 app.UseAuthentication();

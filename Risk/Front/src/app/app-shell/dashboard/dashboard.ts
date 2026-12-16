@@ -1,9 +1,15 @@
-import { getServiceUrl } from '../../../environments/environment';
+import { RiskRecordService } from '../../services/risk-record.service';
+import { RiskAnalysisService } from '../../services/risk-analysis.service';
+import { ControlDetailService } from '../../services/control-detail.service';
+import { WorkflowService } from '../../services/workflow.service';
+import { JobHazardService } from '../../services/job-hazard.service';
+import { EnvironmentalAssessmentService } from '../../services/environmental-assessment.service';
+import { VentureService } from '../../services/venture.service';
+import { ServiceBase } from '../../services/framework-services/service.base';
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionStore } from '../../core/auth/session.store';
-import { HttpService } from '../../services/framework-services/http.service';
 import { InboxService } from '../../services/inbox.service';
 import { menu } from '../menu';
 
@@ -24,7 +30,15 @@ interface Entry {
 export class DashboardComponent {
   readonly session = inject(SessionStore);
   readonly inbox = inject(InboxService);
-  private http = inject(HttpService);
+  private readonly sources: Record<string, ServiceBase> = {
+    RiskRecord: inject(RiskRecordService),
+    RiskAnalysis: inject(RiskAnalysisService),
+    ControlDetail: inject(ControlDetailService),
+    Workflow: inject(WorkflowService),
+    JobHazard: inject(JobHazardService),
+    EnvironmentalAssessment: inject(EnvironmentalAssessmentService),
+    Venture: inject(VentureService),
+  };
   readonly today = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(new Date());
   readonly greeting =
     new Date().getHours() < 12 ? 'صبح بخیر' : new Date().getHours() < 18 ? 'روز بخیر' : 'عصر بخیر';
@@ -59,8 +73,7 @@ export class DashboardComponent {
   constructor() {
     for (const card of this.cards) {
       if (card.name === 'Workflow') continue;
-      this.http
-        .getAll<Entry[]>(getServiceUrl() + card.name + '/GetList')
+      this.sources[card.name].getList<Entry[]>()
         .pipe(takeUntilDestroyed())
         .subscribe({
           next: (rows) => this.data.update((d) => ({ ...d, [card.name]: rows })),

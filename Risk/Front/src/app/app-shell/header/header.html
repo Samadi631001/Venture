@@ -5,7 +5,7 @@
   <div class="top-bar-center">
     <div class="chip d-none d-lg-flex"><i class="fa fa-calendar-days"></i>{{today}}</div>
     <div class="position-picker"><i class="fa fa-user-tie"></i>
-      <select aria-label="سمت فعال" [ngModel]="session.active()" (ngModelChange)="changePosition.emit($event)">
+      <select aria-label="سمت فعال" [ngModel]="session.active()" [disabled]="switching()" (ngModelChange)="changePosition($event)">
         <option [ngValue]="null" disabled>انتخاب سمت</option>
         @for(p of positions();track $index){<option [ngValue]="p">{{p.position}} · {{p.userName}} {{p.isDelegate?'(تفویض)':''}}</option>}
       </select>

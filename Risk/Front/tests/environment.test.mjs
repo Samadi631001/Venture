@@ -53,3 +53,20 @@ if (process.env.MEETING_FRONT) {
     });
   }
 }
+
+if (process.env.MEETING_FRONT) {
+  const { join } = await import('node:path');
+  test('API includes the configuration keys used by MeetingManagement', () => {
+    function keys(path) {
+      const result = ts.parseConfigFileTextToJson('appsettings.json', readFileSync(path, 'utf8'));
+      assert.ok(!result.error, 'Cannot parse appsettings');
+      const visit = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) =>
+        child && typeof child === 'object' && !Array.isArray(child)
+          ? visit(child, prefix + key + ':') : [prefix + key]);
+      return visit(result.config);
+    }
+    const reference = keys(join(process.env.MEETING_FRONT, '..', 'MeetingManagement.Presentation.Api', 'appsettings.json'));
+    const risk = keys(new URL('../../RiskManagement.Presentation.Api/appsettings.json', import.meta.url));
+    assert.deepEqual(reference.filter(k => !risk.includes(k)), []);
+  });
+}

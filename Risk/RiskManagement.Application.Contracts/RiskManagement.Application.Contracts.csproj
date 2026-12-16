@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
 <ItemGroup>
+<PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
 <PackageReference Include="Epc.Application" Version="1.2.7" />
 <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.15" />
 <ProjectReference Include="../RiskManagement.Domain/RiskManagement.Domain.csproj" />

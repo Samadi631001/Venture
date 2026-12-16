@@ -6,7 +6,7 @@ public class CreateConsequenceDto : ICommand
 {
     [Required, MaxLength(50)]
     public string Title { get; set; } = null!;
-    [System.Text.Json.Serialization.JsonRequired]
+    [Newtonsoft.Json.JsonRequired]
     public int Number { get; set; }
     [MaxLength(50)]
     public string? LatinDesc { get; set; }

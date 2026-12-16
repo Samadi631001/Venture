@@ -1,6 +1,6 @@
-import { getServiceUrl } from '../../environments/environment';
+import { RiskAccessService } from './risk-access.service';
 import { WorkflowStatus } from '../core/models/WorkflowStatus';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ServiceBase } from './framework-services/service.base';
 
 @Injectable({ providedIn: 'root' })
@@ -37,9 +37,9 @@ export class WorkflowService extends ServiceBase {
     });
   }
 
+  private readonly access = inject(RiskAccessService);
+
   positions() {
-    return this.httpService.getAll<
-      { guid: string; title: string; unitGuid: string | null; unitTitle: string | null }[]
-    >(getServiceUrl() + 'RiskAccess/OrganizationPositions');
+    return this.access.getOrganizationPositions();
   }
 }
