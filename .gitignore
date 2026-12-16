@@ -7,3 +7,6 @@ dist/
 *.user
 appsettings.Local.json
 node_modules
+
+# Local transfer configuration (organization identifiers)
+transfer*.local.json
