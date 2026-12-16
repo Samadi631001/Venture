@@ -282,6 +282,10 @@ BEGIN TRY
         WHERE Id=@PositionId AND IsActive=1 AND IsRemoved=0 AND IsLocked=0)
         THROW 51004, N'سمت معتبر و فعال پیدا نشد.', 1;
 
+    -- شناسه در کل جدول یکتا است. قفل تا پایان تراکنش برای جلوگیری از تخصیص هم‌زمان حفظ می‌شود.
+    DECLARE @LastPermissionId bigint;
+    SELECT @LastPermissionId=ISNULL(MAX(Id),0) FROM dbo.Permissions WITH (TABLOCKX,HOLDLOCK);
+
     -- مجوزها در سرویس کاربران به صورت رشته‌ای بازگردانده می‌شوند.
     IF EXISTS (SELECT 1 FROM dbo.Permissions p WITH (UPDLOCK,HOLDLOCK)
                JOIN @P s ON s.Title=p.Title WHERE p.SystemId<>@SystemId)
@@ -296,14 +300,16 @@ BEGIN TRY
                WHERE p.SystemId=@SystemId AND CONVERT(varbinary(max),p.Title)<>CONVERT(varbinary(max),s.Title))
         THROW 51007, N'حروف بزرگ یا کوچک کلید قبلی با کد برنامه متفاوت است.', 1;
 
-    INSERT INTO dbo.Permissions ([Guid],SystemId,Title,[Name],ParentId,[Sort],IsPage,ClassificationLevelId)
-    SELECT NEWID(),@SystemId,s.Title,s.[Name],NULL,s.[Sort],1,NULL FROM @P s
+    INSERT INTO dbo.Permissions (Id,[Guid],SystemId,Title,[Name],ParentId,[Sort],IsPage,ClassificationLevelId)
+    SELECT @LastPermissionId + ROW_NUMBER() OVER (ORDER BY s.[Sort],s.Title),
+           NEWID(),@SystemId,s.Title,s.[Name],NULL,s.[Sort],1,NULL FROM @P s
     WHERE s.ParentTitle IS NULL AND NOT EXISTS (
         SELECT 1 FROM dbo.Permissions p WHERE p.SystemId=@SystemId AND p.Title=s.Title);
     DECLARE @NewPermissions int=@@ROWCOUNT;
 
-    INSERT INTO dbo.Permissions ([Guid],SystemId,Title,[Name],ParentId,[Sort],IsPage,ClassificationLevelId)
-    SELECT NEWID(),@SystemId,s.Title,s.[Name],parent.Id,s.[Sort],0,NULL FROM @P s
+    INSERT INTO dbo.Permissions (Id,[Guid],SystemId,Title,[Name],ParentId,[Sort],IsPage,ClassificationLevelId)
+    SELECT @LastPermissionId + @NewPermissions + ROW_NUMBER() OVER (ORDER BY parent.Id,s.[Sort],s.Title),
+           NEWID(),@SystemId,s.Title,s.[Name],parent.Id,s.[Sort],0,NULL FROM @P s
     JOIN dbo.Permissions parent ON parent.Title=s.ParentTitle AND parent.SystemId=@SystemId
     WHERE NOT EXISTS (SELECT 1 FROM dbo.Permissions p WHERE p.SystemId=@SystemId AND p.Title=s.Title);
     SET @NewPermissions=@NewPermissions+@@ROWCOUNT;
